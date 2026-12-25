@@ -1,7 +1,7 @@
-"""深度学习影响力最大化算法模块。
+"""Deep learning influence maximization algorithms module.
 
-此模块包含纯深度学习算法（非强化学习）。
-深度强化学习算法已移动到 reinforcement_learning.deep 模块。
+This module contains pure deep learning algorithms (non-reinforcement learning).
+Deep reinforcement learning algorithms have been moved to the reinforcement_learning.deep module.
 """
 
 try:
@@ -22,7 +22,8 @@ try:
 except ImportError:
     TORCH_SCATTER_AVAILABLE = False
 
-DEEP_LEARNING_AVAILABLE = TORCH_AVAILABLE and TORCH_GEOMETRIC_AVAILABLE and TORCH_SCATTER_AVAILABLE
+DEEP_LEARNING_AVAILABLE = TORCH_AVAILABLE and TORCH_GEOMETRIC_AVAILABLE
+DEEP_REINFORCEMENT_LEARNING_AVAILABLE = DEEP_LEARNING_AVAILABLE and TORCH_SCATTER_AVAILABLE
 
 try:
     from .base_dl import BaseDLAlgorithm
@@ -31,4 +32,19 @@ except ImportError:
 
 from .iminfector import IMInfectorAlgorithm
 
-__all__ = ['BaseDLAlgorithm', 'IMInfectorAlgorithm']
+try:
+    from .simba import SIMBAAlgorithm
+except ImportError:
+    SIMBAAlgorithm = None
+
+try:
+    from .him import HIMAlgorithm
+except ImportError:
+    HIMAlgorithm = None
+
+try:
+    from .hyres import HyRESAlgorithm
+except ImportError:
+    HyRESAlgorithm = None
+
+__all__ = ['BaseDLAlgorithm', 'IMInfectorAlgorithm', 'SIMBAAlgorithm', 'HIMAlgorithm', 'HyRESAlgorithm']

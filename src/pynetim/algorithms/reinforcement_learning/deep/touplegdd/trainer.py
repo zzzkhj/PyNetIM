@@ -1,3 +1,5 @@
+"""ToupleGDD and S2V-DQN model trainers."""
+
 import os
 import random
 from collections import deque, namedtuple
@@ -21,31 +23,31 @@ Transition = namedtuple('Transition', ('state', 'action', 'next_state', 'reward'
 
 
 class ReplayMemory:
-    """经验回放缓冲区。
+    """Replay buffer.
 
-    存储和采样训练经验。
+    Stores and samples training experiences.
     """
 
     def __init__(self, capacity: int):
-        """初始化缓冲区。
+        """Initialize the buffer.
 
         Args:
-            capacity: 缓冲区最大容量。
+            capacity: Maximum capacity of the buffer.
         """
         self.buffer = deque([], maxlen=capacity)
 
     def push(self, *args):
-        """添加一条经验。"""
+        """Add an experience."""
         self.buffer.append(Transition(*args))
 
     def sample(self, batch_size: int) -> List[Transition]:
-        """随机采样一批经验。
+        """Randomly sample a batch of experiences.
 
         Args:
-            batch_size: 批量大小。
+            batch_size: Batch size.
 
         Returns:
-            List[Transition]: 采样的经验列表。
+            List[Transition]: List of sampled experiences.
         """
         return random.sample(self.buffer, batch_size)
 
@@ -54,16 +56,16 @@ class ReplayMemory:
 
 
 class _BaseTrainer:
-    """深度强化学习训练器基类。
+    """Base class for deep reinforcement learning trainers.
 
-    提供 ToupleGDD 和 S2V-DQN 训练的公共逻辑。
+    Provides common training logic for ToupleGDD and S2V-DQN.
 
     Attributes:
-        model: 神经网络模型。
-        device: 计算设备。
-        gamma: 折扣因子。
-        n_steps: n-step Q-learning 的步数。
-        memory: 经验回放缓冲区。
+        model: Neural network model.
+        device: Compute device.
+        gamma: Discount factor.
+        n_steps: Number of steps for n-step Q-learning.
+        memory: Replay buffer.
     """
 
     def __init__(
@@ -89,31 +91,34 @@ class _BaseTrainer:
         target_update_interval: int = 100,
         verbose: bool = True
     ):
-        """初始化训练器。
+        """Initialize the trainer.
 
         Args:
-            model_type: 模型类型，支持 'Tripling' 或 'S2V_DQN'。
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'。
-            gamma: 折扣因子，默认为 0.99。
-            n_steps: n-step Q-learning 的步数，默认为 1。
-            memory_size: 经验回放缓冲区大小，默认为 10000。
-            batch_size: 批量大小，默认为 64。
-            lr: 学习率，默认为 1e-4。
-            double_dqn: 是否使用 Double DQN，默认为 True。
-            embed_dim: 嵌入维度，默认为 50。
-            reg_hidden: 回归隐藏层维度，默认为 32。
-            T: GNN 层数，默认为 3。
-            eps_start: 初始探索率，默认为 1.0。
-            eps_end: 最终探索率，默认为 0.05。
-            eps_decay_steps: 探索率衰减步数，默认为 10000。
-            pretrain_episodes: 预训练回合数，默认为 1000。
-            episodes_per_epoch: 每轮训练回合数，默认为 10。
-            eval_interval: 评估间隔，默认为 10。
-            save_interval: 保存间隔，默认为 10。
-            target_update_interval: 目标网络更新间隔，默认为 100。
-            verbose: 是否显示进度，默认为 True。
+            model_type: Model type, supports 'Tripling' or 'S2V_DQN'.
+            device: Compute device, supports 'auto', 'cpu', 'cuda'.
+            gamma: Discount factor, defaults to 0.99.
+            n_steps: Number of steps for n-step Q-learning, defaults to 1.
+            memory_size: Replay buffer size, defaults to 10000.
+            batch_size: Batch size, defaults to 64.
+            lr: Learning rate, defaults to 1e-4.
+            double_dqn: Whether to use Double DQN, defaults to True.
+            embed_dim: Embedding dimension, defaults to 50.
+            reg_hidden: Regression hidden layer dimension, defaults to 32.
+            T: Number of GNN layers, defaults to 3.
+            eps_start: Initial exploration rate, defaults to 1.0.
+            eps_end: Final exploration rate, defaults to 0.05.
+            eps_decay_steps: Number of exploration rate decay steps, defaults to 10000.
+            pretrain_episodes: Number of pretraining episodes, defaults to 1000.
+            episodes_per_epoch: Number of training episodes per epoch, defaults to 10.
+            eval_interval: Evaluation interval, defaults to 10.
+            save_interval: Save interval, defaults to 10.
+            target_update_interval: Target network update interval, defaults to 100.
+            verbose: Whether to show progress, defaults to True.
         """
-        self.device = torch.device('cuda' if device == 'auto' and torch.cuda.is_available() else device)
+        if device == 'auto':
+            self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        else:
+            self.device = torch.device(device)
         self.model_type = model_type
         self.gamma = gamma
         self.n_steps = n_steps
@@ -138,10 +143,10 @@ class _BaseTrainer:
         self._init_model(lr)
 
     def _init_model(self, lr: float):
-        """初始化模型和优化器。
+        """Initialize the model and optimizer.
 
         Args:
-            lr: 学习率。
+            lr: Learning rate.
         """
         w_scale = 0.01
 
@@ -189,20 +194,20 @@ class _BaseTrainer:
                 self.target_model.load_state_dict(self.model.state_dict())
                 self.target_model.eval()
         else:
-            raise ValueError(f"不支持的模型类型: {self.model_type}")
+            raise ValueError(f"Unsupported model type: {self.model_type}")
 
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=lr)
         self.criterion = torch.nn.MSELoss(reduction='mean')
 
     def _get_node_embed(self, graph: 'IMGraph', num_epochs: int = 30) -> torch.Tensor:
-        """获取节点嵌入。
+        """Get node embeddings.
 
         Args:
-            graph: 图对象。
-            num_epochs: DeepWalk 训练轮数。
+            graph: Graph object.
+            num_epochs: Number of PDW initial embedding training epochs.
 
         Returns:
-            torch.Tensor: 节点嵌入矩阵。
+            torch.Tensor: Node embedding matrix.
         """
         graph_id = id(graph)
         if graph_id not in self._node_embed_cache:
@@ -210,77 +215,83 @@ class _BaseTrainer:
         return self._node_embed_cache[graph_id]
 
     def _setup_graph_input(self, graph: 'IMGraph', state: torch.Tensor, action: Optional[torch.Tensor] = None) -> Data:
-        """构建图输入数据。
+        """Build graph input data.
 
         Args:
-            graph: 图对象。
-            state: 状态向量。
-            action: 动作索引（可选）。
+            graph: Graph object.
+            state: State vector.
+            action: Action index (optional).
 
         Returns:
-            Data: PyG 数据对象。
+            Data: PyG data object.
         """
-        if self.model_type == 'Tripling':
-            node_embed = self._get_node_embed(graph)
-            x = torch.cat((node_embed, state.detach().clone().unsqueeze(dim=1)), dim=-1)
-            edges = list(graph.edges.keys())
+        state_cpu = state.detach().cpu().float() if state.dim() > 0 else state.detach().cpu().float().view(1)
+        edges = list(graph.edges.keys())
+        if edges:
             edge_index = torch.tensor(edges, dtype=torch.long).t().contiguous()
-            edge_weight = torch.tensor([graph.edges[e] for e in edges], dtype=torch.float)
-            return Data(x=x, edge_index=edge_index, edge_weight=edge_weight, y=action)
+        else:
+            edge_index = torch.zeros((2, 0), dtype=torch.long)
+        edge_weights = torch.tensor(
+            [graph.edges[e] for e in edges], dtype=torch.float
+        )
+
+        if self.model_type == 'Tripling':
+            node_embed = self._get_node_embed(graph).detach().cpu()
+            x = torch.cat((node_embed, state_cpu.unsqueeze(dim=1)), dim=-1)
+            return Data(x=x, edge_index=edge_index, edge_weight=edge_weights, y=action)
 
         else:
             node_dim = 2
             edge_dim = 4
             x = torch.ones(graph.num_nodes, node_dim)
-            x[:, 1] = 1 - state
-            edges = list(graph.edges.keys())
-            edge_index = torch.tensor(edges, dtype=torch.long).t().contiguous()
-            edge_attr = torch.ones(graph.num_edges, edge_dim)
-            edge_weights = torch.tensor([graph.edges[e] for e in edges], dtype=torch.float)
-            edge_attr[:, 1] = edge_weights
-            edge_attr[:, 0] = state[edge_index[0]]
-            edge_attr[:, 2] = torch.abs(state[edge_index[0]] - state[edge_index[1]])
+            x[:, 1] = 1 - state_cpu
+            edge_attr = torch.ones(len(edges), edge_dim)
+            if len(edges) > 0:
+                edge_attr[:, 1] = edge_weights
+                edge_attr[:, 0] = state_cpu[edge_index[0]]
+                edge_attr[:, 2] = torch.abs(state_cpu[edge_index[0]] - state_cpu[edge_index[1]])
             return Data(x=x, edge_index=edge_index, edge_attr=edge_attr, y=action)
 
     def _create_batch(self, graphs: List['IMGraph'], states: List[torch.Tensor],
                       actions: Optional[List[torch.Tensor]] = None) -> Data:
-        """创建批量数据。
+        """Create batch data.
 
         Args:
-            graphs: 图对象列表。
-            states: 状态向量列表。
-            actions: 动作索引列表（可选）。
+            graphs: List of graph objects.
+            states: List of state vectors.
+            actions: List of action indices (optional).
 
         Returns:
-            Data: 批量数据对象。
+            Data: Batch data object.
         """
+        if not graphs:
+            raise ValueError("graphs must not be empty")
         data_list = []
+        node_offset = 0
         for i, graph in enumerate(graphs):
             action = actions[i] if actions is not None else None
             data = self._setup_graph_input(graph, states[i], action)
+            if action is not None and data.y is not None:
+                y = torch.as_tensor(data.y, dtype=torch.long).view(-1)
+                data.y = y + node_offset
+            node_offset += graph.num_nodes
             data_list.append(data)
 
         loader = DataLoader(data_list, batch_size=len(data_list), shuffle=False)
         for batch in loader:
-            if actions is not None:
-                total_num = 0
-                for i in range(1, len(data_list)):
-                    total_num += data_list[i - 1].num_nodes
-                    if hasattr(batch[i], 'y') and batch[i].y is not None:
-                        batch[i].y = batch[i].y + total_num
             return batch.to(self.device)
 
     @torch.no_grad()
     def _select_action(self, graph: 'IMGraph', state: torch.Tensor, epsilon: float) -> int:
-        """选择动作（内部方法）。
+        """Select an action (internal method).
 
         Args:
-            graph: 图对象。
-            state: 状态向量。
-            epsilon: 探索率。
+            graph: Graph object.
+            state: State vector.
+            epsilon: Exploration rate.
 
         Returns:
-            int: 选择的节点索引。
+            int: Index of the selected node.
         """
         available = (state == 0).nonzero().squeeze(-1).tolist()
         if not isinstance(available, list):
@@ -289,17 +300,19 @@ class _BaseTrainer:
         if random.random() < epsilon:
             return random.choice(available)
 
-        batch = self._create_batch([graph], [state.unsqueeze(0) if state.dim() == 1 else state])
-        q_values = self.model(batch).squeeze()
+        state_tensor = state.unsqueeze(0) if state.dim() == 1 else state
+        batch = self._create_batch([graph], [state_tensor])
+        q_values = self.model(batch).reshape(-1)
 
-        q_values[state == 1] = -1e10
+        mask = (state_tensor.reshape(-1) == 1).to(q_values.device)
+        q_values = q_values.masked_fill(mask, -1e10)
         return torch.argmax(q_values).item()
 
     def _memorize(self, env: IMEnvironment):
-        """将轨迹存入经验回放缓冲区（内部方法）。
+        """Store the trajectory in the replay buffer (internal method).
 
         Args:
-            env: 环境对象。
+            env: Environment object.
         """
         sum_rewards = [0.0]
         for reward in reversed(env.rewards):
@@ -327,7 +340,7 @@ class _BaseTrainer:
                 )
 
     def _fit(self):
-        """执行一步训练（内部方法）。"""
+        """Perform one training step (internal method)."""
         sample_size = min(self.batch_size, len(self.memory))
         transitions = self.memory.sample(sample_size)
         batch = Transition(*zip(*transitions))
@@ -369,23 +382,23 @@ class _BaseTrainer:
         self.optimizer.step()
 
     def _update_target(self):
-        """更新目标网络（内部方法）。"""
+        """Update the target network (internal method)."""
         if self.double_dqn:
             self.target_model.load_state_dict(self.model.state_dict())
 
     def save(self, path: str):
-        """保存模型。
+        """Save the model.
 
         Args:
-            path: 保存路径。
+            path: Save path.
         """
         torch.save(self.model.state_dict(), path)
 
     def load(self, path: str):
-        """加载模型。
+        """Load the model.
 
         Args:
-            path: 模型路径。
+            path: Model path.
         """
         self.model.load_state_dict(torch.load(path, map_location=self.device, weights_only=True))
         if self.double_dqn:
@@ -399,19 +412,19 @@ class _BaseTrainer:
         save_path: str,
         eval_graphs: Optional[List['IMGraph']] = None
     ):
-        """训练模型。
+        """Train the model.
 
         Args:
-            graphs: 训练图列表。
-            budget: 种子节点预算。
-            num_epochs: 训练轮数。
-            save_path: 模型保存路径。
-            eval_graphs: 评估图列表（可选）。
+            graphs: List of training graphs.
+            budget: Seed node budget.
+            num_epochs: Number of training epochs.
+            save_path: Model save path.
+            eval_graphs: List of evaluation graphs (optional).
         """
         os.makedirs(os.path.dirname(save_path) if os.path.dirname(save_path) else '.', exist_ok=True)
 
         if self.verbose:
-            tqdm.write('预训练阶段...')
+            tqdm.write('Pretraining stage...')
 
         for _ in range(self.pretrain_episodes):
             graph = random.choice(graphs)
@@ -428,7 +441,7 @@ class _BaseTrainer:
                     break
 
         if self.verbose:
-            tqdm.write('开始训练...')
+            tqdm.write('Starting training...')
 
         progress = tqdm(total=num_epochs, disable=not self.verbose)
         total_steps = 0
@@ -486,23 +499,23 @@ class _BaseTrainer:
         progress.close()
         self.save(save_path)
         if self.verbose:
-            tqdm.write(f'训练完成，模型已保存至 {save_path}')
+            tqdm.write(f'Training complete, model saved to {save_path}')
 
 
 class ToupleGDDTrainer(_BaseTrainer):
-    """ToupleGDD 深度强化学习训练器。
+    """ToupleGDD deep reinforcement learning trainer.
 
-    用于训练 ToupleGDD 模型（三重门控图神经网络 + DQN）。
+    Used to train the ToupleGDD model (tripling gated graph neural network + DQN).
 
-    论文: ToupleGDD: A Fine-Designed Solution of Influence Maximization by Deep Reinforcement Learning
-    会议: IEEE TCSS 2024
+    Paper: ToupleGDD: A Fine-Designed Solution of Influence Maximization by Deep Reinforcement Learning
+    Conference: IEEE TCSS 2024
 
     Attributes:
-        model: 神经网络模型。
-        device: 计算设备。
-        gamma: 折扣因子。
-        n_steps: n-step Q-learning 的步数。
-        memory: 经验回放缓冲区。
+        model: Neural network model.
+        device: Compute device.
+        gamma: Discount factor.
+        n_steps: Number of steps for n-step Q-learning.
+        memory: Replay buffer.
     """
 
     def __init__(
@@ -526,27 +539,27 @@ class ToupleGDDTrainer(_BaseTrainer):
         target_update_interval: int = 100,
         verbose: bool = True
     ):
-        """初始化 ToupleGDD 训练器。
+        """Initialize the ToupleGDD trainer.
 
         Args:
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'。
-            gamma: 折扣因子，默认为 0.99。
-            n_steps: n-step Q-learning 的步数，默认为 1。
-            memory_size: 经验回放缓冲区大小，默认为 10000。
-            batch_size: 批量大小，默认为 64。
-            lr: 学习率，默认为 1e-4。
-            double_dqn: 是否使用 Double DQN，默认为 True。
-            embed_dim: 嵌入维度，默认为 50。
-            T: GNN 层数，默认为 3。
-            eps_start: 初始探索率，默认为 1.0。
-            eps_end: 最终探索率，默认为 0.05。
-            eps_decay_steps: 探索率衰减步数，默认为 10000。
-            pretrain_episodes: 预训练回合数，默认为 1000。
-            episodes_per_epoch: 每轮训练回合数，默认为 10。
-            eval_interval: 评估间隔，默认为 10。
-            save_interval: 保存间隔，默认为 10。
-            target_update_interval: 目标网络更新间隔，默认为 100。
-            verbose: 是否显示进度，默认为 True。
+            device: Compute device, supports 'auto', 'cpu', 'cuda'.
+            gamma: Discount factor, defaults to 0.99.
+            n_steps: Number of steps for n-step Q-learning, defaults to 1.
+            memory_size: Replay buffer size, defaults to 10000.
+            batch_size: Batch size, defaults to 64.
+            lr: Learning rate, defaults to 1e-4.
+            double_dqn: Whether to use Double DQN, defaults to True.
+            embed_dim: Embedding dimension, defaults to 50.
+            T: Number of GNN layers, defaults to 3.
+            eps_start: Initial exploration rate, defaults to 1.0.
+            eps_end: Final exploration rate, defaults to 0.05.
+            eps_decay_steps: Number of exploration rate decay steps, defaults to 10000.
+            pretrain_episodes: Number of pretraining episodes, defaults to 1000.
+            episodes_per_epoch: Number of training episodes per epoch, defaults to 10.
+            eval_interval: Evaluation interval, defaults to 10.
+            save_interval: Save interval, defaults to 10.
+            target_update_interval: Target network update interval, defaults to 100.
+            verbose: Whether to show progress, defaults to True.
         """
         super().__init__(
             model_type='Tripling',
@@ -572,19 +585,19 @@ class ToupleGDDTrainer(_BaseTrainer):
 
 
 class S2VDQNTrainer(_BaseTrainer):
-    """S2V-DQN 深度强化学习训练器。
+    """S2V-DQN deep reinforcement learning trainer.
 
-    用于训练 S2V-DQN 模型（Structure2Vec + DQN）。
+    Used to train the S2V-DQN model (Structure2Vec + DQN).
 
-    论文: Learning Combinatorial Optimization Algorithms over Graphs
-    会议: NeurIPS 2017
+    Paper: Learning Combinatorial Optimization Algorithms over Graphs
+    Conference: NeurIPS 2017
 
     Attributes:
-        model: 神经网络模型。
-        device: 计算设备。
-        gamma: 折扣因子。
-        n_steps: n-step Q-learning 的步数。
-        memory: 经验回放缓冲区。
+        model: Neural network model.
+        device: Compute device.
+        gamma: Discount factor.
+        n_steps: Number of steps for n-step Q-learning.
+        memory: Replay buffer.
     """
 
     def __init__(
@@ -608,27 +621,27 @@ class S2VDQNTrainer(_BaseTrainer):
         target_update_interval: int = 100,
         verbose: bool = True
     ):
-        """初始化 S2V-DQN 训练器。
+        """Initialize the S2V-DQN trainer.
 
         Args:
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'。
-            gamma: 折扣因子，默认为 0.99。
-            n_steps: n-step Q-learning 的步数，默认为 1。
-            memory_size: 经验回放缓冲区大小，默认为 10000。
-            batch_size: 批量大小，默认为 64。
-            lr: 学习率，默认为 1e-4。
-            double_dqn: 是否使用 Double DQN，默认为 True。
-            reg_hidden: 回归隐藏层维度，默认为 32。
-            T: GNN 层数，默认为 3。
-            eps_start: 初始探索率，默认为 1.0。
-            eps_end: 最终探索率，默认为 0.05。
-            eps_decay_steps: 探索率衰减步数，默认为 10000。
-            pretrain_episodes: 预训练回合数，默认为 1000。
-            episodes_per_epoch: 每轮训练回合数，默认为 10。
-            eval_interval: 评估间隔，默认为 10。
-            save_interval: 保存间隔，默认为 10。
-            target_update_interval: 目标网络更新间隔，默认为 100。
-            verbose: 是否显示进度，默认为 True。
+            device: Compute device, supports 'auto', 'cpu', 'cuda'.
+            gamma: Discount factor, defaults to 0.99.
+            n_steps: Number of steps for n-step Q-learning, defaults to 1.
+            memory_size: Replay buffer size, defaults to 10000.
+            batch_size: Batch size, defaults to 64.
+            lr: Learning rate, defaults to 1e-4.
+            double_dqn: Whether to use Double DQN, defaults to True.
+            reg_hidden: Regression hidden layer dimension, defaults to 32.
+            T: Number of GNN layers, defaults to 3.
+            eps_start: Initial exploration rate, defaults to 1.0.
+            eps_end: Final exploration rate, defaults to 0.05.
+            eps_decay_steps: Number of exploration rate decay steps, defaults to 10000.
+            pretrain_episodes: Number of pretraining episodes, defaults to 1000.
+            episodes_per_epoch: Number of training episodes per epoch, defaults to 10.
+            eval_interval: Evaluation interval, defaults to 10.
+            save_interval: Save interval, defaults to 10.
+            target_update_interval: Target network update interval, defaults to 100.
+            verbose: Whether to show progress, defaults to True.
         """
         super().__init__(
             model_type='S2V_DQN',

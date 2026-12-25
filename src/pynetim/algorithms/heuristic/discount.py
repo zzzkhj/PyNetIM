@@ -1,6 +1,6 @@
-"""折扣启发式算法。
+"""Discount heuristic algorithms.
 
-包含基于度折扣的影响力最大化算法。
+Contains influence maximization algorithms based on degree discounting.
 """
 
 import heapq
@@ -14,42 +14,56 @@ from ..base_algorithm import BaseAlgorithm
 
 
 class SingleDiscountAlgorithm(BaseAlgorithm):
-    """简单度折扣启发式算法。
+    """Simple degree discount heuristic algorithm.
 
-    通过逐步选择具有最高度数的节点作为种子，并对其邻居节点的度数进行折扣，
-    以避免选择过多相互连接的节点。
+    Selects seed nodes by iteratively choosing the node with the highest degree and
+    discounting the degrees of its neighbors, to avoid selecting too many
+    interconnected nodes.
 
-    该算法速度快，适合大规模图的快速种子选择。
+    This algorithm is fast and suitable for rapid seed selection on large-scale graphs.
 
     Attributes:
-        graph: 输入图对象。
-        seeds: 种子节点集合。
-
-    References:
-        Chen, W., Wang, Y., & Yang, S. (2009). Efficient influence maximization 
-        in social networks. KDD, 199-208.
+        graph: Input graph object.
+        seeds: Set of seed nodes.
 
     Example:
         >>> from pynetim import IMGraph
         >>> from pynetim.algorithms import SingleDiscountAlgorithm
-        >>> 
+        >>>
         >>> graph = IMGraph(edges, weights=0.3)
         >>> algo = SingleDiscountAlgorithm(graph)
         >>> seeds = algo.run(k=10)
+
+    References:
+        Chen, W., Wang, Y., & Yang, S. (2009). Efficient influence maximization
+        in social networks. KDD, 199-208.
     """
 
     def __init__(self, graph: 'IMGraph', diffusion_model: str = None):
         super().__init__(graph, diffusion_model)
-    
+
     def run(self, k: int) -> Set[int]:
-        d = {v: self.graph.out_degree(v) for v in range(self.graph.num_nodes)}
+        """Run the algorithm and select the k seed nodes with the greatest influence.
+
+        Args:
+            k: Number of seed nodes.
+
+        Returns:
+            Set[int]: Set of selected seed nodes.
+        """
+        n = self.graph.num_nodes
+        if k <= 0 or n <= 0:
+            self.seeds = []
+            return set()
+        k = min(k, n)
+        d = {v: self.graph.out_degree(v) for v in range(n)}
         seeds: List[int] = []
         selected: Set[int] = set()
 
-        heap = [(-d[v], v) for v in range(self.graph.num_nodes)]
+        heap = [(-d[v], v) for v in range(n)]
         heapq.heapify(heap)
 
-        while len(seeds) < k:
+        while len(seeds) < k and heap:
             _, u = heapq.heappop(heap)
 
             if u in selected:
@@ -67,44 +81,58 @@ class SingleDiscountAlgorithm(BaseAlgorithm):
 
 
 class DegreeDiscountAlgorithm(BaseAlgorithm):
-    """度折扣启发式算法。
+    """Degree discount heuristic algorithm.
 
-    是 SingleDiscountAlgorithm 的改进版本，考虑了邻居节点之间的影响关系，
-    使用更复杂的折扣公式来更好地评估节点的边际影响力。
+    An improved version of SingleDiscountAlgorithm that considers influence
+    relationships between neighbors and uses a more complex discount formula to
+    better estimate the marginal influence of nodes.
 
-    该算法速度快且效果较好，适合大规模图的种子选择。
+    This algorithm is fast and effective, suitable for seed selection on large-scale graphs.
 
     Attributes:
-        graph: 输入图对象。
-        seeds: 种子节点集合。
-
-    References:
-        Chen, W., Wang, Y., & Yang, S. (2009). Efficient influence maximization 
-        in social networks. KDD, 199-208.
+        graph: Input graph object.
+        seeds: Set of seed nodes.
 
     Example:
         >>> from pynetim import IMGraph
         >>> from pynetim.algorithms import DegreeDiscountAlgorithm
-        >>> 
+        >>>
         >>> graph = IMGraph(edges, weights=0.3)
         >>> algo = DegreeDiscountAlgorithm(graph, diffusion_model='IC')
         >>> seeds = algo.run(k=10)
+
+    References:
+        Chen, W., Wang, Y., & Yang, S. (2009). Efficient influence maximization
+        in social networks. KDD, 199-208.
     """
 
     def __init__(self, graph: 'IMGraph', diffusion_model: str = 'IC'):
         super().__init__(graph, diffusion_model)
 
     def run(self, k: int) -> Set[int]:
-        d = {v: self.graph.out_degree(v) for v in range(self.graph.num_nodes)}
+        """Run the algorithm and select the k seed nodes with the greatest influence.
+
+        Args:
+            k: Number of seed nodes.
+
+        Returns:
+            Set[int]: Set of selected seed nodes.
+        """
+        n = self.graph.num_nodes
+        if k <= 0 or n <= 0:
+            self.seeds = []
+            return set()
+        k = min(k, n)
+        d = {v: self.graph.out_degree(v) for v in range(n)}
         dd = d.copy()
         t = defaultdict(int)
         seeds: List[int] = []
 
-        heap = [(-dd[v], v) for v in range(self.graph.num_nodes)]
+        heap = [(-dd[v], v) for v in range(n)]
         heapq.heapify(heap)
         selected: Set[int] = set()
 
-        while len(seeds) < k:
+        while len(seeds) < k and heap:
             _, u = heapq.heappop(heap)
             if u in selected:
                 continue

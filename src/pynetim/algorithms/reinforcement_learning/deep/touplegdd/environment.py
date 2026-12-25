@@ -1,3 +1,5 @@
+"""ToupleGDD training and evaluation environment."""
+
 import random
 from typing import List, Optional, Set, TYPE_CHECKING
 
@@ -8,15 +10,16 @@ if TYPE_CHECKING:
 
 
 class IMEnvironment:
-    """影响力最大化强化学习环境。
+    """Influence maximization reinforcement learning environment.
 
-    用于训练深度学习影响力最大化算法，提供状态管理和奖励计算。
+    Used for training deep learning influence maximization algorithms, providing
+    state management and reward computation.
 
     Attributes:
-        graph: 输入图对象。
-        budget: 种子节点预算。
-        method: 奖励计算方法，支持 'MC' (蒙特卡洛) 或 'RR' (反向可达)。
-        state: 当前状态向量，1 表示已选中，0 表示未选中。
+        graph: Input graph object.
+        budget: Seed node budget.
+        method: Reward computation method, supports 'MC' (Monte Carlo) or 'RR' (Reverse Reachable).
+        state: Current state vector, 1 means selected, 0 means not selected.
     """
 
     def __init__(
@@ -26,13 +29,13 @@ class IMEnvironment:
         method: str = 'RR',
         num_trials: int = 10000
     ):
-        """初始化环境。
+        """Initialize the environment.
 
         Args:
-            graph: 输入图对象。
-            budget: 种子节点预算。
-            method: 奖励计算方法，支持 'MC' 或 'RR'，默认为 'RR'。
-            num_trials: 蒙特卡洛模拟次数或 RR 集合数量，默认为 10000。
+            graph: Input graph object.
+            budget: Seed node budget.
+            method: Reward computation method, supports 'MC' or 'RR', defaults to 'RR'.
+            num_trials: Number of Monte Carlo simulation rounds or RR sets, defaults to 10000.
         """
         self.graph = graph
         self.budget = budget
@@ -48,7 +51,7 @@ class IMEnvironment:
         self._rr_sets: List[List[int]] = []
 
     def reset(self):
-        """重置环境状态。"""
+        """Reset the environment state."""
         self.state = [0] * self.graph.num_nodes
         self.prev_inf = 0.0
         self.states = []
@@ -59,69 +62,71 @@ class IMEnvironment:
             self._rr_sets = self._generate_rr_sets()
 
     def _generate_rr_sets(self) -> List[List[int]]:
-        """生成反向可达集合（使用 C++ 实现）。
+        """Generate reverse reachable sets (implemented in C++).
 
         Returns:
-            List[List[int]]: RR 集合列表。
+            List[List[int]]: List of RR sets.
         """
         from pynetim.utils import generate_rr_sets
         return generate_rr_sets(self.graph, self.num_trials, model='IC')
 
     def _compute_influence_mc(self, seeds: List[int]) -> float:
-        """使用蒙特卡洛方法计算影响力（使用 C++ 传播模型）。
+        """Compute influence using the Monte Carlo method (using the C++ diffusion model).
 
         Args:
-            seeds: 种子节点列表。
+            seeds: List of seed nodes.
 
         Returns:
-            float: 估计的影响力值。
+            float: Estimated influence value.
         """
         from pynetim.diffusion_model import IndependentCascadeModel
-        
+
         model = IndependentCascadeModel(self.graph, set(seeds))
         return model.run_monte_carlo_diffusion(self.num_trials, use_multithread=True, num_threads=4)
 
     def _compute_influence_rr(self, seeds: List[int]) -> float:
-        """使用反向可达方法计算影响力。
+        """Compute influence using the reverse reachable method.
 
         Args:
-            seeds: 种子节点列表。
+            seeds: List of seed nodes.
 
         Returns:
-            float: 估计的影响力值。
+            float: Estimated influence value.
         """
         seeds_set = set(seeds)
+        if not self._rr_sets:
+            return 0.0
         covered = sum(1 for rr_set in self._rr_sets if seeds_set & set(rr_set))
         return covered / len(self._rr_sets) * self.graph.num_nodes
 
     def compute_reward(self, seeds: List[int]) -> float:
-        """计算奖励值。
+        """Compute the reward value.
 
         Args:
-            seeds: 当前种子节点列表。
+            seeds: List of current seed nodes.
 
         Returns:
-            float: 奖励值（边际影响力增益）。
+            float: Reward value (marginal influence gain).
         """
         if self.method == 'MC':
             influence = self._compute_influence_mc(seeds)
         elif self.method == 'RR':
             influence = self._compute_influence_rr(seeds)
         else:
-            raise ValueError(f"不支持的方法: {self.method}")
+            raise ValueError(f"Unsupported method: {self.method}")
 
         reward = influence - self.prev_inf
         self.prev_inf = influence
         return reward
 
     def step(self, node: int) -> tuple:
-        """执行一步动作。
+        """Execute one action step.
 
         Args:
-            node: 选择的节点。
+            node: Selected node.
 
         Returns:
-            tuple: (reward, done) 奖励值和是否结束。
+            tuple: (reward, done) reward value and whether the episode has ended.
         """
         if self.state[node] == 1:
             return 0.0, False
@@ -131,23 +136,23 @@ class IMEnvironment:
         self.state[node] = 1
 
         done = len(self.actions) >= self.budget
-        reward = self.compute_reward(self.actions) if done else 0.0
+        reward = self.compute_reward(self.actions)
         self.rewards.append(reward)
 
         return reward, done
 
     def get_state(self) -> List[int]:
-        """获取当前状态。
+        """Get the current state.
 
         Returns:
-            List[int]: 状态向量。
+            List[int]: State vector.
         """
         return self.state.copy()
 
     def get_selected_nodes(self) -> List[int]:
-        """获取已选择的节点列表。
+        """Get the list of selected nodes.
 
         Returns:
-            List[int]: 已选择的节点列表。
+            List[int]: List of selected nodes.
         """
         return self.actions.copy()

@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <memory>
 #include <iostream>
+#include <limits>
 #include <set>
 #include <optional>
 #include "../graph/Graph.h"
@@ -50,6 +51,16 @@ protected:
 
     double buildSeedSet(int k) {
         int64_t num_rr = static_cast<int64_t>(hyperGT_.size());
+        if (num_rr <= 0 || graph_->num_nodes <= 0) {
+            seedSet_.clear();
+            return 0.0;
+        }
+
+        k = std::min(k, graph_->num_nodes);
+        if (k <= 0) {
+            seedSet_.clear();
+            return 0.0;
+        }
 
         std::vector<int> coverage(graph_->num_nodes, 0);
         for (int i = 0; i < graph_->num_nodes; i++) {
@@ -66,7 +77,7 @@ protected:
         seedSet_.clear();
         int64_t influence = 0;
 
-        while (static_cast<int>(seedSet_.size()) < k) {
+        while (static_cast<int>(seedSet_.size()) < k && !heap.empty()) {
             auto [cov, node] = heap.top(); heap.pop();
             if (cov > coverage[node]) {
                 heap.push({coverage[node], node});
@@ -88,6 +99,8 @@ protected:
     }
 
     static double logCnk(int n, int k) {
+        if (k < 0 || k > n) return -std::numeric_limits<double>::infinity();
+        if (k == 0 || k == n) return 0.0;
         double ans = 0.0;
         for (int i = n - k + 1; i <= n; i++) ans += std::log(static_cast<double>(i));
         for (int i = 1; i <= k; i++)          ans -= std::log(static_cast<double>(i));
@@ -101,8 +114,8 @@ public:
                      bool verbose = false)
         : graph_(graph), model_(model), verbose_(verbose) {
         if (model_ != "IC" && model_ != "LT")
-            throw std::invalid_argument("模型必须是 'IC' 或 'LT'");
-        
+            throw std::invalid_argument("model must be 'IC' or 'LT'");
+
         if (seed.has_value()) {
             rng_.seed(seed.value());
         } else {
@@ -114,7 +127,11 @@ public:
     virtual ~BaseRISAlgorithm() = default;
 
     virtual std::set<int> run(int k, int num_rr_sets) {
-        if (k <= 0 || num_rr_sets <= 0) return {};
+        if (k <= 0 || num_rr_sets <= 0 || graph_->num_nodes <= 0) {
+            seedSet_.clear();
+            return {};
+        }
+        k = std::min(k, graph_->num_nodes);
         hyperGT_.clear();
         hyperG_.clear();
         hyperG_.resize(graph_->num_nodes);

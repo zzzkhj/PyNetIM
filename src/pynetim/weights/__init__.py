@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""权重管理模块。
+"""Weight management module.
 
-提供类似 Hugging Face Transformers 的预训练权重管理功能。
+Provides pretrained weight management similar to Hugging Face Transformers.
 """
 
 from .weight_manager import WeightManager, WEIGHTS_CONFIG

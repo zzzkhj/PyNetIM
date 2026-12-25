@@ -1,3 +1,5 @@
+"""Base class for custom diffusion models that support activation callbacks."""
+
 from typing import Set, List, Tuple, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -7,20 +9,21 @@ from .py_diffusion_model_base import PyDiffusionModelBase
 
 
 class BaseCallbackDiffusionModel(PyDiffusionModelBase):
-    """C++回调版自定义传播模型基类。
+    """Base class for custom diffusion models with C++ callbacks.
 
-    继承 C++ 的 PyDiffusionModelBase，通过回调机制实现自定义传播逻辑。
-    单线程模式下可用，比纯 Python 实现快。
-    多线程模式受 Python GIL 限制，无法真正并行。
+    Inherits from the C++ PyDiffusionModelBase and implements custom diffusion logic
+    via callbacks. Works in single-threaded mode and is faster than a pure Python
+    implementation. Multithreaded mode is limited by the Python GIL and cannot truly
+    run in parallel.
 
     Attributes:
-        graph: 图对象。
-        seeds: 种子节点集合。
-        num_nodes: 节点数量。
+        graph: Graph object.
+        seeds: Set of seed nodes.
+        num_nodes: Number of nodes.
 
     Example:
         >>> from pynetim.diffusion_model import BaseCallbackDiffusionModel
-        >>> 
+        >>>
         >>> class MyICModel(BaseCallbackDiffusionModel):
         ...     def run_single_trial(self, seeds, random_seed):
         ...         import random
@@ -29,7 +32,7 @@ class BaseCallbackDiffusionModel(PyDiffusionModelBase):
         ...         current = list(seeds)
         ...         count = len(seeds)
         ...         frequency = [0] * self.graph.num_nodes
-        ...         
+        ...
         ...         while current:
         ...             new_active = []
         ...             for node in current:
@@ -40,38 +43,38 @@ class BaseCallbackDiffusionModel(PyDiffusionModelBase):
         ...                         count += 1
         ...                         frequency[neighbor] += 1
         ...             current = new_active
-        ...         
+        ...
         ...         return count, activated, frequency
         ...
         >>> model = MyICModel(graph, {0, 1})
         >>> avg = model.run_monte_carlo_diffusion(mc_rounds=1000, random_seed=42)
     """
-    
+
     def run_single_trial(
         self,
         seeds: List[int],
         random_seed: int
     ) -> Tuple[int, Set[int], List[int]]:
-        """执行单次传播试验。
+        """Run a single diffusion trial.
 
-        子类必须重写此方法实现自定义传播逻辑。
+        Subclasses must override this method to implement custom diffusion logic.
 
         Args:
-            seeds: 初始种子节点列表。
-            random_seed: 随机数种子，用于确保结果可重现。
+            seeds: List of initial seed nodes.
+            random_seed: Random seed used to make results reproducible.
 
         Returns:
-            Tuple[int, Set[int], List[int]]: 包含三个元素的元组：
-                - 激活节点总数
-                - 激活的节点集合
-                - 每个节点的激活频数列表
+            Tuple[int, Set[int], List[int]]: A three-element tuple:
+                - Total number of activated nodes
+                - Set of activated nodes
+                - Activation frequency list for each node
 
         Raises:
-            NotImplementedError: 子类未实现此方法时抛出。
+            NotImplementedError: Raised when a subclass does not implement this method.
 
         Note:
-            此方法会被 C++ 层回调，因此需要保持签名一致。
+            This method is called back from the C++ layer, so its signature must stay consistent.
         """
         raise NotImplementedError(
-            f"{self.__class__.__name__} 必须实现 run_single_trial(seeds, random_seed) 方法"
+            f"{self.__class__.__name__} must implement run_single_trial(seeds, random_seed)"
         )

@@ -1,3 +1,5 @@
+"""Base class for deep learning influence maximization algorithms."""
+
 from __future__ import annotations
 
 import os
@@ -12,13 +14,14 @@ if TYPE_CHECKING:
 
 
 class BaseDLAlgorithm(BaseAlgorithm):
-    """深度学习影响力最大化算法基类。
+    """Base class for deep learning influence maximization algorithms.
 
-    为深度学习算法提供基础框架，包含设备管理、权重加载等功能。
+    Provides a foundational framework for deep learning algorithms, including
+    device management and weight loading functionality.
 
     Attributes:
-        device: 计算设备 (CPU/GPU)。
-        model: 神经网络模型。
+        device: Compute device (CPU/GPU).
+        model: Neural network model.
 
     Example:
         >>> from pynetim import IMGraph
@@ -39,14 +42,14 @@ class BaseDLAlgorithm(BaseAlgorithm):
         device: str = 'auto',
         diffusion_model: str = None
     ):
-        """初始化深度学习算法基类。
+        """Initialize the base deep learning algorithm.
 
         Args:
-            graph: 输入图对象。
-            pretrained: 是否使用预训练权重，默认为 True。
-            weights_path: 本地权重路径，优先级高于 pretrained。
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'，默认为 'auto'。
-            diffusion_model: 扩散模型名称，支持 'IC' 或 'LT'，默认为 None。
+            graph: Input graph object.
+            pretrained: Whether to use pretrained weights, defaults to True.
+            weights_path: Local weights path, takes precedence over pretrained.
+            device: Compute device, supports 'auto', 'cpu', 'cuda', defaults to 'auto'.
+            diffusion_model: Name of the diffusion model, supports 'IC' or 'LT', defaults to None.
         """
         super().__init__(graph, diffusion_model)
         self.device = self._get_device(device)
@@ -54,46 +57,46 @@ class BaseDLAlgorithm(BaseAlgorithm):
         self.model = None
 
     def _get_device(self, device: str) -> torch.device:
-        """获取计算设备。
+        """Get the compute device.
 
         Args:
-            device: 设备字符串，支持 'auto'、'cpu'、'cuda'。
+            device: Device string, supports 'auto', 'cpu', 'cuda'.
 
         Returns:
-            torch.device: 计算设备对象。
+            torch.device: Compute device object.
         """
         if device == 'auto':
             return torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         return torch.device(device)
 
     def _load_weights(self, weights_path: Optional[str] = None):
-        """加载模型权重。
+        """Load model weights.
 
         Args:
-            weights_path: 权重文件路径。
+            weights_path: Path to the weights file.
 
         Raises:
-            FileNotFoundError: 权重文件不存在时抛出。
-            NotImplementedError: 子类未实现此方法时抛出。
+            FileNotFoundError: Raised when the weights file does not exist.
+            NotImplementedError: Raised when a subclass does not implement this method.
         """
         raise NotImplementedError
 
     def _get_weights_path(self, weights_path: Optional[str] = None) -> str:
-        """获取权重文件路径。
+        """Get the weights file path.
 
         Args:
-            weights_path: 用户指定的权重路径。
+            weights_path: Weights path specified by the user.
 
         Returns:
-            str: 权重文件路径。
+            str: Path to the weights file.
 
         Raises:
-            NotImplementedError: 子类未设置 _weights_filename 时抛出。
+            NotImplementedError: Raised when a subclass does not set _weights_filename.
         """
         if weights_path is not None:
             return weights_path
         if self._weights_filename is None:
             raise NotImplementedError(
-                "子类必须设置 _weights_filename 属性或重写 _get_weights_path 方法"
+                "Subclasses must set the _weights_filename attribute or override the _get_weights_path method"
             )
         return os.path.join(os.path.dirname(__file__), 'touplegdd', 'weights', self._weights_filename)

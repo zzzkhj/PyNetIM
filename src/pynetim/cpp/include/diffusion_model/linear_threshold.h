@@ -83,13 +83,13 @@ public:
           theta_l(theta_l), theta_h(theta_h) {
 
         if (theta_l < 0.0 || theta_l > 1.0) {
-            throw std::invalid_argument("theta_l 必须在 [0,1] 范围内");
+            throw std::invalid_argument("theta_l must be in the range [0,1]");
         }
         if (theta_h < 0.0 || theta_h > 1.0) {
-            throw std::invalid_argument("theta_h 必须在 [0,1] 范围内");
+            throw std::invalid_argument("theta_h must be in the range [0,1]");
         }
         if (theta_l > theta_h) {
-            throw std::invalid_argument("theta_l 不能大于 theta_h");
+            throw std::invalid_argument("theta_l must not be greater than theta_h");
         }
     }
 };

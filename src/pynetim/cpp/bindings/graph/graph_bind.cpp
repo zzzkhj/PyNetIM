@@ -7,13 +7,13 @@
 namespace py = pybind11;
 
 PYBIND11_MODULE(graph, m) {
-    m.doc() = "图结构模块，提供高效的 C++ 图实现";
+    m.doc() = "Graph structure module, providing an efficient C++ graph implementation";
 
     py::class_<pynetim::Edge>(m, "Edge")
         .def_readonly("to", &pynetim::Edge::to,
-            R"doc(目标节点。)doc")
+            R"doc(Target node.)doc")
         .def_readonly("weight", &pynetim::Edge::weight,
-            R"doc(边权重。)doc")
+            R"doc(Edge weight.)doc")
         .def("__repr__", [](const pynetim::Edge& e) {
             return py::str("Edge(to={}, weight={})").format(e.to, e.weight);
         });
@@ -26,91 +26,117 @@ PYBIND11_MODULE(graph, m) {
             .def(py::init([](py::object edges_obj,
                              py::object weights_obj,
                              bool directed,
-                             bool renumber) {
+                             bool renumber,
+                             py::object num_nodes_obj) {
                 if (!py::isinstance<py::list>(edges_obj) && !py::isinstance<py::tuple>(edges_obj)) {
-                    throw py::type_error("IMGraph() 参数错误: edges 必须是 list[tuple[int, int]] 类型。\n用法: IMGraph(edges, weights=1.0, directed=True, renumber=True)");
+                    throw py::type_error("IMGraph() invalid argument: edges must be of type list[tuple[int, int]] or list[tuple[int, int, float]].\nUsage: IMGraph(edges, weights=1.0, directed=True, renumber=True, num_nodes=None)");
                 }
-                
+
                 std::vector<std::tuple<int, int>> edges;
+                std::vector<double> tuple_weights;
+                bool has_tuple_weight = false;
+
+                auto parse_edge_item = [&](py::handle item) {
+                    std::vector<py::object> values;
+                    if (py::isinstance<py::tuple>(item)) {
+                        values = item.cast<py::tuple>().cast<std::vector<py::object>>();
+                    } else if (py::isinstance<py::list>(item)) {
+                        values = item.cast<py::list>().cast<std::vector<py::object>>();
+                    } else {
+                        throw py::type_error("IMGraph() invalid argument: each element of edges must be a tuple/list of length 2 or 3.");
+                    }
+                    if (values.size() != 2 && values.size() != 3) {
+                        throw py::value_error("IMGraph() invalid argument: each edge must be in the form (u, v) or (u, v, weight).");
+                    }
+                    edges.emplace_back(values[0].cast<int>(), values[1].cast<int>());
+                    if (values.size() == 3) {
+                        has_tuple_weight = true;
+                        tuple_weights.push_back(values[2].cast<double>());
+                    } else {
+                        tuple_weights.push_back(1.0);
+                    }
+                };
+
                 if (py::isinstance<py::list>(edges_obj)) {
                     for (auto item : edges_obj.cast<py::list>()) {
-                        if (py::isinstance<py::tuple>(item)) {
-                            auto t = item.cast<py::tuple>();
-                            edges.emplace_back(t[0].cast<int>(), t[1].cast<int>());
-                        } else if (py::isinstance<py::list>(item)) {
-                            auto l = item.cast<py::list>();
-                            edges.emplace_back(l[0].cast<int>(), l[1].cast<int>());
-                        }
+                        parse_edge_item(item);
                     }
-                } else if (py::isinstance<py::tuple>(edges_obj)) {
+                } else {
                     for (auto item : edges_obj.cast<py::tuple>()) {
-                        if (py::isinstance<py::tuple>(item)) {
-                            auto t = item.cast<py::tuple>();
-                            edges.emplace_back(t[0].cast<int>(), t[1].cast<int>());
-                        } else if (py::isinstance<py::list>(item)) {
-                            auto l = item.cast<py::list>();
-                            edges.emplace_back(l[0].cast<int>(), l[1].cast<int>());
-                        }
+                        parse_edge_item(item);
                     }
                 }
-                
+
+                int num_nodes_hint = -1;
+                if (!num_nodes_obj.is_none()) {
+                    if (!py::isinstance<py::int_>(num_nodes_obj)) {
+                        throw py::type_error("IMGraph() invalid argument: num_nodes must be int or None.");
+                    }
+                    num_nodes_hint = num_nodes_obj.cast<int>();
+                }
+
                 if (weights_obj.is_none()) {
-                    return std::make_shared<pynetim::Graph>(edges, std::vector<double>{}, directed, renumber);
+                    if (has_tuple_weight) {
+                        return std::make_shared<pynetim::Graph>(edges, tuple_weights, directed, renumber, num_nodes_hint);
+                    }
+                    return std::make_shared<pynetim::Graph>(edges, std::vector<double>{}, directed, renumber, num_nodes_hint);
                 } else if (py::isinstance<py::float_>(weights_obj) || py::isinstance<py::int_>(weights_obj)) {
                     double uniform_weight = weights_obj.cast<double>();
-                    return std::make_shared<pynetim::Graph>(edges, uniform_weight, directed, renumber);
-                } else if (py::isinstance<py::list>(weights_obj)) {
+                    return std::make_shared<pynetim::Graph>(edges, uniform_weight, directed, renumber, num_nodes_hint);
+                } else if (py::isinstance<py::list>(weights_obj) || py::isinstance<py::tuple>(weights_obj)) {
                     std::vector<double> weights = weights_obj.cast<std::vector<double>>();
-                    return std::make_shared<pynetim::Graph>(edges, weights, directed, renumber);
+                    return std::make_shared<pynetim::Graph>(edges, weights, directed, renumber, num_nodes_hint);
                 } else {
-                    throw py::type_error("IMGraph() 参数错误: weights 必须是 float 或 list[float] 类型。\n用法: IMGraph(edges, weights=1.0, directed=True, renumber=True)");
+                    throw py::type_error("IMGraph() invalid argument: weights must be float, list[float] or None.\nUsage: IMGraph(edges, weights=1.0, directed=True, renumber=True, num_nodes=None)");
                 }
             }),
                 py::arg("edges"),
-                py::arg("weights") = 1.0,
+                py::arg("weights") = py::none(),
                 py::arg("directed") = true,
                 py::arg("renumber") = true,
-                R"doc(__init__(edges: list[tuple[int, int]], weights: float | list[float] = 1.0, directed: bool = True, renumber: bool = True) -> None
+                py::arg("num_nodes") = py::none(),
+                R"doc(__init__(edges: list[tuple[int, int]] | list[tuple[int, int, float]], weights: float | list[float] | None = None, directed: bool = True, renumber: bool = True, num_nodes: int | None = None) -> None
 
-从边列表构建图。
+Construct a graph from an edge list.
 
-传入的边列表必须是从 0 开始连续编号节点，若不是请设置 renumber=True。
-或者在构建图之前使用 renumber_edges 函数重新编号节点。
+The input edge list must use consecutive node IDs starting from 0; if not, set renumber=True.
+Alternatively, use the renumber_edges function to renumber nodes before building the graph.
 
 Args:
-    edges: 边列表，每个元素为 (u, v) 元组。
-    weights: 边权重。若为列表则指定每条边的权重；若为浮点数则统一权重。默认为 1.0。
-    directed: 是否为有向图，默认为 True。
-    renumber: 是否重新编号节点。若为 True，将节点重新编号为从 0 开始的连续整数。默认为 True。
+    edges: Edge list, where each element is a (u, v) or (u, v, weight) tuple; the third item of a 3-tuple is used as the edge weight.
+    weights: Edge weights. If a list, specifies the weight for each edge; if a float, applies a uniform weight; defaults to None (use tuple weights or 1.0).
+    directed: Whether the graph is directed, defaults to True.
+    renumber: Whether to renumber nodes. If True, nodes are renumbered to consecutive integers starting from 0. Defaults to True.
+    num_nodes: Total number of nodes, used to represent isolated nodes; defaults to None (inferred from edges).
 
 Returns:
-    IMGraph: 图对象。
+    IMGraph: Graph object.
 )doc"
             )
 
             .def_readonly("num_nodes", &pynetim::Graph::num_nodes,
-                R"doc(节点数量。)doc")
+                R"doc(Number of nodes.)doc")
             .def_readonly("num_edges", &pynetim::Graph::num_edges,
-                R"doc(边数量。)doc")
+                R"doc(Number of edges.)doc")
             .def_readonly("directed", &pynetim::Graph::directed,
-                R"doc(是否为有向图。)doc")
+                R"doc(Whether the graph is directed.)doc")
             .def_readonly("edges", &pynetim::Graph::edges,
-                R"doc(边列表及权重。)doc")
+                R"doc(Edge list and weights.)doc")
             .def_readonly("original_to_internal", &pynetim::Graph::original_to_internal,
-                R"doc(原始节点 ID 到内部 ID 的映射。)doc")
+                R"doc(Mapping from original node IDs to internal IDs.)doc")
             .def_readonly("internal_to_original", &pynetim::Graph::internal_to_original,
-                R"doc(内部节点 ID 到原始 ID 的映射。)doc")
+                R"doc(Mapping from internal node IDs to original IDs.)doc")
 
             .def("add_edge", &pynetim::Graph::add_edge,
                 py::arg("u"), py::arg("v"), py::arg("w") = 1.0,
                 R"doc(add_edge(u: int, v: int, w: float = 1.0) -> None
 
-添加带权边。
+Add a weighted edge.
 
 Args:
-    u: 源节点。
-    v: 目标节点。
-    w: 边权重，默认为 1.0。
+    u: Source node.
+    v: Target node.
+    w: Edge weight, defaults to 1.0.
 )doc")
 
             .def("add_edges",
@@ -118,23 +144,23 @@ Args:
                 py::arg("edges"), py::arg("weights") = std::vector<double>{},
                 R"doc(add_edges(edges: list[tuple[int, int]], weights: list[float] = []) -> None
 
-批量添加边。
+Add edges in batch.
 
 Args:
-    edges: 边列表，每个元素为 (u, v) 元组。
-    weights: 边权重列表。
+    edges: Edge list, where each element is a (u, v) tuple.
+    weights: List of edge weights.
 )doc")
 
             .def("update_edge_weight", &pynetim::Graph::update_edge_weight,
                 py::arg("u"), py::arg("v"), py::arg("w"),
                 R"doc(update_edge_weight(u: int, v: int, w: float) -> None
 
-更新已有边的权重。
+Update the weight of an existing edge.
 
 Args:
-    u: 源节点。
-    v: 目标节点。
-    w: 新的边权重。
+    u: Source node.
+    v: Target node.
+    w: New edge weight.
 )doc")
 
             .def("remove_edge",
@@ -143,11 +169,11 @@ Args:
                 py::arg("v"),
                 R"doc(remove_edge(u: int, v: int) -> None
 
-删除边。
+Remove an edge.
 
 Args:
-    u: 源节点。
-    v: 目标节点。
+    u: Source node.
+    v: Target node.
 )doc")
 
             .def("remove_edges",
@@ -155,280 +181,279 @@ Args:
                 py::arg("edges"),
                 R"doc(remove_edges(edges: list[tuple[int, int]]) -> None
 
-批量删除边。
+Remove edges in batch.
 
 Args:
-    edges: 边列表，每个元素为 (u, v) 元组。
+    edges: Edge list, where each element is a (u, v) tuple.
 )doc")
 
             .def("out_neighbors", &pynetim::Graph::out_neighbors_list,
                 py::arg("u"),
                 R"doc(out_neighbors(u: int) -> list[int]
 
-返回节点的出边邻居。
+Return the out-neighbors of a node.
 
 Args:
-    u: 节点 ID。
+    u: Node ID.
 
 Returns:
-    List[int]: 出边邻居节点 ID 列表。
+    List[int]: List of out-neighbor node IDs.
 )doc")
 
             .def("out_neighbors_with_weights", &pynetim::Graph::out_neighbors_fast,
                 py::arg("u"),
                 R"doc(out_neighbors_with_weights(u: int) -> list[tuple[int, float]]
 
-返回节点的出边邻居及权重。
+Return the out-neighbors and weights of a node.
 
 Args:
-    u: 节点 ID。
+    u: Node ID.
 
 Returns:
-    List[Tuple[int, float]]: (邻居, 权重) 元组列表。
+    List[Tuple[int, float]]: List of (neighbor, weight) tuples.
 )doc")
 
             .def("out_neighbors_arrays", &pynetim::Graph::out_neighbors_arrays,
                 py::arg("u"),
                 R"doc(out_neighbors_arrays(u: int) -> tuple[list[int], list[float]]
 
-返回节点的出边邻居（数组格式）。
+Return the out-neighbors of a node (array format).
 
 Args:
-    u: 节点 ID。
+    u: Node ID.
 
 Returns:
-    Tuple[List[int], List[float]]: 两个并行数组 (targets, weights)，O(1) 访问每个元素。
+    Tuple[List[int], List[float]]: Two parallel arrays (targets, weights) with O(1) access per element.
 )doc")
 
             .def("in_neighbors", &pynetim::Graph::in_neighbors,
-                py::return_value_policy::reference_internal,
                 py::arg("u"),
                 R"doc(in_neighbors(u: int) -> list[int]
 
-返回节点的入边邻居。
+Return the in-neighbors of a node.
 
 Args:
-    u: 节点 ID。
+    u: Node ID.
 
 Returns:
-    List[int]: 入边邻居节点 ID 列表。
+    List[int]: List of in-neighbor node IDs.
 )doc")
 
             .def("out_degree", &pynetim::Graph::out_degree,
                 py::arg("u"),
                 R"doc(out_degree(u: int) -> int
 
-返回节点的出度。
+Return the out-degree of a node.
 
 Args:
-    u: 节点 ID。
+    u: Node ID.
 
 Returns:
-    int: 出度。
+    int: Out-degree.
 )doc")
 
             .def("in_degree", &pynetim::Graph::in_degree,
                 py::arg("u"),
                 R"doc(in_degree(u: int) -> int
 
-返回节点的入度。
+Return the in-degree of a node.
 
 Args:
-    u: 节点 ID。
+    u: Node ID.
 
 Returns:
-    int: 入度。
+    int: In-degree.
 )doc")
 
             .def("degree", &pynetim::Graph::degree,
                 py::arg("u"),
                 R"doc(degree(u: int) -> int
 
-返回节点的度数。
+Return the degree of a node.
 
 Args:
-    u: 节点 ID。
+    u: Node ID.
 
 Returns:
-    int: 度数。
+    int: Degree.
 )doc")
 
             .def("get_all_degrees", &pynetim::Graph::get_all_degrees,
                 R"doc(get_all_degrees() -> list[int]
 
-返回所有节点的度数列表。
+Return the degrees of all nodes.
 
 Returns:
-    List[int]: 度数列表。
+    List[int]: List of degrees.
 )doc")
 
             .def("get_all_in_degrees", &pynetim::Graph::get_all_in_degrees,
                 R"doc(get_all_in_degrees() -> list[int]
 
-返回所有节点的入度列表。
+Return the in-degrees of all nodes.
 
 Returns:
-    List[int]: 入度列表。
+    List[int]: List of in-degrees.
 )doc")
 
             .def("get_all_out_degrees", &pynetim::Graph::get_all_out_degrees,
                 R"doc(get_all_out_degrees() -> list[int]
 
-返回所有节点的出度列表。
+Return the out-degrees of all nodes.
 
 Returns:
-    List[int]: 出度列表。
+    List[int]: List of out-degrees.
 )doc")
 
             .def("batch_out_degree", &pynetim::Graph::batch_out_degree,
                 py::arg("nodes"),
                 R"doc(batch_out_degree(nodes: list[int]) -> list[int]
 
-批量返回指定节点的出度。
+Return the out-degrees of the specified nodes in batch.
 
 Args:
-    nodes: 节点 ID 列表。
+    nodes: List of node IDs.
 
 Returns:
-    List[int]: 出度列表。
+    List[int]: List of out-degrees.
 )doc")
 
             .def("batch_in_degree", &pynetim::Graph::batch_in_degree,
                 py::arg("nodes"),
                 R"doc(batch_in_degree(nodes: list[int]) -> list[int]
 
-批量返回指定节点的入度。
+Return the in-degrees of the specified nodes in batch.
 
 Args:
-    nodes: 节点 ID 列表。
+    nodes: List of node IDs.
 
 Returns:
-    List[int]: 入度列表。
+    List[int]: List of in-degrees.
 )doc")
 
             .def("batch_degree", &pynetim::Graph::batch_degree,
                 py::arg("nodes"),
                 R"doc(batch_degree(nodes: list[int]) -> list[int]
 
-批量返回指定节点的度数。
+Return the degrees of the specified nodes in batch.
 
 Args:
-    nodes: 节点 ID 列表。
+    nodes: List of node IDs.
 
 Returns:
-    List[int]: 度数列表。
+    List[int]: List of degrees.
 )doc")
 
             .def("batch_out_neighbors", &pynetim::Graph::batch_out_neighbors,
                 py::arg("nodes"),
                 R"doc(batch_out_neighbors(nodes: list[int]) -> list[list[int]]
 
-批量返回指定节点的出边邻居。
+Return the out-neighbors of the specified nodes in batch.
 
 Args:
-    nodes: 节点 ID 列表。
+    nodes: List of node IDs.
 
 Returns:
-    List[List[int]]: 每个节点的出边邻居节点 ID 列表。
+    List[List[int]]: List of out-neighbor node ID lists for each node.
 )doc")
 
             .def("batch_out_neighbors_with_weights", &pynetim::Graph::batch_out_neighbors_with_weights,
                 py::arg("nodes"),
                 R"doc(batch_out_neighbors_with_weights(nodes: list[int]) -> list[list[tuple[int, float]]]
 
-批量返回指定节点的出边邻居及权重。
+Return the out-neighbors and weights of the specified nodes in batch.
 
 Args:
-    nodes: 节点 ID 列表。
+    nodes: List of node IDs.
 
 Returns:
-    List[List[Tuple[int, float]]]: 每个节点的 (邻居, 权重) 元组列表。
+    List[List[Tuple[int, float]]]: List of (neighbor, weight) tuple lists for each node.
 )doc")
 
             .def("batch_get_edge_weight", &pynetim::Graph::batch_get_edge_weight,
                 py::arg("edges"), py::arg("default_value") = 0.0, py::arg("raise_on_missing") = false,
                 R"doc(batch_get_edge_weight(edges: list[tuple[int, int]], default_value: float = 0.0, raise_on_missing: bool = False) -> list[float]
 
-批量返回指定边的权重。
+Return the weights of the specified edges in batch.
 
 Args:
-    edges: 边列表，每个元素为 (u, v) 元组。
-    default_value: 边不存在时的默认返回值，默认为 0.0。当 raise_on_missing=True 时忽略。
-    raise_on_missing: 边不存在时是否抛出异常，默认为 False。
+    edges: Edge list, where each element is a (u, v) tuple.
+    default_value: Default value returned when the edge does not exist, defaults to 0.0. Ignored when raise_on_missing=True.
+    raise_on_missing: Whether to raise an exception when the edge does not exist, defaults to False.
 
 Returns:
-    List[float]: 权重列表。
+    List[float]: List of weights.
 
 Raises:
-    RuntimeError: 当 raise_on_missing=True 且边不存在时。
+    RuntimeError: When raise_on_missing=True and the edge does not exist.
 )doc")
 
             .def("get_adj_list", &pynetim::Graph::get_adj_list,
                 py::return_value_policy::reference_internal,
                 R"doc(get_adj_list() -> list[list[Edge]]
 
-返回完整邻接表。
+Return the complete adjacency list.
 
 Returns:
-    List[List[Edge]]: Edge 对象列表的列表。
+    List[List[Edge]]: List of lists of Edge objects.
 )doc")
 
             .def("get_adj_list_py", &pynetim::Graph::get_adj_list_py,
                 R"doc(get_adj_list_py() -> list[list[tuple[int, float]]]
 
-返回 Python 友好格式的邻接表。
+Return the adjacency list in a Python-friendly format.
 
 Returns:
-    List[List[Tuple[int, float]]]: (邻居, 权重) 元组列表的列表。
+    List[List[Tuple[int, float]]]: List of lists of (neighbor, weight) tuples.
 )doc")
 
             .def("get_adj_matrix", &pynetim::Graph::get_adj_matrix,
                 R"doc(get_adj_matrix() -> list[list[float]]
 
-返回稠密邻接矩阵。
+Return the dense adjacency matrix.
 
 Returns:
-    List[List[float]]: 邻接矩阵。
+    List[List[float]]: Adjacency matrix.
 )doc")
 
             .def("get_adj_matrix_sparse", &pynetim::Graph::get_adj_matrix_sparse,
                 R"doc(get_adj_matrix_sparse() -> list[tuple[int, int, float]]
 
-返回稀疏邻接矩阵。
+Return the sparse adjacency matrix.
 
 Returns:
-    List[Tuple[int, int, float]]: (u, v, 权重) 元组列表。
+    List[Tuple[int, int, float]]: List of (u, v, weight) tuples.
 )doc")
 
             .def("get_edge_weight", &pynetim::Graph::get_edge_weight,
                 py::arg("u"), py::arg("v"),
                 R"doc(get_edge_weight(u: int, v: int) -> float
 
-获取边的权重。若边不存在则抛出异常。
+Get the edge weight. Raises an exception if the edge does not exist.
 
 Args:
-    u: 源节点。
-    v: 目标节点。
+    u: Source node.
+    v: Target node.
 
 Returns:
-    float: 边权重。
+    float: Edge weight.
 
 Raises:
-    RuntimeError: 边不存在。
+    RuntimeError: The edge does not exist.
 )doc")
 
             .def("has_edge", &pynetim::Graph::has_edge,
                 py::arg("u"), py::arg("v"),
                 R"doc(has_edge(u: int, v: int) -> bool
 
-检查边是否存在。
+Check whether an edge exists.
 
 Args:
-    u: 源节点。
-    v: 目标节点。
+    u: Source node.
+    v: Target node.
 
 Returns:
-    bool: 边存在返回 True，否则返回 False。
+    bool: Returns True if the edge exists, otherwise False.
 )doc")
 
             .def("__repr__", &pynetim::Graph::__repr__);

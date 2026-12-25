@@ -1,3 +1,5 @@
+"""BiGDN deep reinforcement learning algorithms submodule."""
+
 from .impl import BiGDNAlgorithm, BiGDNSAlgorithm
 from .trainer import BiGDNTrainer, BiGDNNodeEncoderTrainer
 

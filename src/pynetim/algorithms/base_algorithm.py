@@ -1,3 +1,5 @@
+"""Base class for influence maximization algorithms."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, List, Set
@@ -8,20 +10,21 @@ if TYPE_CHECKING:
 
 
 class BaseAlgorithm:
-    """影响力最大化算法基类。
+    """Base class for influence maximization algorithms.
 
-    为各种影响力最大化算法实现提供基础框架，包含图结构和扩散模型，
-    以及需要子类实现的核心方法。
+    Provides a foundational framework for various influence maximization
+    algorithm implementations, including the graph structure and diffusion
+    model, as well as core methods that subclasses must implement.
 
     Attributes:
-        graph: 输入图对象。
-        seeds: 种子节点列表（按选择顺序排列）。
-        diffusion_model: 扩散模型类。
+        graph: Input graph object.
+        seeds: List of seed nodes (in selection order).
+        diffusion_model: Diffusion model class.
 
     Example:
         >>> from pynetim import IMGraph
         >>> from pynetim.algorithms import BaseAlgorithm
-        >>> 
+        >>>
         >>> class MyAlgorithm(BaseAlgorithm):
         ...     def run(self, k):
         ...         return set(range(k))
@@ -32,58 +35,58 @@ class BaseAlgorithm:
     """
 
     def __init__(self, graph: 'IMGraph', diffusion_model: str = None):
-        """初始化算法基类。
+        """Initialize the base algorithm.
 
         Args:
-            graph: 输入图对象。
-            diffusion_model: 扩散模型名称，支持 'IC' 或 'LT'，默认为 None。
+            graph: Input graph object.
+            diffusion_model: Name of the diffusion model, supports 'IC' or 'LT', defaults to None.
 
         Raises:
-            ValueError: 当 diffusion_model 不是 'IC' 或 'LT' 时抛出。
+            ValueError: Raised when diffusion_model is not 'IC' or 'LT'.
         """
         self.graph = graph
         self.seeds: List[int] = []
 
         if diffusion_model is not None:
             from ..diffusion_model import IndependentCascadeModel, LinearThresholdModel
-            
+
             if diffusion_model == 'IC':
                 self.diffusion_model = IndependentCascadeModel
             elif diffusion_model == 'LT':
                 self.diffusion_model = LinearThresholdModel
             else:
-                raise ValueError("不支持的模型：请选择 'IC' 或 'LT'")
+                raise ValueError("Unsupported model: please choose 'IC' or 'LT'")
         else:
             self.diffusion_model = None
 
     def run(self, k: int) -> Set[int]:
-        """执行算法选择种子节点。
+        """Execute the algorithm to select seed nodes.
 
-        子类必须实现此方法来定义具体的算法逻辑。
+        Subclasses must implement this method to define the specific algorithm logic.
 
         Args:
-            k: 需要选择的种子节点数量。
+            k: Number of seed nodes to select.
 
         Returns:
-            Set[int]: 选中的种子节点集合。
+            Set[int]: Set of selected seed nodes.
 
         Raises:
-            NotImplementedError: 子类未实现此方法时抛出。
+            NotImplementedError: Raised when a subclass does not implement this method.
         """
         raise NotImplementedError
 
     def get_seeds(self) -> Set[int]:
-        """获取最后一次运行选出的种子集合（无序）。
+        """Get the set of seeds selected by the last run (unordered).
 
         Returns:
-            Set[int]: 种子节点集合。
+            Set[int]: Set of seed nodes.
         """
         return set(self.seeds)
 
     def get_seeds_ordered(self) -> List[int]:
-        """获取最后一次运行选出的种子列表（按选择顺序排列）。
+        """Get the list of seeds selected by the last run (in selection order).
 
         Returns:
-            List[int]: 按选择顺序排列的种子节点列表。
+            List[int]: List of seed nodes in selection order.
         """
         return list(self.seeds)

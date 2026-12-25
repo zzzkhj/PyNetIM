@@ -1,4 +1,4 @@
-"""Struc2Vec 图嵌入算法。"""
+"""Struc2Vec graph embedding algorithm."""
 
 import math
 import random
@@ -14,17 +14,18 @@ from .base import BaseEmbedding
 
 
 def _dtw_distance(seq_a: list, seq_b: list, dist_func=None) -> float:
-    """计算两个序列之间的 DTW 距离。
+    """Compute the DTW distance between two sequences.
 
-    使用动态规划实现，支持 compact（度-频率对）和普通（度列表）两种格式。
+    Implemented with dynamic programming; supports both compact (degree-frequency pairs)
+    and regular (degree lists) formats.
 
     Args:
-        seq_a: 序列 A。
-        seq_b: 序列 B。
-        dist_func: 元素间距离函数，默认使用 _cost_max。
+        seq_a: Sequence A.
+        seq_b: Sequence B.
+        dist_func: Element-wise distance function. Defaults to _cost_max.
 
     Returns:
-        float: DTW 距离。
+        float: DTW distance.
     """
     if dist_func is None:
         dist_func = _cost_max
@@ -46,14 +47,14 @@ def _dtw_distance(seq_a: list, seq_b: list, dist_func=None) -> float:
 
 
 def _cost(a: float, b: float) -> float:
-    """计算两个度值之间的距离（普通模式）。
+    """Compute the distance between two degree values (regular mode).
 
     Args:
-        a: 度值 a。
-        b: 度值 b。
+        a: Degree value a.
+        b: Degree value b.
 
     Returns:
-        float: 距离值。
+        float: Distance value.
     """
     ep = 0.5
     m = max(a, b) + ep
@@ -62,14 +63,14 @@ def _cost(a: float, b: float) -> float:
 
 
 def _cost_max(a: tuple, b: tuple) -> float:
-    """计算两个度-频率对之间的距离（compact 模式）。
+    """Compute the distance between two degree-frequency pairs (compact mode).
 
     Args:
-        a: (degree, frequency) 对。
-        b: (degree, frequency) 对。
+        a: (degree, frequency) pair.
+        b: (degree, frequency) pair.
 
     Returns:
-        float: 距离值。
+        float: Distance value.
     """
     ep = 0.5
     m = max(a[0], b[0]) + ep
@@ -78,31 +79,28 @@ def _cost_max(a: tuple, b: tuple) -> float:
 
 
 class Struc2Vec(BaseEmbedding):
-    """Struc2Vec 图节点嵌入算法。
+    """Struc2Vec graph node embedding algorithm.
 
-    基于结构相似性的图嵌入算法。通过构建多层上下文图捕获节点的结构等价性，
-    两个节点即使网络距离很远，只要局部结构相似就会得到相似的嵌入。
+    A structural similarity based graph embedding algorithm. It captures structural
+    equivalence of nodes by building a multilayer context graph, so two nodes with
+    similar local structure receive similar embeddings even if they are far apart
+    in the network.
 
-    算法流程:
-        1. 对每个节点计算各层邻域的有序度序列
-        2. 使用 DTW 计算节点对之间的结构距离
-        3. 构建多层上下文图（每层连接结构相似的节点对）
-        4. 在多层图上进行随机游走（同层移动 + 跨层切换）
-        5. 使用 Skip-gram 训练节点嵌入
+    Algorithm flow:
+        1. Compute ordered degree sequences of each layer's neighborhood for each node
+        2. Use DTW to compute structural distances between node pairs
+        3. Build a multilayer context graph (each layer connects structurally similar node pairs)
+        4. Perform random walks on the multilayer graph (intra-layer moves + inter-layer switches)
+        5. Train node embeddings using Skip-gram
 
     Attributes:
-        graph: 输入图对象。
-        dimensions: 嵌入维度。
-        stay_prob: 同层停留概率，默认 0.3。
-        opt1_compact: 是否使用 compact 度序列优化，默认 True。
-        opt2_reduce_sim_calc: 是否减少相似度计算量，默认 True。
-        opt3_num_layers: 最大计算层数，None 表示自动确定，默认 None。
-        embeddings: 学习到的节点嵌入矩阵。
-
-    References:
-        Ribeiro, L. F. R., Saverese, P. H. P., & Figueiredo, D. R. (2017).
-        struc2vec: Learning Node Representations from Structural Identity.
-        KDD, 385-394.
+        graph: Input graph object.
+        dimensions: Embedding dimensions.
+        stay_prob: Intra-layer stay probability. Defaults to 0.3.
+        opt1_compact: Whether to use the compact degree sequence optimization. Defaults to True.
+        opt2_reduce_sim_calc: Whether to reduce similarity computation. Defaults to True.
+        opt3_num_layers: Maximum number of layers to compute; None means determined automatically. Defaults to None.
+        embeddings: Learned node embedding matrix.
 
     Example:
         >>> from pynetim import IMGraph
@@ -112,6 +110,11 @@ class Struc2Vec(BaseEmbedding):
         >>> model = Struc2Vec(graph, dimensions=64)
         >>> model.train()
         >>> embeddings = model.get_all_embeddings()
+
+    References:
+        Ribeiro, L. F. R., Saverese, P. H. P., & Figueiredo, D. R. (2017).
+        struc2vec: Learning Node Representations from Structural Identity.
+        KDD, 385-394.
     """
 
     def __init__(
@@ -126,20 +129,27 @@ class Struc2Vec(BaseEmbedding):
         opt3_num_layers: Optional[int] = None,
         random_seed: Optional[int] = None,
     ):
-        """初始化 Struc2Vec 模型。
+        """Initialize the Struc2Vec model.
 
         Args:
-            graph: IMGraph 图对象。
-            dimensions: 嵌入维度，默认 128。
-            walk_length: 每次随机游走的长度，默认 80。
-            num_walks: 每个节点的游走次数，默认 10。
-            stay_prob: 同层停留概率（1 - stay_prob 为跨层切换概率），默认 0.3。
-            opt1_compact: 是否使用 compact 度序列（度-频率对）减少 DTW 计算量，默认 True。
-            opt2_reduce_sim_calc: 是否只计算度相近的节点对之间的距离，默认 True。
-            opt3_num_layers: 最大计算层数，None 表示自动确定（图的直径），默认 None。
-            random_seed: 随机种子，默认 None（使用全局种子）。
+            graph: IMGraph graph object.
+            dimensions: Embedding dimensions. Defaults to 128.
+            walk_length: Length of each random walk. Defaults to 80.
+            num_walks: Number of walks per node. Defaults to 10.
+            stay_prob: Intra-layer stay probability (1 - stay_prob is the inter-layer switch probability). Defaults to 0.3.
+            opt1_compact: Whether to use compact degree sequences (degree-frequency pairs) to reduce DTW computation. Defaults to True.
+            opt2_reduce_sim_calc: Whether to only compute distances between node pairs with similar degrees. Defaults to True.
+            opt3_num_layers: Maximum number of layers to compute; None means determined automatically (graph diameter). Defaults to None.
+            random_seed: Random seed. Defaults to None (use the global seed).
         """
         super().__init__(graph, dimensions, walk_length, num_walks, random_seed)
+
+        if isinstance(stay_prob, bool) or not isinstance(stay_prob, (int, float)) or not math.isfinite(stay_prob) or not 0 <= stay_prob <= 1:
+            raise ValueError(f"stay_prob must be in [0, 1], got: {stay_prob}")
+        if opt3_num_layers is not None and (
+            isinstance(opt3_num_layers, bool) or not isinstance(opt3_num_layers, int) or opt3_num_layers < 0
+        ):
+            raise ValueError(f"opt3_num_layers must be a non-negative integer or None, got: {opt3_num_layers}")
 
         self.stay_prob = stay_prob
         self.opt1_compact = opt1_compact
@@ -156,7 +166,7 @@ class Struc2Vec(BaseEmbedding):
         self._gamma: Dict[int, Dict[int, int]] = {}
 
     def _compute_ordered_degree_list(self) -> None:
-        """对每个节点计算各层邻域的有序度序列。"""
+        """Compute ordered degree sequences of each layer's neighborhood for every node."""
         self._degree_list = {}
         num_nodes = self.graph.num_nodes
 
@@ -164,13 +174,13 @@ class Struc2Vec(BaseEmbedding):
             self._degree_list[v] = self._get_ordered_degree_list_node(v)
 
     def _get_ordered_degree_list_node(self, root: int) -> Dict[int, list]:
-        """使用 BFS 计算单个节点各层邻域的有序度序列。
+        """Compute ordered degree sequences of each layer's neighborhood for a single node using BFS.
 
         Args:
-            root: 根节点。
+            root: Root node.
 
         Returns:
-            Dict[int, list]: 各层的有序度序列。
+            Dict[int, list]: Ordered degree sequences per layer.
         """
         max_layer = self.opt3_num_layers if self.opt3_num_layers is not None else float('inf')
         ordered_degree_dict = {}
@@ -216,10 +226,10 @@ class Struc2Vec(BaseEmbedding):
         return ordered_degree_dict
 
     def _create_degree_vectors(self) -> Dict[int, dict]:
-        """创建度向量用于优化相似度计算。
+        """Create degree vectors to optimize similarity computation.
 
         Returns:
-            Dict[int, dict]: 度向量字典。
+            Dict[int, dict]: Degree vector dictionary.
         """
         degrees = {}
         degrees_sorted = set()
@@ -246,16 +256,16 @@ class Struc2Vec(BaseEmbedding):
     def _get_vertices(
         self, v: int, degree_v: int, degrees: Dict[int, dict], num_nodes: int
     ) -> List[int]:
-        """获取与节点 v 度相近的节点列表（优化：减少 DTW 计算量）。
+        """Get the list of nodes with degrees close to node v (optimization: reduce DTW computation).
 
         Args:
-            v: 目标节点。
-            degree_v: 目标节点的度。
-            degrees: 度向量字典。
-            num_nodes: 图中节点总数。
+            v: Target node.
+            degree_v: Degree of the target node.
+            degrees: Degree vector dictionary.
+            num_nodes: Total number of nodes in the graph.
 
         Returns:
-            List[int]: 候选节点列表。
+            List[int]: List of candidate nodes.
         """
         max_selected = 2 * math.log(num_nodes, 2)
         vertices = []
@@ -304,16 +314,16 @@ class Struc2Vec(BaseEmbedding):
     def _verify_degrees(
         degrees: Dict[int, dict], degree_v_root: int, degree_a: int, degree_b: int
     ) -> int:
-        """选择距离根节点度更近的相邻度。
+        """Choose the adjacent degree closer to the root node's degree.
 
         Args:
-            degrees: 度向量字典。
-            degree_v_root: 根节点度。
-            degree_a: 较大的相邻度。
-            degree_b: 较小的相邻度。
+            degrees: Degree vector dictionary.
+            degree_v_root: Degree of the root node.
+            degree_a: Larger adjacent degree.
+            degree_b: Smaller adjacent degree.
 
         Returns:
-            int: 选择的度值。
+            int: Chosen degree value.
         """
         if degree_b == -1:
             return degree_a
@@ -325,7 +335,7 @@ class Struc2Vec(BaseEmbedding):
             return degree_a
 
     def _compute_structural_distances(self) -> None:
-        """计算节点对之间的结构距离。"""
+        """Compute structural distances between node pairs."""
         self._compute_ordered_degree_list()
 
         dist_func = _cost_max if self.opt1_compact else _cost
@@ -357,10 +367,10 @@ class Struc2Vec(BaseEmbedding):
         self._consolidate_distances()
 
     def _consolidate_distances(self, start_layer: int = 1) -> None:
-        """累积结构距离：第 k 层的距离 = 第 k 层原始距离 + 第 k-1 层累积距离。
+        """Accumulate structural distances: layer k distance = layer k raw distance + layer k-1 accumulated distance.
 
         Args:
-            start_layer: 开始累积的层，默认 1。
+            start_layer: Layer at which accumulation starts. Defaults to 1.
         """
         for vertices, layers in self._distances.items():
             keys_layers = sorted(layers.keys())
@@ -372,7 +382,7 @@ class Struc2Vec(BaseEmbedding):
                 layers[layer] += layers[layer - 1]
 
     def _create_context_graph(self) -> None:
-        """构建多层上下文图并计算转移概率。"""
+        """Build the multilayer context graph and compute transition probabilities."""
         layer_distances = {}
         layer_adj = {}
 
@@ -396,7 +406,7 @@ class Struc2Vec(BaseEmbedding):
         self._compute_transition_probs()
 
     def _compute_transition_probs(self) -> None:
-        """计算多层图中同层移动的转移概率（使用别名采样）。"""
+        """Compute intra-layer transition probabilities in the multilayer graph (using alias sampling)."""
         self._layers_alias = {}
         self._layers_accept = {}
         self._average_weight = {}
@@ -418,11 +428,15 @@ class Struc2Vec(BaseEmbedding):
 
                 for n in v_neighbors:
                     wd = layer_distances.get((v, n), layer_distances.get((n, v), 0))
-                    w = math.exp(-float(wd))
+                    w = math.exp(-float(wd)) if math.isfinite(wd) else 0.0
                     e_list.append(w)
                     sum_w += w
 
-                e_list = [x / sum_w for x in e_list]
+                if sum_w <= 0:
+                    e_list = [1.0 / len(e_list)] * len(e_list)
+                    sum_w = 1.0
+                else:
+                    e_list = [x / sum_w for x in e_list]
                 norm_weights[v] = e_list
                 accept, alias = self._create_alias_table(e_list)
                 node_alias_dict[v] = alias
@@ -442,13 +456,13 @@ class Struc2Vec(BaseEmbedding):
             self._layers_accept[layer] = node_accept_dict
 
     def _create_alias_table(self, probs: list) -> Tuple[np.ndarray, np.ndarray]:
-        """创建别名采样表。
+        """Create an alias sampling table.
 
         Args:
-            probs: 概率分布列表。
+            probs: List of probabilities.
 
         Returns:
-            Tuple[np.ndarray, np.ndarray]: (accept, alias) 数组。
+            Tuple[np.ndarray, np.ndarray]: (accept, alias) arrays.
         """
         n = len(probs)
         accept = np.zeros(n, dtype=np.float64)
@@ -487,65 +501,69 @@ class Struc2Vec(BaseEmbedding):
         return accept, alias
 
     def _alias_draw(self, layer: int, v: int) -> int:
-        """使用别名采样从指定层和节点的邻居中采样。
+        """Sample a neighbor from the given layer and node using alias sampling.
 
         Args:
-            layer: 层号。
-            v: 节点。
+            layer: Layer index.
+            v: Node.
 
         Returns:
-            int: 采样得到的邻居节点。
+            int: Sampled neighbor node.
         """
         neighbors = self._layers_adj[layer][v]
         n = len(neighbors)
+        if n == 0:
+            return v
 
-        kk = random.randint(0, n - 1)
-        if random.random() < self._layers_accept[layer][v][kk]:
+        kk = self._rng.randint(0, n - 1)
+        if self._rng.random() < self._layers_accept[layer][v][kk]:
             return neighbors[kk]
         else:
             return neighbors[self._layers_alias[layer][v][kk]]
 
     def _prob_move_up(self, amount_neighbours: int) -> float:
-        """计算上移一层的概率。
+        """Compute the probability of moving up one layer.
 
         Args:
-            amount_neighbours: 当前节点在当前层中权重大于平均权重的邻居数。
+            amount_neighbours: Number of neighbors of the current node in the current layer
+                whose weight is above the average weight.
 
         Returns:
-            float: 上移概率。
+            float: Probability of moving up.
         """
         x = math.log(amount_neighbours + math.e)
         return x / (x + 1)
 
     def _do_walk(self, start_node: int) -> List[int]:
-        """从指定节点开始在多层图上执行一次随机游走。
+        """Perform a single random walk on the multilayer graph starting from the given node.
 
-        游走策略:
-            - 以 stay_prob 概率在同层移动（选择结构相似的邻居）
-            - 以 (1 - stay_prob) 概率跨层切换：
-                - 根据邻居数量决定上移或下移
-                - 上移到更大范围的邻域结构层
-                - 下移到更小范围的邻域结构层
+        Walk strategy:
+            - With probability stay_prob, move within the same layer (choosing structurally similar neighbors)
+            - With probability (1 - stay_prob), switch layers:
+                - Decide whether to move up or down based on the neighbor count
+                - Move up to a layer with a larger neighborhood structure
+                - Move down to a layer with a smaller neighborhood structure
 
         Args:
-            start_node: 起始节点。
+            start_node: Starting node.
 
         Returns:
-            List[int]: 游走路径。
+            List[int]: Walk path.
         """
         v = start_node
         layer = 0
         path = [v]
 
         while len(path) < self.walk_length:
-            r = random.random()
+            r = self._rng.random()
 
             if r < self.stay_prob:
-                if layer in self._layers_adj and v in self._layers_adj[layer]:
+                if (layer in self._layers_adj
+                        and v in self._layers_adj[layer]
+                        and self._layers_adj[layer][v]):
                     v = self._alias_draw(layer, v)
-                path.append(v)
             else:
-                r = random.random()
+                r = self._rng.random()
                 gamma_v = self._gamma.get(layer, {}).get(v, 1)
                 move_up_prob = self._prob_move_up(gamma_v)
 
@@ -555,6 +573,9 @@ class Struc2Vec(BaseEmbedding):
                 else:
                     if (layer + 1) in self._layers_adj and v in self._layers_adj[layer + 1]:
                         layer += 1
+
+            # Record the current node at every step so path length strictly grows (no infinite loop even when stay_prob=0)
+            path.append(v)
 
         return path
 
@@ -567,16 +588,16 @@ class Struc2Vec(BaseEmbedding):
         negative_samples: int = 5,
         backend: str = 'auto',
     ) -> None:
-        """训练 Struc2Vec 模型。
+        """Train the Struc2Vec model.
 
         Args:
-            window_size: 上下文窗口大小，默认 10。
-            min_count: 忽略出现次数少于此值的节点，默认 1。
-            epochs: 训练轮数，默认 5。
-            learning_rate: 初始学习率，默认 0.025。
-            negative_samples: 负采样数量，默认 5。
-            backend: 后端实现，支持 'auto'、'gensim'、'pytorch'。
-                     'auto' 优先使用 gensim，不可用时使用 pytorch。默认 'auto'。
+            window_size: Context window size. Defaults to 10.
+            min_count: Nodes appearing fewer times than this are ignored. Defaults to 1.
+            epochs: Number of training epochs. Defaults to 5.
+            learning_rate: Initial learning rate. Defaults to 0.025.
+            negative_samples: Number of negative samples. Defaults to 5.
+            backend: Backend implementation; supports 'auto', 'gensim', 'pytorch'.
+                     'auto' prefers gensim and falls back to pytorch if unavailable. Defaults to 'auto'.
         """
         self._compute_structural_distances()
         self._create_context_graph()

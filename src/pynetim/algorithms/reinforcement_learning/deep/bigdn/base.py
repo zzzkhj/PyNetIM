@@ -1,3 +1,5 @@
+"""Base class for BiGDN deep reinforcement learning algorithms."""
+
 from __future__ import annotations
 
 import os
@@ -15,14 +17,14 @@ if TYPE_CHECKING:
 
 
 class BiGDNBaseAlgorithm(BaseDRLAlgorithm):
-    """BiGDN 系列算法基类。
+    """Base class for BiGDN series algorithms.
 
-    为 BiGDN 和 BiGDNS 提供通用的种子选择逻辑。
+    Provides common seed selection logic for BiGDN and BiGDNS.
 
     Attributes:
-        num_features: 特征维度。
-        verbose: 是否输出详细信息。
-        agent: 智能体对象。
+        num_features: Feature dimension.
+        verbose: Whether to output detailed information.
+        agent: Agent object.
     """
 
     _weights_filename: str = None
@@ -34,89 +36,93 @@ class BiGDNBaseAlgorithm(BaseDRLAlgorithm):
         verbose: bool = False,
         **kwargs
     ):
-        """初始化 BiGDN 基类。
+        """Initialize the BiGDN base class.
 
         Args:
-            graph: 输入图对象。
-            num_features: 特征维度，默认为 64。
-            verbose: 是否输出详细信息，默认为 False。
-            **kwargs: 传递给父类的其他参数。
+            graph: Input graph object.
+            num_features: Feature dimension, defaults to 64.
+            verbose: Whether to output detailed information, defaults to False.
+            **kwargs: Additional parameters passed to the parent class.
         """
         super().__init__(graph, **kwargs)
         self.num_features = num_features
         self.verbose = verbose
 
     def _prepare_inference(self):
-        """准备推理环境。"""
+        """Prepare the inference environment."""
         self.agent.q_net.eval()
 
     def _init_state(self) -> List[int]:
-        """初始化状态。
+        """Initialize the state.
 
         Returns:
-            List[int]: 初始状态向量（全 0）。
+            List[int]: Initial state vector (all zeros).
         """
         return [0] * self.graph.num_nodes
 
     def _compute_q_values(self, state: List[int]) -> torch.Tensor:
-        """计算 Q 值。
+        """Compute Q values.
 
         Args:
-            state: 当前状态向量。
+            state: Current state vector.
 
         Returns:
-            torch.Tensor: 各节点的 Q 值。
+            torch.Tensor: Q values of each node.
         """
         state_tensor = torch.tensor(state, dtype=torch.float, device=self.device)
         data = get_q_net_input([self.graph], self.num_features, self.device)
         return self.agent.q_net(data.x, data.edge_index, data.edge_weight, data.batch, state_tensor)
 
     def _update_state(self, state: List[int], node: int) -> List[int]:
-        """更新状态。
+        """Update the state.
 
         Args:
-            state: 当前状态向量。
-            node: 新选择的节点。
+            state: Current state vector.
+            node: Newly selected node.
 
         Returns:
-            List[int]: 更新后的状态向量。
+            List[int]: Updated state vector.
         """
         state[node] = 1
         return state
 
     def _mask_selected(self, q_values: torch.Tensor, state: List[int]) -> torch.Tensor:
-        """屏蔽已选节点的 Q 值。
+        """Mask the Q values of selected nodes.
 
         Args:
-            q_values: Q 值张量。
-            state: 当前状态向量。
+            q_values: Q value tensor.
+            state: Current state vector.
 
         Returns:
-            torch.Tensor: 屏蔽后的 Q 值。
+            torch.Tensor: Masked Q values.
         """
         for i, s in enumerate(state):
             if s == 1:
                 q_values[i] = -1e10
         return q_values
 
-    def _select_iterative(self, k: int, state) -> Set[int]:
-        """迭代选择节点（带 verbose 输出）。
+    def _select_iterative(self, k: int, state) -> List[int]:
+        """Iteratively select nodes (with verbose output).
 
         Args:
-            k: 种子节点数量。
-            state: 初始状态。
+            k: Number of seed nodes.
+            state: Initial state.
 
         Returns:
-            Set[int]: 选择的种子节点集合。
+            List[int]: List of seed nodes in selection order.
         """
-        selected = set()
+        n = self.graph.num_nodes
+        if k <= 0 or n <= 0:
+            return []
+        k = min(k, n)
+        selected: List[int] = []
 
         for _ in range(k):
             q_values = self._compute_q_values(state)
             q_values = self._mask_selected(q_values, state)
 
             best_node = torch.argmax(q_values).item()
-            selected.add(best_node)
+            selected.append(best_node)
             state = self._update_state(state, best_node)
 
             if self.verbose:
@@ -125,21 +131,21 @@ class BiGDNBaseAlgorithm(BaseDRLAlgorithm):
         return selected
 
     def _get_weights_path(self) -> Path:
-        """获取权重文件路径。
+        """Get the weights file path.
 
         Returns:
-            Path: 权重文件路径。
+            Path: Path to the weights file.
         """
         return Path(__file__).parent / "weights" / self._weights_filename
 
     def _load_weights(self):
-        """加载预训练权重。
+        """Load pretrained weights.
 
         Raises:
-            FileNotFoundError: 权重文件不存在时抛出异常。
+            FileNotFoundError: Raised when the weights file does not exist.
         """
         weights_path = WeightManager.get_weights_path(
-            self._weights_filename, 
+            self._weights_filename,
             verbose=self.verbose
         )
         self.agent.q_net.load_state_dict(
@@ -150,19 +156,19 @@ class BiGDNBaseAlgorithm(BaseDRLAlgorithm):
             print(f"Loaded weights from {weights_path}")
 
     def _load_weights_from_path(self, weights_path: str):
-        """从指定路径加载权重。
+        """Load weights from the specified path.
 
         Args:
-            weights_path: 权重文件路径。
+            weights_path: Path to the weights file.
 
         Raises:
-            FileNotFoundError: 权重文件不存在时抛出异常。
+            FileNotFoundError: Raised when the weights file does not exist.
         """
         path = Path(weights_path)
         if not path.exists():
             raise FileNotFoundError(
-                f"权重文件未找到: {path}\n"
-                "请下载预训练权重或设置 pretrained=False"
+                f"Weights file not found: {path}\n"
+                "Please download the pretrained weights or set pretrained=False"
             )
         self.agent.q_net.load_state_dict(
             torch.load(path, map_location=self.device, weights_only=True)

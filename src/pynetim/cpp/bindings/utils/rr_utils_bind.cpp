@@ -6,7 +6,7 @@
 namespace py = pybind11;
 
 PYBIND11_MODULE(rr_utils, m) {
-    m.doc() = "RR 集合生成工具函数";
+    m.doc() = "RR set generation utility functions";
 
     {
         py::options options;
@@ -27,14 +27,14 @@ PYBIND11_MODULE(rr_utils, m) {
         }, py::arg("graph"), py::arg("seed") = py::none(),
             R"doc(sample_rr_set_ic(graph: IMGraph, seed: int | None = None) -> list[int]
 
-采样一个 IC 模型的 RR 集合。
+Sample an RR set for the IC model.
 
 Args:
-    graph: IMGraph 图对象。
-    seed: 随机种子，可选。
+    graph: IMGraph graph object.
+    seed: Optional random seed.
 
 Returns:
-    list[int]: RR 集合中的节点列表。
+    list[int]: List of nodes in the RR set.
 
 Example:
     >>> from pynetim.utils import sample_rr_set_ic
@@ -56,14 +56,14 @@ Example:
         }, py::arg("graph"), py::arg("seed") = py::none(),
             R"doc(sample_rr_set_lt(graph: IMGraph, seed: int | None = None) -> list[int]
 
-采样一个 LT 模型的 RR 集合。
+Sample an RR set for the LT model.
 
 Args:
-    graph: IMGraph 图对象。
-    seed: 随机种子，可选。
+    graph: IMGraph graph object.
+    seed: Optional random seed.
 
 Returns:
-    list[int]: RR 集合中的节点列表。
+    list[int]: List of nodes in the RR set.
 
 Example:
     >>> from pynetim.utils import sample_rr_set_lt
@@ -74,16 +74,16 @@ Example:
             py::arg("graph"), py::arg("num_sets"), py::arg("model") = "IC", py::arg("seed") = py::none(),
             R"doc(generate_rr_sets(graph: IMGraph, num_sets: int, model: str = 'IC', seed: int | None = None) -> list[list[int]]
 
-生成多个 RR 集合。
+Generate multiple RR sets.
 
 Args:
-    graph: IMGraph 图对象。
-    num_sets: 要生成的 RR 集合数量。
-    model: 传播模型，支持 'IC' 或 'LT'，默认为 'IC'。
-    seed: 随机种子，可选。
+    graph: IMGraph graph object.
+    num_sets: Number of RR sets to generate.
+    model: Diffusion model, supports 'IC' or 'LT', defaults to 'IC'.
+    seed: Optional random seed.
 
 Returns:
-    list[list[int]]: RR 集合列表。
+    list[list[int]]: List of RR sets.
 
 Example:
     >>> from pynetim.utils import generate_rr_sets

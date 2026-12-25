@@ -1,6 +1,6 @@
-"""图嵌入算法模块。
+"""Graph embedding algorithms module.
 
-包含多种图节点嵌入算法，如 Node2Vec、DeepWalk、Struc2Vec、Inf2Vec 等。
+Includes several graph node embedding algorithms such as Node2Vec, DeepWalk, Struc2Vec, and Inf2Vec.
 """
 
 from .base import BaseEmbedding

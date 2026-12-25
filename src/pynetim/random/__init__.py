@@ -1,15 +1,16 @@
-"""C++ 模块随机种子管理。
+"""Random seed management for C++ modules.
 
-本模块仅控制 PyNetIM 内部 C++ 模块（扩散模型、RIS 算法等）的随机种子。
-C++ 模块通过 pybind11 回调 Python 端获取全局种子。
+This module only controls the random seed for PyNetIM's internal C++ modules
+(diffusion models, RIS algorithms, etc.). C++ modules obtain the global seed
+by calling back into Python via pybind11.
 
-Python 层面（Python random、NumPy、PyTorch 等）的随机种子由用户自行管理，
-本模块不做干预。
+Random seeds at the Python level (Python random, NumPy, PyTorch, etc.) are
+managed by the user; this module does not interfere with them.
 
 Example:
     >>> import pynetim
     >>> pynetim.random.seed(42)
-    >>> # C++ 模块的随机操作将可复现
+    >>> # Random operations in C++ modules are now reproducible
 """
 
 from typing import Optional
@@ -18,48 +19,50 @@ _global_seed: Optional[int] = None
 
 
 def seed(seed_value: int) -> None:
-    """设置 C++ 模块的全局随机种子。
+    """Set the global random seed for C++ modules.
 
-    C++ 模块（扩散模型、RIS 算法等）在调用时会通过 Python 回调获取此种子。
-    仅影响 PyNetIM 内部 C++ 模块的随机行为，不影响 Python random、NumPy、PyTorch 等。
+    C++ modules (diffusion models, RIS algorithms, etc.) obtain this seed via a
+    Python callback when invoked. This only affects the random behavior of
+    PyNetIM's internal C++ modules and does not affect Python random, NumPy,
+    PyTorch, etc.
 
     Args:
-        seed_value: 随机种子值。
+        seed_value: Random seed value.
 
     Example:
         >>> import pynetim
         >>> pynetim.random.seed(42)
-        >>> # C++ 模块的随机操作将可复现
+        >>> # Random operations in C++ modules are now reproducible
     """
     global _global_seed
     _global_seed = seed_value
 
 
 def clear_seed() -> None:
-    """清除 C++ 模块的全局随机种子。
+    """Clear the global random seed for C++ modules.
 
-    清除后，C++ 模块将使用真随机。
+    After clearing, C++ modules will use true randomness.
     """
     global _global_seed
     _global_seed = None
 
 
 def get_random_seed() -> Optional[int]:
-    """获取当前全局随机种子。
+    """Get the current global random seed.
 
-    C++ 模块通过 pybind11 回调此函数获取全局种子。
+    C++ modules call this function via pybind11 callbacks to obtain the global seed.
 
     Returns:
-        int | None: 当前种子值，未设置时返回 None。
+        int | None: Current seed value, or None if not set.
     """
     return _global_seed
 
 
 def has_seed() -> bool:
-    """检查是否已设置全局随机种子。
+    """Check whether the global random seed has been set.
 
     Returns:
-        bool: 已设置返回 True，否则返回 False。
+        bool: True if set, otherwise False.
     """
     return _global_seed is not None
 

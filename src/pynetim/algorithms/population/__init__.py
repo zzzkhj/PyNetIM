@@ -1,6 +1,6 @@
-"""种群优化算法模块。
+"""Population optimization algorithms module.
 
-提供基于种群进化的影响力最大化算法。
+Provides influence maximization algorithms based on population evolution.
 """
 
 from .base_population import BasePopulationAlgorithm

@@ -1,30 +1,32 @@
+"""Type stubs for C++ bindings of the graph structure (IMGraph / Edge)."""
+
 from typing import List, Tuple, Dict, Set, Union, TYPE_CHECKING
 
 if TYPE_CHECKING:
     pass
 
 class Edge:
-    """边对象。
-    
+    """Edge object.
+
     Attributes:
-        to: 目标节点。
-        weight: 边权重。
+        to: Target node.
+        weight: Edge weight.
     """
     to: int
     weight: float
 
 class IMGraph:
-    """图结构类。
-    
-    提供高效的 C++ 图实现，支持有向/无向图、边权重等特性。
-    
+    """Graph structure class.
+
+    Provides an efficient C++ graph implementation supporting directed/undirected graphs, edge weights, and other features.
+
     Attributes:
-        num_nodes: 节点数量。
-        num_edges: 边数量。
-        directed: 是否为有向图。
-        edges: 边列表及权重。
-        original_to_internal: 原始节点 ID 到内部 ID 的映射。
-        internal_to_original: 内部节点 ID 到原始 ID 的映射。
+        num_nodes: Number of nodes.
+        num_edges: Number of edges.
+        directed: Whether the graph is directed.
+        edges: Edge list and weights.
+        original_to_internal: Mapping from original node IDs to internal IDs.
+        internal_to_original: Mapping from internal node IDs to original IDs.
     """
     num_nodes: int
     num_edges: int
@@ -32,301 +34,303 @@ class IMGraph:
     edges: Dict[Tuple[int, int], float]
     original_to_internal: Dict[int, int]
     internal_to_original: List[int]
-    
+
     def __init__(
         self,
-        edges: List[Tuple[int, int]],
-        weights: Union[float, List[float]] = 1.0,
+        edges: List[Tuple[int, int]] | List[Tuple[int, int, float]],
+        weights: Union[float, List[float], None] = None,
         directed: bool = True,
-        renumber: bool = True
+        renumber: bool = True,
+        num_nodes: int | None = None,
     ) -> None:
-        """从边列表构建图。
-        
-        传入的边列表必须是从 0 开始连续编号节点，若不是请设置 renumber=True。
-        
+        """Build a graph from an edge list.
+
+        The provided edge list must have consecutive node IDs starting from 0; if not, set renumber=True.
+
         Args:
-            edges: 边列表，每个元素为 (u, v) 元组。
-            weights: 边权重。若为列表则指定每条边的权重；若为浮点数则统一权重。默认为 1.0。
-            directed: 是否为有向图，默认为 True。
-            renumber: 是否重新编号节点。若为 True，将节点重新编号为从 0 开始的连续整数。默认为 True。
+            edges: Edge list, each element is a (u, v) or (u, v, weight) tuple.
+            weights: Edge weights. If a list, specifies the weight of each edge; if a float, applies a uniform weight; defaults to None (use the weights from the 3-tuples or 1.0).
+            directed: Whether the graph is directed; defaults to True.
+            renumber: Whether to renumber nodes. If True, renumbers nodes as consecutive integers starting from 0. Defaults to True.
+            num_nodes: Total number of nodes, used to represent isolated nodes; defaults to None (inferred from edges).
         """
         ...
-    
+
     def add_edge(self, u: int, v: int, w: float = 1.0) -> None:
-        """添加带权边。
-        
+        """Add a weighted edge.
+
         Args:
-            u: 源节点。
-            v: 目标节点。
-            w: 边权重，默认为 1.0。
+            u: Source node.
+            v: Target node.
+            w: Edge weight; defaults to 1.0.
         """
         ...
-    
-    def add_edges(self, edges: List[Tuple[int, int]], weights: List[float] = ...) -> None:
-        """批量添加边。
-        
+
+    def add_edges(self, edges: List[Tuple[int, int]], weights: List[float] = ...) -> None:  # noqa: E501
+        """Add edges in batch.
+
         Args:
-            edges: 边列表，每个元素为 (u, v) 元组。
-            weights: 边权重列表。
+            edges: Edge list, each element is a (u, v) tuple.
+            weights: List of edge weights.
         """
         ...
-    
+
     def update_edge_weight(self, u: int, v: int, w: float) -> None:
-        """更新已有边的权重。
-        
+        """Update the weight of an existing edge.
+
         Args:
-            u: 源节点。
-            v: 目标节点。
-            w: 新的边权重。
+            u: Source node.
+            v: Target node.
+            w: New edge weight.
         """
         ...
-    
+
     def remove_edge(self, u: int, v: int) -> None:
-        """删除边。
-        
+        """Remove an edge.
+
         Args:
-            u: 源节点。
-            v: 目标节点。
+            u: Source node.
+            v: Target node.
         """
         ...
-    
+
     def remove_edges(self, edges: List[Tuple[int, int]]) -> None:
-        """批量删除边。
-        
+        """Remove edges in batch.
+
         Args:
-            edges: 边列表，每个元素为 (u, v) 元组。
+            edges: Edge list, each element is a (u, v) tuple.
         """
         ...
-    
+
     def out_neighbors(self, u: int) -> List[int]:
-        """返回节点的出边邻居。
-        
+        """Return the outgoing neighbors of a node.
+
         Args:
-            u: 节点 ID。
-        
+            u: Node ID.
+
         Returns:
-            List[int]: 出边邻居节点 ID 列表。
+            List[int]: List of outgoing neighbor node IDs.
         """
         ...
-    
+
     def out_neighbors_with_weights(self, u: int) -> List[Tuple[int, float]]:
-        """返回节点的出边邻居及权重。
-        
+        """Return the outgoing neighbors and weights of a node.
+
         Args:
-            u: 节点 ID。
-        
+            u: Node ID.
+
         Returns:
-            List[Tuple[int, float]]: (邻居, 权重) 元组列表。
+            List[Tuple[int, float]]: List of (neighbor, weight) tuples.
         """
         ...
-    
+
     def out_neighbors_arrays(self, u: int) -> Tuple[List[int], List[float]]:
-        """返回节点的出边邻居（数组格式）。
-        
+        """Return the outgoing neighbors of a node (array format).
+
         Args:
-            u: 节点 ID。
-        
+            u: Node ID.
+
         Returns:
-            Tuple[List[int], List[float]]: 两个并行数组 (targets, weights)，O(1) 访问每个元素。
+            Tuple[List[int], List[float]]: Two parallel arrays (targets, weights), with O(1) access per element.
         """
         ...
-    
+
     def in_neighbors(self, u: int) -> List[int]:
-        """返回节点的入边邻居。
-        
+        """Return the incoming neighbors of a node.
+
         Args:
-            u: 节点 ID。
-        
+            u: Node ID.
+
         Returns:
-            List[int]: 入边邻居节点 ID 列表。
+            List[int]: List of incoming neighbor node IDs.
         """
         ...
-    
+
     def out_degree(self, u: int) -> int:
-        """返回节点的出度。
-        
+        """Return the out-degree of a node.
+
         Args:
-            u: 节点 ID。
-        
+            u: Node ID.
+
         Returns:
-            int: 出度。
+            int: Out-degree.
         """
         ...
-    
+
     def in_degree(self, u: int) -> int:
-        """返回节点的入度。
-        
+        """Return the in-degree of a node.
+
         Args:
-            u: 节点 ID。
-        
+            u: Node ID.
+
         Returns:
-            int: 入度。
+            int: In-degree.
         """
         ...
-    
+
     def degree(self, u: int) -> int:
-        """返回节点的度数。
-        
+        """Return the degree of a node.
+
         Args:
-            u: 节点 ID。
-        
+            u: Node ID.
+
         Returns:
-            int: 度数。
+            int: Degree.
         """
         ...
-    
+
     def get_all_degrees(self) -> List[int]:
-        """返回所有节点的度数列表。
-        
+        """Return the degree list of all nodes.
+
         Returns:
-            List[int]: 度数列表。
+            List[int]: Degree list.
         """
         ...
-    
+
     def get_all_in_degrees(self) -> List[int]:
-        """返回所有节点的入度列表。
-        
+        """Return the in-degree list of all nodes.
+
         Returns:
-            List[int]: 入度列表。
+            List[int]: In-degree list.
         """
         ...
-    
+
     def get_all_out_degrees(self) -> List[int]:
-        """返回所有节点的出度列表。
-        
+        """Return the out-degree list of all nodes.
+
         Returns:
-            List[int]: 出度列表。
+            List[int]: Out-degree list.
         """
         ...
-    
+
     def batch_out_degree(self, nodes: List[int]) -> List[int]:
-        """批量返回指定节点的出度。
-        
+        """Return the out-degrees of the specified nodes in batch.
+
         Args:
-            nodes: 节点 ID 列表。
-        
+            nodes: List of node IDs.
+
         Returns:
-            List[int]: 出度列表。
+            List[int]: Out-degree list.
         """
         ...
-    
+
     def batch_in_degree(self, nodes: List[int]) -> List[int]:
-        """批量返回指定节点的入度。
-        
+        """Return the in-degrees of the specified nodes in batch.
+
         Args:
-            nodes: 节点 ID 列表。
-        
+            nodes: List of node IDs.
+
         Returns:
-            List[int]: 入度列表。
+            List[int]: In-degree list.
         """
         ...
-    
+
     def batch_degree(self, nodes: List[int]) -> List[int]:
-        """批量返回指定节点的度数。
-        
+        """Return the degrees of the specified nodes in batch.
+
         Args:
-            nodes: 节点 ID 列表。
-        
+            nodes: List of node IDs.
+
         Returns:
-            List[int]: 度数列表。
+            List[int]: Degree list.
         """
         ...
-    
+
     def batch_out_neighbors(self, nodes: List[int]) -> List[List[int]]:
-        """批量返回指定节点的出边邻居。
-        
+        """Return the outgoing neighbors of the specified nodes in batch.
+
         Args:
-            nodes: 节点 ID 列表。
-        
+            nodes: List of node IDs.
+
         Returns:
-            List[List[int]]: 每个节点的出边邻居节点 ID 列表。
+            List[List[int]]: List of outgoing neighbor node IDs for each node.
         """
         ...
-    
+
     def batch_out_neighbors_with_weights(self, nodes: List[int]) -> List[List[Tuple[int, float]]]:
-        """批量返回指定节点的出边邻居及权重。
-        
+        """Return the outgoing neighbors and weights of the specified nodes in batch.
+
         Args:
-            nodes: 节点 ID 列表。
-        
+            nodes: List of node IDs.
+
         Returns:
-            List[List[Tuple[int, float]]]: 每个节点的 (邻居, 权重) 元组列表。
+            List[List[Tuple[int, float]]]: List of (neighbor, weight) tuples for each node.
         """
         ...
-    
+
     def batch_get_edge_weight(self, edges: List[Tuple[int, int]], default_value: float = 0.0, raise_on_missing: bool = False) -> List[float]:
-        """批量返回指定边的权重。
-        
+        """Return the weights of the specified edges in batch.
+
         Args:
-            edges: 边列表，每个元素为 (u, v) 元组。
-            default_value: 边不存在时的默认返回值，默认为 0.0。当 raise_on_missing=True 时忽略。
-            raise_on_missing: 边不存在时是否抛出异常，默认为 False。
-        
+            edges: Edge list, each element is a (u, v) tuple.
+            default_value: Default return value when an edge does not exist; defaults to 0.0. Ignored when raise_on_missing=True.
+            raise_on_missing: Whether to raise an exception when an edge does not exist; defaults to False.
+
         Returns:
-            List[float]: 权重列表。
-        
+            List[float]: Weight list.
+
         Raises:
-            RuntimeError: 当 raise_on_missing=True 且边不存在时。
+            RuntimeError: Raised when raise_on_missing=True and an edge does not exist.
         """
         ...
-    
+
     def get_adj_list(self) -> List[List[Edge]]:
-        """返回完整邻接表。
-        
+        """Return the full adjacency list.
+
         Returns:
-            List[List[Edge]]: Edge 对象列表的列表。
+            List[List[Edge]]: List of lists of Edge objects.
         """
         ...
-    
+
     def get_adj_list_py(self) -> List[List[Tuple[int, float]]]:
-        """返回 Python 友好格式的邻接表。
-        
+        """Return the adjacency list in a Python-friendly format.
+
         Returns:
-            List[List[Tuple[int, float]]]: (邻居, 权重) 元组列表的列表。
+            List[List[Tuple[int, float]]]: List of lists of (neighbor, weight) tuples.
         """
         ...
-    
+
     def get_adj_matrix(self) -> List[List[float]]:
-        """返回稠密邻接矩阵。
-        
+        """Return the dense adjacency matrix.
+
         Returns:
-            List[List[float]]: 邻接矩阵。
+            List[List[float]]: Adjacency matrix.
         """
         ...
-    
+
     def get_adj_matrix_sparse(self) -> List[Tuple[int, int, float]]:
-        """返回稀疏邻接矩阵。
-        
+        """Return the sparse adjacency matrix.
+
         Returns:
-            List[Tuple[int, int, float]]: (u, v, 权重) 元组列表。
+            List[Tuple[int, int, float]]: List of (u, v, weight) tuples.
         """
         ...
-    
+
     def get_edge_weight(self, u: int, v: int) -> float:
-        """获取边的权重。若边不存在则抛出异常。
-        
+        """Get the weight of an edge. Raises an exception if the edge does not exist.
+
         Args:
-            u: 源节点。
-            v: 目标节点。
-        
+            u: Source node.
+            v: Target node.
+
         Returns:
-            float: 边权重。
-        
+            float: Edge weight.
+
         Raises:
-            RuntimeError: 边不存在。
+            RuntimeError: The edge does not exist.
         """
         ...
-    
+
     def has_edge(self, u: int, v: int) -> bool:
-        """检查边是否存在。
-        
+        """Check whether an edge exists.
+
         Args:
-            u: 源节点。
-            v: 目标节点。
-        
+            u: Source node.
+            v: Target node.
+
         Returns:
-            bool: 边存在返回 True，否则返回 False。
+            bool: True if the edge exists, otherwise False.
         """
         ...
-    
+
     def __repr__(self) -> str: ...

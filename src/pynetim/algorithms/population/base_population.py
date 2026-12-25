@@ -1,4 +1,4 @@
-"""种群优化算法基类模块。"""
+"""Base module for population optimization algorithms."""
 
 from __future__ import annotations
 
@@ -11,23 +11,24 @@ if TYPE_CHECKING:
 
 
 class BasePopulationAlgorithm(BaseAlgorithm):
-    """种群优化算法基类。
+    """Base class for population optimization algorithms.
 
-    为基于种群进化的影响力最大化算法提供基础框架，
-    包括种群管理、适应度评估、进化操作等功能。
+    Provides a foundational framework for population evolution-based influence
+    maximization algorithms, including population management, fitness evaluation,
+    and evolutionary operations.
 
-    适用算法：
-        - 遗传算法 (Genetic Algorithm)
-        - 灰狼优化 (Grey Wolf Optimizer)
-        - 粒子群优化 (Particle Swarm Optimization)
-        - 蚁群算法 (Ant Colony Optimization)
+    Applicable algorithms:
+        - Genetic Algorithm
+        - Grey Wolf Optimizer
+        - Particle Swarm Optimization
+        - Ant Colony Optimization
 
     Attributes:
-        pop_size: 种群大小。
-        max_iter: 最大迭代次数。
-        mc_rounds: 蒙特卡洛模拟次数（用于适应度评估）。
-        population: 种群个体列表。
-        population_fitness: 种群适应度列表。
+        pop_size: Population size.
+        max_iter: Maximum number of iterations.
+        mc_rounds: Number of Monte Carlo simulation rounds (used for fitness evaluation).
+        population: List of population individuals.
+        population_fitness: List of population fitness values.
 
     Example:
         >>> from pynetim import IMGraph
@@ -54,103 +55,104 @@ class BasePopulationAlgorithm(BaseAlgorithm):
         mc_rounds: int = 100,
         **kwargs
     ):
-        """初始化种群优化算法基类。
+        """Initialize the base population optimization algorithm.
 
         Args:
-            graph: 输入图对象。
-            pop_size: 种群大小，默认 20。
-            max_iter: 最大迭代次数，默认 50。
-            diffusion_model: 扩散模型名称，支持 'IC' 或 'LT'，默认 'IC'。
-            mc_rounds: 蒙特卡洛模拟次数，默认 100。
-            **kwargs: 传递给父类的其他参数。
+            graph: Input graph object.
+            pop_size: Population size, defaults to 20.
+            max_iter: Maximum number of iterations, defaults to 50.
+            diffusion_model: Name of the diffusion model, supports 'IC' or 'LT', defaults to 'IC'.
+            mc_rounds: Number of Monte Carlo simulation rounds, defaults to 100.
+            **kwargs: Additional parameters passed to the parent class.
         """
         super().__init__(graph, diffusion_model, **kwargs)
-        
+
         self.pop_size = pop_size
         self.max_iter = max_iter
         self.mc_rounds = mc_rounds
-        
+
         self.population = None
         self.population_fitness = None
         self.best_individual = None
         self.best_fitness = -1
 
     def run(self, k: int) -> Set[int]:
-        """执行算法选择种子节点。
+        """Run the algorithm to select seed nodes.
 
-        子类必须实现此方法来定义具体的进化逻辑。
+        Subclasses must implement this method to define the specific evolutionary logic.
 
         Args:
-            k: 需要选择的种子节点数量。
+            k: Number of seed nodes to select.
 
         Returns:
-            Set[int]: 选中的种子节点集合。
+            Set[int]: Set of selected seed nodes.
 
         Raises:
-            NotImplementedError: 子类未实现此方法时抛出。
+            NotImplementedError: Raised when a subclass does not implement this method.
         """
         raise NotImplementedError
 
     def _init_population(self, k: int):
-        """初始化种群。
+        """Initialize the population.
 
-        子类必须实现此方法来定义种群初始化逻辑。
+        Subclasses must implement this method to define the population initialization logic.
 
         Args:
-            k: 种子节点数量。
+            k: Number of seed nodes.
 
         Raises:
-            NotImplementedError: 子类未实现此方法时抛出。
+            NotImplementedError: Raised when a subclass does not implement this method.
         """
         raise NotImplementedError
 
     def _evaluate_fitness(self, individual) -> float:
-        """评估个体适应度。
+        """Evaluate individual fitness.
 
-        使用扩散模型进行蒙特卡洛模拟来评估个体（种子集合）的影响力传播。
+        Uses the diffusion model to run Monte Carlo simulations to evaluate the
+        influence spread of the individual (seed set).
 
         Args:
-            individual: 个体（种子节点集合）。
+            individual: Individual (set of seed nodes).
 
         Returns:
-            float: 适应度值（影响力传播范围）。
+            float: Fitness value (influence spread scope).
         """
         if not individual or len(individual) == 0:
             return 0.0
-        
+
         model = self.diffusion_model(self.graph, individual)
         spread = model.run_monte_carlo_diffusion(self.mc_rounds)
         return spread
 
     def _evolution_step(self, k: int):
-        """执行一步进化。
+        """Perform one evolution step.
 
-        子类必须实现此方法来定义进化操作逻辑。
+        Subclasses must implement this method to define the evolutionary operation logic.
 
         Args:
-            k: 种子节点数量。
+            k: Number of seed nodes.
 
         Raises:
-            NotImplementedError: 子类未实现此方法时抛出。
+            NotImplementedError: Raised when a subclass does not implement this method.
         """
         raise NotImplementedError
 
     def _check_convergence(self) -> bool:
-        """检查是否收敛。
+        """Check whether convergence has been reached.
 
-        子类可以重写此方法来定义收敛条件。
+        Subclasses can override this method to define the convergence condition.
 
         Returns:
-            bool: 是否收敛。
+            bool: Whether converged.
         """
         return False
 
     def _update_best(self, individual, fitness: float):
-        """更新最佳个体。
+        """Update the best individual.
 
         Args:
-            individual: 个体。
-            fitness: 适应度值。
+            individual: Individual.
+            fitness: Fitness value.
         """
         if fitness > self.best_fitness:
             self.best_fitness = fitness

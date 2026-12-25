@@ -26,10 +26,35 @@ Issues = "https://github.com/zzzkhj/PyNetIM/issues"
 deep-learning = [
     "torch>=1.10",
     "torch-geometric>=2.0",
+]
+rl = [
+    "torch>=1.10",
+    "torch-geometric>=2.0",
     "torch-scatter>=2.0",
+]
+embedding = [
+    "torch>=1.10",
+    "gensim>=4.0",
+]
+evaluation = [
+    "scipy>=1.7",
+]
+visualization = [
+    "matplotlib>=3.5",
+]
+test = [
+    "pytest>=7.0",
+    "igraph>=0.10",
+    "scipy>=1.7",
+    "matplotlib>=3.5",
+    "gensim>=4.0",
 ]
 all = [
     "pynetim[deep-learning]",
+    "pynetim[rl]",
+    "pynetim[embedding]",
+    "pynetim[evaluation]",
+    "pynetim[visualization]",
 ]
 
 [tool.setuptools.packages.find]
@@ -38,3 +63,9 @@ exclude = ["*__pycache__*", "*.pyc", "*.pyo"]
 
 [tool.setuptools.dynamic]
 version = {attr = "pynetim.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gpu: Regression tests that require a CUDA GPU (automatically skipped when no GPU is available)",
+]

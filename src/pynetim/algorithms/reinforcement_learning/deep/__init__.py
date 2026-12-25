@@ -1,4 +1,4 @@
-"""深度强化学习影响力最大化算法模块。"""
+"""Deep reinforcement learning influence maximization algorithms module."""
 
 try:
     from .base_drl import BaseDRLAlgorithm

@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-__version__ = "0.5.5"
+"""PyNetIM: a network diffusion and algorithm toolkit for influence maximization."""
+
+__version__ = "1.0.0"
 __author__ = "Zhang Kaijing"
 
 from . import graph
@@ -10,6 +12,7 @@ from . import evaluation
 from . import timing
 from . import weights
 from . import embedding
+from . import visualization
 from . import random
 
 from .graph import IMGraph
@@ -22,10 +25,10 @@ from .diffusion_model import (
     BaseMultiprocessDiffusionModel,
 )
 from .utils import (
-    renumber_edges, 
-    to_networkx, 
-    to_igraph, 
-    to_scipy_sparse, 
+    renumber_edges,
+    to_networkx,
+    to_igraph,
+    to_scipy_sparse,
     to_pyg,
     from_networkx,
     from_igraph,
@@ -49,6 +52,9 @@ from .algorithms import (
     OPIMAlgorithm,
     OPIMCAlgorithm,
     IMInfectorAlgorithm,
+    SIMBAAlgorithm,
+    HIMAlgorithm,
+    HyRESAlgorithm,
 )
 from .evaluation import (
     kendall_tau,
@@ -83,6 +89,7 @@ from .timing import (
 from .weights import WeightManager, WEIGHTS_CONFIG
 
 from .embedding import Node2Vec, DeepWalk, Struc2Vec, Inf2Vec
+from .visualization import plot_graph, plot_diffusion
 
 __all__ = [
     'graph',
@@ -93,6 +100,7 @@ __all__ = [
     'timing',
     'weights',
     'embedding',
+    'visualization',
     'random',
     'IMGraph',
     'IndependentCascadeModel',
@@ -126,6 +134,9 @@ __all__ = [
     'OPIMAlgorithm',
     'OPIMCAlgorithm',
     'IMInfectorAlgorithm',
+    'SIMBAAlgorithm',
+    'HIMAlgorithm',
+    'HyRESAlgorithm',
     'kendall_tau',
     'spearman_correlation',
     'monotonicity_score',
@@ -156,4 +167,6 @@ __all__ = [
     'DeepWalk',
     'Struc2Vec',
     'Inf2Vec',
+    'plot_graph',
+    'plot_diffusion',
 ]

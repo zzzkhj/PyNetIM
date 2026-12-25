@@ -127,6 +127,7 @@ secrets.json
 
 build_docs.py
 docs/
+devlog/
 
 # 深度学习预训练权重文件（需用户自行训练）
 *.pth
@@ -137,7 +138,9 @@ RELEASE.md
 algorithm_hierarchy_design.md
 DEPLOYMENT.md
 
-# examples/
-examples/
-
-scripts/
+# 本地开发、GPU 远程测试脚本与离线包（不上传）
+scripts/gpu/
+deploy_weights.sh
+dist/pynetim-gpu-bundle*.tar.gz
+gpu_test_results_*.log
+*.part

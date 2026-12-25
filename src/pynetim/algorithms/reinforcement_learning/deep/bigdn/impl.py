@@ -1,3 +1,5 @@
+"""BiGDN and BiGDNS algorithm implementations."""
+
 from pathlib import Path
 from typing import Optional, TYPE_CHECKING
 
@@ -14,13 +16,13 @@ if TYPE_CHECKING:
 
 
 class BiGDNAlgorithm(BiGDNBaseAlgorithm):
-    """BiGDN 影响力最大化算法。
+    """BiGDN influence maximization algorithm.
 
-    使用双向图网络+DQN进行种子节点选择。
+    Performs seed node selection using a bidirectional graph network + DQN.
 
     References:
-        Zhu, W., Zhang, K., Zhong, J., Hou, C., & Ji, J. (2025). BiGDN: An end-to-end 
-        influence maximization framework based on deep reinforcement learning and graph 
+        Zhu, W., Zhang, K., Zhong, J., Hou, C., & Ji, J. (2025). BiGDN: An end-to-end
+        influence maximization framework based on deep reinforcement learning and graph
         neural networks. Expert Systems with Applications, 270, 126384.
     """
 
@@ -37,18 +39,18 @@ class BiGDNAlgorithm(BiGDNBaseAlgorithm):
         verbose: bool = False,
         **kwargs
     ):
-        """初始化 BiGDN 算法。
+        """Initialize the BiGDN algorithm.
 
         Args:
-            graph: 输入图对象。
-            num_features: 特征维度，默认为 64。
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'。
-            pretrained: 是否使用预训练权重，默认为 True。
-            weights_path: 本地权重路径，优先级高于 pretrained。
-            encoder_path: NodeEncoder 预训练权重路径。
-            verbose: 是否输出详细信息，默认为 False。
-            **kwargs: 传递给父类的其他参数，包括：
-                - diffusion_model: 扩散模型名称，支持 'IC' 或 'LT'
+            graph: Input graph object.
+            num_features: Feature dimension, defaults to 64.
+            device: Compute device, supports 'auto', 'cpu', 'cuda'.
+            pretrained: Whether to use pretrained weights, defaults to True.
+            weights_path: Local weights path, takes precedence over pretrained.
+            encoder_path: Path to NodeEncoder pretrained weights.
+            verbose: Whether to output detailed information, defaults to False.
+            **kwargs: Additional parameters passed to the parent class, including:
+                - diffusion_model: Name of the diffusion model, supports 'IC' or 'LT'
         """
         super().__init__(graph, num_features=num_features, verbose=verbose, **kwargs)
 
@@ -58,7 +60,7 @@ class BiGDNAlgorithm(BiGDNBaseAlgorithm):
         if encoder_path is None and pretrained:
             try:
                 encoder_param_path = WeightManager.get_weights_path(
-                    "node_encoder.pth", 
+                    "node_encoder.pth",
                     verbose=verbose
                 )
             except FileNotFoundError:
@@ -78,13 +80,13 @@ class BiGDNAlgorithm(BiGDNBaseAlgorithm):
 
 
 class BiGDNSAlgorithm(BiGDNBaseAlgorithm):
-    """BiGDNS 学生模型影响力最大化算法。
+    """BiGDNS student model influence maximization algorithm.
 
-    使用知识蒸馏训练的轻量级学生网络。
+    A lightweight student network trained with knowledge distillation.
 
     References:
-        Zhu, W., Zhang, K., Zhong, J., Hou, C., & Ji, J. (2025). BiGDN: An end-to-end 
-        influence maximization framework based on deep reinforcement learning and graph 
+        Zhu, W., Zhang, K., Zhong, J., Hou, C., & Ji, J. (2025). BiGDN: An end-to-end
+        influence maximization framework based on deep reinforcement learning and graph
         neural networks. Expert Systems with Applications, 270, 126384.
     """
 
@@ -100,36 +102,37 @@ class BiGDNSAlgorithm(BiGDNBaseAlgorithm):
         verbose: bool = False,
         **kwargs
     ):
-        """初始化 BiGDNS 算法。
+        """Initialize the BiGDNS algorithm.
 
         Args:
-            graph: 输入图对象。
-            num_features: 特征维度，默认为 64。
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'。
-            pretrained: 是否使用预训练权重，默认为 True。
-            weights_path: 本地权重路径，优先级高于 pretrained。
-            verbose: 是否输出详细信息，默认为 False。
-            **kwargs: 传递给父类的其他参数，包括：
-                - diffusion_model: 扩散模型名称，支持 'IC' 或 'LT'
+            graph: Input graph object.
+            num_features: Feature dimension, defaults to 64.
+            device: Compute device, supports 'auto', 'cpu', 'cuda'.
+            pretrained: Whether to use pretrained weights, defaults to True.
+            weights_path: Local weights path, takes precedence over pretrained.
+            verbose: Whether to output detailed information, defaults to False.
+            **kwargs: Additional parameters passed to the parent class, including:
+                - diffusion_model: Name of the diffusion model, supports 'IC' or 'LT'
         """
         super().__init__(graph, num_features=num_features, verbose=verbose, **kwargs)
 
         self.device = self._get_device(device)
 
         teacher_q_net = QValueNet(num_features).to(self.device)
-        try:
-            teacher_path = WeightManager.get_weights_path(
-                "bigdn_weights.pth", 
-                verbose=verbose
-            )
-            teacher_q_net.load_state_dict(
-                torch.load(teacher_path, map_location=self.device, weights_only=True)
-            )
-            if verbose:
-                print(f"Loaded teacher weights from {teacher_path}")
-        except (FileNotFoundError, RuntimeError) as e:
-            if verbose:
-                print(f"Warning: Failed to load teacher weights: {e}")
+        if pretrained:
+            try:
+                teacher_path = WeightManager.get_weights_path(
+                    "bigdn_weights.pth",
+                    verbose=verbose
+                )
+                teacher_q_net.load_state_dict(
+                    torch.load(teacher_path, map_location=self.device, weights_only=True)
+                )
+                if verbose:
+                    print(f"Loaded teacher weights from {teacher_path}")
+            except (FileNotFoundError, RuntimeError, OSError) as e:
+                if verbose:
+                    print(f"Warning: Failed to load teacher weights: {e}")
 
         self.agent = StudentAgent(
             num_features=num_features,

@@ -1,4 +1,4 @@
-"""强化学习影响力最大化算法基类模块。"""
+"""Base module for reinforcement learning influence maximization algorithms."""
 
 from __future__ import annotations
 
@@ -11,20 +11,21 @@ if TYPE_CHECKING:
 
 
 class BaseRLAlgorithm(BaseAlgorithm):
-    """强化学习影响力最大化算法基类。
+    """Base class for reinforcement learning influence maximization algorithms.
 
-    为基于强化学习的 IM 算法提供基础框架，
-    包括状态管理、动作选择、奖励计算等功能。
+    Provides a foundational framework for reinforcement learning-based IM
+    algorithms, including state management, action selection, and reward
+    computation.
 
-    适用算法：
+    Applicable algorithms:
         - Q-learning
         - Deep Q-Network (DQN)
         - Policy Gradient
 
     Attributes:
-        alpha: 学习率。
-        gamma: 折扣因子。
-        epsilon: 探索率。
+        alpha: Learning rate.
+        gamma: Discount factor.
+        epsilon: Exploration rate.
 
     Example:
         >>> from pynetim import IMGraph
@@ -52,77 +53,77 @@ class BaseRLAlgorithm(BaseAlgorithm):
         mc_rounds: int = 100,
         **kwargs
     ):
-        """初始化强化学习算法基类。
+        """Initialize the base reinforcement learning algorithm.
 
         Args:
-            graph: 输入图对象。
-            alpha: 学习率，默认 0.1。
-            gamma: 折扣因子，默认 0.9。
-            epsilon: 探索率，默认 0.5。
-            diffusion_model: 扩散模型名称，支持 'IC' 或 'LT'，默认 'IC'。
-            mc_rounds: 蒙特卡洛模拟次数，默认 100。
-            **kwargs: 传递给父类的其他参数。
+            graph: Input graph object.
+            alpha: Learning rate, defaults to 0.1.
+            gamma: Discount factor, defaults to 0.9.
+            epsilon: Exploration rate, defaults to 0.5.
+            diffusion_model: Name of the diffusion model, supports 'IC' or 'LT', defaults to 'IC'.
+            mc_rounds: Number of Monte Carlo simulation rounds, defaults to 100.
+            **kwargs: Additional parameters passed to the parent class.
         """
         super().__init__(graph, diffusion_model, **kwargs)
-        
+
         self.alpha = alpha
         self.gamma = gamma
         self.epsilon = epsilon
         self.mc_rounds = mc_rounds
-        
+
         self.q_table = None
         self.candidate_set = None
 
     def run(self, k: int) -> Set[int]:
-        """执行算法选择种子节点。
+        """Run the algorithm to select seed nodes.
 
-        子类必须实现此方法来定义具体的强化学习逻辑。
+        Subclasses must implement this method to define the specific reinforcement learning logic.
 
         Args:
-            k: 需要选择的种子节点数量。
+            k: Number of seed nodes to select.
 
         Returns:
-            Set[int]: 选中的种子节点集合。
+            Set[int]: Set of selected seed nodes.
 
         Raises:
-            NotImplementedError: 子类未实现此方法时抛出。
+            NotImplementedError: Raised when a subclass does not implement this method.
         """
         raise NotImplementedError
 
     def _init_q_table(self):
-        """初始化 Q 表。
+        """Initialize the Q table.
 
-        子类必须实现此方法来定义 Q 表初始化逻辑。
+        Subclasses must implement this method to define the Q table initialization logic.
 
         Raises:
-            NotImplementedError: 子类未实现此方法时抛出。
+            NotImplementedError: Raised when a subclass does not implement this method.
         """
         raise NotImplementedError
 
     def _select_action(self, state, visited) -> int:
-        """选择动作（节点）。
+        """Select an action (node).
 
-        基于 epsilon-greedy 策略选择动作。
+        Selects an action based on an epsilon-greedy strategy.
 
         Args:
-            state: 当前状态。
-            visited: 已访问的节点集合。
+            state: Current state.
+            visited: Set of visited nodes.
 
         Returns:
-            int: 选择的动作（节点索引）。
+            int: Selected action (node index).
         """
         raise NotImplementedError
 
     def _update_q_value(self, state, action, reward, next_state):
-        """更新 Q 值。
+        """Update the Q value.
 
-        使用 Q-learning 更新规则：
+        Uses the Q-learning update rule:
         Q(s, a) = Q(s, a) + alpha * (reward + gamma * max(Q(s', a')) - Q(s, a))
 
         Args:
-            state: 当前状态。
-            action: 执行的动作。
-            reward: 获得的奖励。
-            next_state: 下一状态。
+            state: Current state.
+            action: Executed action.
+            reward: Received reward.
+            next_state: Next state.
         """
         raise NotImplementedError

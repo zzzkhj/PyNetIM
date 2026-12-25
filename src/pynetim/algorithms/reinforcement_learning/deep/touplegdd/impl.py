@@ -1,3 +1,5 @@
+"""ToupleGDD and S2V-DQN algorithm implementations."""
+
 import os
 import random
 from typing import Optional, TYPE_CHECKING
@@ -16,14 +18,10 @@ if TYPE_CHECKING:
 
 
 class ToupleGDDAlgorithm(BaseDRLAlgorithm):
-    """ToupleGDD 深度学习影响力最大化算法。
+    """ToupleGDD deep learning influence maximization algorithm.
 
-    使用三重门控图神经网络 (Tripling GNN) 结合强化学习选择种子节点。
-
-    References:
-        Chen, T., Yan, S., Guo, J., & Wu, W. (2024). ToupleGDD: A Fine-Designed 
-        Solution of Influence Maximization by Deep Reinforcement Learning. 
-        IEEE Transactions on Computational Social Systems.
+    Selects seed nodes using a tripling gated graph neural network (Tripling GNN)
+    combined with reinforcement learning.
 
     Example:
         >>> from pynetim import IMGraph
@@ -32,6 +30,11 @@ class ToupleGDDAlgorithm(BaseDRLAlgorithm):
         >>> graph = IMGraph(edges, weights=0.3)
         >>> algo = ToupleGDDAlgorithm(graph, pretrained=True)
         >>> seeds = algo.run(k=10)
+
+    References:
+        Chen, T., Yan, S., Guo, J., & Wu, W. (2024). ToupleGDD: A Fine-Designed
+        Solution of Influence Maximization by Deep Reinforcement Learning.
+        IEEE Transactions on Computational Social Systems.
     """
 
     _weights_filename = 'tripling.ckpt'
@@ -42,29 +45,30 @@ class ToupleGDDAlgorithm(BaseDRLAlgorithm):
         pretrained: bool = True,
         weights_path: Optional[str] = None,
         device: str = 'auto',
-        use_deepwalk: bool = False,
-        deepwalk_epochs: int = 0,
+        use_pdw: bool = True,
+        pdw_epochs: int = 30,
         **kwargs
     ):
-        """初始化 ToupleGDD 算法。
+        """Initialize the ToupleGDD algorithm.
 
         Args:
-            graph: 输入图对象。
-            pretrained: 是否使用预训练权重，默认为 True。
-            weights_path: 本地权重路径，优先级高于 pretrained。
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'，默认为 'auto'。
-            use_deepwalk: 是否使用 DeepWalk 学习节点嵌入，默认为 False。
-                - True: 使用 DeepWalk 模型学习节点嵌入（较慢）。
-                - False: 使用随机初始化的嵌入向量（较快）。
-            deepwalk_epochs: DeepWalk 训练轮次，默认为 0。
-                仅当 use_deepwalk=True 时有效。
-            **kwargs: 传递给父类的其他参数，包括：
-                - diffusion_model: 扩散模型名称，支持 'IC' 或 'LT'
+            graph: Input graph object.
+            pretrained: Whether to use pretrained weights, defaults to True.
+            weights_path: Local weights path, takes precedence over pretrained.
+            device: Compute device, supports 'auto', 'cpu', 'cuda', defaults to 'auto'.
+            use_pdw: Whether to use the paper's PDW (local/global influence context) to learn initial node embeddings,
+                defaults to True (consistent with the trainer).
+                - True: Use the PDW model to learn node embeddings (slower).
+                - False: Use randomly initialized embedding vectors (faster).
+            pdw_epochs: Number of PDW training epochs, defaults to 30.
+                Only effective when use_pdw=True.
+            **kwargs: Additional parameters passed to the parent class, including:
+                - diffusion_model: Name of the diffusion model, supports 'IC' or 'LT'
         """
         super().__init__(graph, pretrained, weights_path, device, **kwargs)
-        
-        self.use_deepwalk = use_deepwalk
-        self.deepwalk_epochs = deepwalk_epochs
+
+        self.use_pdw = use_pdw
+        self.pdw_epochs = pdw_epochs
         self.embed_dim = 50
 
         self.model = models.Tripling(
@@ -86,102 +90,103 @@ class ToupleGDDAlgorithm(BaseDRLAlgorithm):
             weights_file = weights_path
         else:
             weights_file = WeightManager.get_weights_path(
-                self._weights_filename, 
+                self._weights_filename,
                 verbose=False
             )
-        
+
         if not os.path.exists(weights_file):
             raise FileNotFoundError(
-                f"权重文件未找到: {weights_file}\n"
-                "请下载预训练权重或设置 pretrained=False"
+                f"Weights file not found: {weights_file}\n"
+                "Please download the pretrained weights or set pretrained=False"
             )
         self.model.load_state_dict(torch.load(weights_file, map_location=self.device, weights_only=True))
 
     def _setup_graph_input(self, state: torch.Tensor) -> Data:
-        node_embed = self._get_init_node_embed()
-        x = torch.cat((node_embed, state.detach().clone().unsqueeze(dim=1)), dim=-1)
+        node_embed = self._get_init_node_embed().detach().cpu().float()
+        state_cpu = state.detach().cpu().float().unsqueeze(dim=1)
+        x = torch.cat((node_embed, state_cpu), dim=-1)
 
         return Data(x=x, edge_index=self._cached_edge_index, edge_weight=self._cached_edge_weight)
 
     def _get_init_node_embed(self) -> torch.Tensor:
         if self._node_embed is None:
-            if self.use_deepwalk:
-                self._node_embed = models.get_init_node_embed(self.graph, self.deepwalk_epochs, self.device)
+            if self.use_pdw:
+                self._node_embed = models.get_init_node_embed(self.graph, self.pdw_epochs, self.device)
             else:
                 self._node_embed = torch.randn(self.graph.num_nodes, self.embed_dim * 2, device=self.device)
         return self._node_embed
 
     def _prepare_inference(self):
-        """准备推理环境。
+        """Prepare the inference environment.
 
-        缓存图结构（edge_index、edge_weight），避免每次推理时重复构建。
+        Caches the graph structure (edge_index, edge_weight) to avoid rebuilding
+        it on every inference.
         """
         self.model.eval()
         edges = list(self.graph.edges.keys())
-        self._cached_edge_index = torch.tensor(edges, dtype=torch.long).t().contiguous()
+        if edges:
+            self._cached_edge_index = torch.tensor(edges, dtype=torch.long).t().contiguous()
+        else:
+            self._cached_edge_index = torch.zeros((2, 0), dtype=torch.long)
         self._cached_edge_weight = torch.tensor(
             [self.graph.edges[e] for e in edges], dtype=torch.float
         )
 
     def _init_state(self) -> torch.Tensor:
-        """初始化状态。
+        """Initialize the state.
 
         Returns:
-            torch.Tensor: 初始状态向量（全 0）。
+            torch.Tensor: Initial state vector (all zeros).
         """
         return torch.zeros(self.graph.num_nodes, dtype=torch.long, device=self.device)
 
     def _compute_q_values(self, state: torch.Tensor) -> torch.Tensor:
-        """计算 Q 值。
+        """Compute Q values.
 
         Args:
-            state: 当前状态向量。
+            state: Current state vector.
 
         Returns:
-            torch.Tensor: 各节点的 Q 值。
+            torch.Tensor: Q values of each node.
         """
         graph_input = self._setup_graph_input(state)
         loader = DataLoader([graph_input], batch_size=1, shuffle=False)
         for batch in loader:
             batch = batch.to(self.device)
-            return self.model(batch).squeeze()
+            return self.model(batch).reshape(-1)
 
     def _update_state(self, state: torch.Tensor, node: int) -> torch.Tensor:
-        """更新状态。
+        """Update the state.
 
         Args:
-            state: 当前状态向量。
-            node: 新选择的节点。
+            state: Current state vector.
+            node: Newly selected node.
 
         Returns:
-            torch.Tensor: 更新后的状态向量。
+            torch.Tensor: Updated state vector.
         """
         state[node] = 1
         return state
 
     def _mask_selected(self, q_values: torch.Tensor, state: torch.Tensor) -> torch.Tensor:
-        """屏蔽已选节点的 Q 值。
+        """Mask the Q values of selected nodes.
 
         Args:
-            q_values: Q 值张量。
-            state: 当前状态向量。
+            q_values: Q value tensor.
+            state: Current state vector.
 
         Returns:
-            torch.Tensor: 屏蔽后的 Q 值。
+            torch.Tensor: Masked Q values.
         """
-        q_values[state == 1] = -1e10
-        return q_values
+        mask = (state.reshape(-1) == 1).to(q_values.device)
+        return q_values.masked_fill(mask, -1e10)
 
 
 class S2VDQNAlgorithm(BaseDRLAlgorithm):
-    """S2V-DQN 深度学习影响力最大化算法。
+    """S2V-DQN deep learning influence maximization algorithm.
 
-    使用 Structure2Vec 图神经网络结合 DQN 强化学习选择种子节点。
-
-    References:
-        Dai, H., Khalil, E. B., Zhang, Y., Dilkina, B., & Song, L. (2017). 
-        Learning Combinatorial Optimization Algorithms over Graphs. 
-        Advances in Neural Information Processing Systems (NeurIPS).
+    Selects seed nodes using a Structure2Vec graph neural network combined with
+    DQN reinforcement learning.
 
     Example:
         >>> from pynetim import IMGraph
@@ -190,6 +195,11 @@ class S2VDQNAlgorithm(BaseDRLAlgorithm):
         >>> graph = IMGraph(edges, weights=0.3)
         >>> algo = S2VDQNAlgorithm(graph, pretrained=True)
         >>> seeds = algo.run(k=10)
+
+    References:
+        Dai, H., Khalil, E. B., Zhang, Y., Dilkina, B., & Song, L. (2017).
+        Learning Combinatorial Optimization Algorithms over Graphs.
+        Advances in Neural Information Processing Systems (NeurIPS).
     """
 
     _weights_filename = 's2vdqn.ckpt'
@@ -201,13 +211,13 @@ class S2VDQNAlgorithm(BaseDRLAlgorithm):
         weights_path: Optional[str] = None,
         device: str = 'auto'
     ):
-        """初始化 S2V-DQN 算法。
+        """Initialize the S2V-DQN algorithm.
 
         Args:
-            graph: 输入图对象。
-            pretrained: 是否使用预训练权重，默认为 True。
-            weights_path: 本地权重路径，优先级高于 pretrained。
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'，默认为 'auto'。
+            graph: Input graph object.
+            pretrained: Whether to use pretrained weights, defaults to True.
+            weights_path: Local weights path, takes precedence over pretrained.
+            device: Compute device, supports 'auto', 'cpu', 'cuda', defaults to 'auto'.
         """
         super().__init__(graph, pretrained, weights_path, device)
 
@@ -234,89 +244,97 @@ class S2VDQNAlgorithm(BaseDRLAlgorithm):
             weights_file = weights_path
         else:
             weights_file = WeightManager.get_weights_path(
-                self._weights_filename, 
+                self._weights_filename,
                 verbose=False
             )
-        
+
         if not os.path.exists(weights_file):
             raise FileNotFoundError(
-                f"权重文件未找到: {weights_file}\n"
-                "请下载预训练权重或设置 pretrained=False"
+                f"Weights file not found: {weights_file}\n"
+                "Please download the pretrained weights or set pretrained=False"
             )
         self.model.load_state_dict(torch.load(weights_file, map_location=self.device, weights_only=True))
 
     def _setup_graph_input(self, state: torch.Tensor) -> Data:
+        state_cpu = state.detach().cpu().float()
         x = self._cached_x.clone()
-        x[:, 1] = 1 - state
+        x[:, 1] = 1 - state_cpu
 
         edge_attr = self._cached_edge_attr.clone()
-        edge_attr[:, 0] = state[self._cached_edge_index[0]]
-        edge_attr[:, 2] = torch.abs(state[self._cached_edge_index[0]] - state[self._cached_edge_index[1]])
+        if self._cached_edge_index.size(1) > 0:
+            edge_attr[:, 0] = state_cpu[self._cached_edge_index[0]]
+            edge_attr[:, 2] = torch.abs(
+                state_cpu[self._cached_edge_index[0]] - state_cpu[self._cached_edge_index[1]]
+            )
 
         return Data(x=x, edge_index=self._cached_edge_index, edge_attr=edge_attr)
 
     def _prepare_inference(self):
-        """准备推理环境。
+        """Prepare the inference environment.
 
-        缓存图结构（edge_index、edge_attr 基座、x 基座），
-        避免每次推理时重复构建不变的部分。
+        Caches the graph structure (edge_index, edge_attr base, x base) to avoid
+        rebuilding invariant parts on every inference.
         """
         self.model.eval()
 
         edges = list(self.graph.edges.keys())
-        self._cached_edge_index = torch.tensor(edges, dtype=torch.long).t().contiguous()
+        if edges:
+            self._cached_edge_index = torch.tensor(edges, dtype=torch.long).t().contiguous()
+        else:
+            self._cached_edge_index = torch.zeros((2, 0), dtype=torch.long)
 
         self._cached_x = torch.ones(self.graph.num_nodes, self.node_dim)
 
-        self._cached_edge_attr = torch.ones(self.graph.num_edges, self.edge_dim)
-        edge_weights = torch.tensor([self.graph.edges[e] for e in edges], dtype=torch.float)
-        self._cached_edge_attr[:, 1] = edge_weights
+        self._cached_edge_attr = torch.ones(len(edges), self.edge_dim)
+        if edges:
+            edge_weights = torch.tensor([self.graph.edges[e] for e in edges], dtype=torch.float)
+            self._cached_edge_attr[:, 1] = edge_weights
 
     def _init_state(self) -> torch.Tensor:
-        """初始化状态。
+        """Initialize the state.
 
         Returns:
-            torch.Tensor: 初始状态向量（全 0）。
+            torch.Tensor: Initial state vector (all zeros).
         """
         return torch.zeros(self.graph.num_nodes, dtype=torch.long, device=self.device)
 
     def _compute_q_values(self, state: torch.Tensor) -> torch.Tensor:
-        """计算 Q 值。
+        """Compute Q values.
 
         Args:
-            state: 当前状态向量。
+            state: Current state vector.
 
         Returns:
-            torch.Tensor: 各节点的 Q 值。
+            torch.Tensor: Q values of each node.
         """
         graph_input = self._setup_graph_input(state)
         loader = DataLoader([graph_input], batch_size=1, shuffle=False)
         for batch in loader:
             batch = batch.to(self.device)
-            return self.model(batch).squeeze()
+            return self.model(batch).reshape(-1)
 
     def _update_state(self, state: torch.Tensor, node: int) -> torch.Tensor:
-        """更新状态。
+        """Update the state.
 
         Args:
-            state: 当前状态向量。
-            node: 新选择的节点。
+            state: Current state vector.
+            node: Newly selected node.
 
         Returns:
-            torch.Tensor: 更新后的状态向量。
+            torch.Tensor: Updated state vector.
         """
         state[node] = 1
         return state
 
     def _mask_selected(self, q_values: torch.Tensor, state: torch.Tensor) -> torch.Tensor:
-        """屏蔽已选节点的 Q 值。
+        """Mask the Q values of selected nodes.
 
         Args:
-            q_values: Q 值张量。
-            state: 当前状态向量。
+            q_values: Q value tensor.
+            state: Current state vector.
 
         Returns:
-            torch.Tensor: 屏蔽后的 Q 值。
+            torch.Tensor: Masked Q values.
         """
-        q_values[state == 1] = -1e10
-        return q_values
+        mask = (state.reshape(-1) == 1).to(q_values.device)
+        return q_values.masked_fill(mask, -1e10)

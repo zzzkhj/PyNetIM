@@ -1,4 +1,4 @@
-"""DeepWalk 图嵌入算法。"""
+"""DeepWalk graph embedding algorithm."""
 
 import random
 from typing import List, Optional, TYPE_CHECKING
@@ -12,23 +12,20 @@ from .base import BaseEmbedding
 
 
 class DeepWalk(BaseEmbedding):
-    """DeepWalk 图节点嵌入算法。
+    """DeepWalk graph node embedding algorithm.
 
-    通过均匀随机游走学习节点的低维表示。将节点视为"单词"，
-    游走序列视为"句子"，使用 Skip-gram 模型学习节点嵌入。
+    Learns low-dimensional node representations via uniform random walks. Nodes are
+    treated as "words" and walk sequences as "sentences", and a Skip-gram model is
+    used to learn node embeddings.
 
-    DeepWalk 是 Node2Vec 的特例（p=1, q=1），不使用有偏采样。
+    DeepWalk is a special case of Node2Vec (p=1, q=1) that does not use biased sampling.
 
-    时间复杂度: O(num_walks * walk_length * num_nodes)
+    Time complexity: O(num_walks * walk_length * num_nodes)
 
     Attributes:
-        graph: 输入图对象。
-        dimensions: 嵌入维度。
-        embeddings: 学习到的节点嵌入矩阵。
-
-    References:
-        Perozzi, B., Al-Rfou, R., & Skiena, S. (2014). DeepWalk: Online Learning
-        of Social Representations. KDD, 701-710.
+        graph: Input graph object.
+        dimensions: Embedding dimensions.
+        embeddings: Learned node embedding matrix.
 
     Example:
         >>> from pynetim import IMGraph
@@ -38,6 +35,10 @@ class DeepWalk(BaseEmbedding):
         >>> model = DeepWalk(graph, dimensions=64)
         >>> model.train()
         >>> embeddings = model.get_all_embeddings()
+
+    References:
+        Perozzi, B., Al-Rfou, R., & Skiena, S. (2014). DeepWalk: Online Learning
+        of Social Representations. KDD, 701-710.
     """
 
     def __init__(
@@ -48,25 +49,25 @@ class DeepWalk(BaseEmbedding):
         num_walks: int = 10,
         random_seed: Optional[int] = None,
     ):
-        """初始化 DeepWalk 模型。
+        """Initialize the DeepWalk model.
 
         Args:
-            graph: IMGraph 图对象。
-            dimensions: 嵌入维度，默认 128。
-            walk_length: 每次随机游走的长度，默认 80。
-            num_walks: 每个节点的游走次数，默认 10。
-            random_seed: 随机种子，默认 None（使用全局种子）。
+            graph: IMGraph graph object.
+            dimensions: Embedding dimensions. Defaults to 128.
+            walk_length: Length of each random walk. Defaults to 80.
+            num_walks: Number of walks per node. Defaults to 10.
+            random_seed: Random seed. Defaults to None (use the global seed).
         """
         super().__init__(graph, dimensions, walk_length, num_walks, random_seed)
 
     def _do_walk(self, start_node: int) -> List[int]:
-        """从指定节点开始执行一次均匀随机游走。
+        """Perform a single uniform random walk starting from the given node.
 
         Args:
-            start_node: 起始节点。
+            start_node: Starting node.
 
         Returns:
-            List[int]: 游走路径。
+            List[int]: Walk path.
         """
         walk = [start_node]
 
@@ -77,7 +78,7 @@ class DeepWalk(BaseEmbedding):
             if len(neighbors) == 0:
                 break
 
-            next_node = random.choice(neighbors)
+            next_node = self._rng.choice(neighbors)
             walk.append(next_node)
 
         return walk
@@ -91,16 +92,16 @@ class DeepWalk(BaseEmbedding):
         negative_samples: int = 5,
         backend: str = 'auto',
     ) -> None:
-        """训练 DeepWalk 模型。
+        """Train the DeepWalk model.
 
         Args:
-            window_size: 上下文窗口大小，默认 10。
-            min_count: 忽略出现次数少于此值的节点，默认 1。
-            epochs: 训练轮数，默认 5。
-            learning_rate: 初始学习率，默认 0.025。
-            negative_samples: 负采样数量，默认 5。
-            backend: 后端实现，支持 'auto'、'gensim'、'pytorch'。
-                     'auto' 优先使用 gensim，不可用时使用 pytorch。默认 'auto'。
+            window_size: Context window size. Defaults to 10.
+            min_count: Nodes appearing fewer times than this are ignored. Defaults to 1.
+            epochs: Number of training epochs. Defaults to 5.
+            learning_rate: Initial learning rate. Defaults to 0.025.
+            negative_samples: Number of negative samples. Defaults to 5.
+            backend: Backend implementation; supports 'auto', 'gensim', 'pytorch'.
+                     'auto' prefers gensim and falls back to pytorch if unavailable. Defaults to 'auto'.
         """
         self._generate_walks()
         self._train_skipgram(window_size, min_count, epochs, learning_rate, negative_samples, backend)

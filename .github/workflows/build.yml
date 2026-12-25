@@ -128,11 +128,44 @@ jobs:
         shell: bash
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -c "from pynetim.algorithms import BiGDNAlgorithm, ToupleGDDAlgorithm, RLSetGWOAlgorithm; print('Deep learning algorithms import OK')"
+          pip install torch-geometric
+          pip install torch-scatter -f https://data.pyg.org/whl/torch-2.5.0+cpu.html
+          python -c "from pynetim.algorithms import BiGDNAlgorithm, ToupleGDDAlgorithm, RLSetGWOAlgorithm, SIMBAAlgorithm, HIMAlgorithm, HyRESAlgorithm, GATSHAlgorithm; assert all(x is not None for x in (BiGDNAlgorithm, ToupleGDDAlgorithm, RLSetGWOAlgorithm, SIMBAAlgorithm, HIMAlgorithm, HyRESAlgorithm, GATSHAlgorithm)); print('Deep learning algorithms import OK')"
+
+  test_pytest:
+    name: Run pytest regression suite
+    needs: build_wheels
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Download wheel artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: wheels-ubuntu-latest
+          path: wheelhouse
+
+      - name: Install wheel and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --find-links=wheelhouse "pynetim[test]"
+          pip install "torch==2.5.0" --index-url https://download.pytorch.org/whl/cpu
+          pip install torch-geometric
+          pip install torch-scatter -f https://data.pyg.org/whl/torch-2.5.0+cpu.html
+
+      - name: Run tests (excluding CUDA-only tests)
+        run: python -m pytest tests -q -m "not gpu"
 
   release:
     name: Create Release
-    needs: [build_wheels, build_sdist, test_wheels]
+    needs: [build_wheels, build_sdist, test_wheels, test_pytest]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
 

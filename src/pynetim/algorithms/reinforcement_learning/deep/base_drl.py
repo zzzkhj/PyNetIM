@@ -1,3 +1,5 @@
+"""Base class for deep reinforcement learning influence maximization algorithms."""
+
 from __future__ import annotations
 
 import os
@@ -13,21 +15,21 @@ if TYPE_CHECKING:
 
 
 class BaseDRLAlgorithm(BaseRLAlgorithm):
-    """深度强化学习影响力最大化算法基类。
+    """Base class for deep reinforcement learning influence maximization algorithms.
 
-    为基于 DQN 的算法提供通用的种子选择框架。
+    Provides a common seed selection framework for DQN-based algorithms.
 
-    子类需要实现：
-        - _prepare_inference(): 准备推理环境
-        - _init_state(): 初始化状态
-        - _compute_q_values(state): 计算 Q 值
-        - _update_state(state, node): 更新状态
-        - _mask_selected(q_values, state): 屏蔽已选节点
+    Subclasses need to implement:
+        - _prepare_inference(): Prepare the inference environment
+        - _init_state(): Initialize the state
+        - _compute_q_values(state): Compute Q values
+        - _update_state(state, node): Update the state
+        - _mask_selected(q_values, state): Mask selected nodes
 
     Attributes:
-        device: 计算设备。
-        pretrained: 是否使用预训练权重。
-        weights_path: 本地权重路径。
+        device: Compute device.
+        pretrained: Whether to use pretrained weights.
+        weights_path: Local weights path.
 
     Example:
         >>> class MyDRLAlgo(BaseDRLAlgorithm):
@@ -35,7 +37,7 @@ class BaseDRLAlgorithm(BaseRLAlgorithm):
         ...         return torch.zeros(self.graph.num_nodes)
         ...     def _compute_q_values(self, state):
         ...         return self.model(state)
-        ...     # ... 其他方法
+        ...     # ... other methods
     """
 
     _weights_filename: str = None
@@ -50,67 +52,73 @@ class BaseDRLAlgorithm(BaseRLAlgorithm):
         mc_rounds: int = 100,
         **kwargs
     ):
-        """初始化深度强化学习算法基类。
+        """Initialize the base deep reinforcement learning algorithm.
 
         Args:
-            graph: 输入图对象。
-            pretrained: 是否使用预训练权重，默认为 True。
-            weights_path: 本地权重路径，优先级高于 pretrained。
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'，默认为 'auto'。
-            diffusion_model: 扩散模型名称，支持 'IC' 或 'LT'，默认为 'IC'。
-            mc_rounds: 蒙特卡洛模拟次数，默认为 100。
-            **kwargs: 传递给父类的其他参数。
+            graph: Input graph object.
+            pretrained: Whether to use pretrained weights, defaults to True.
+            weights_path: Local weights path, takes precedence over pretrained.
+            device: Compute device, supports 'auto', 'cpu', 'cuda', defaults to 'auto'.
+            diffusion_model: Name of the diffusion model, supports 'IC' or 'LT', defaults to 'IC'.
+            mc_rounds: Number of Monte Carlo simulation rounds, defaults to 100.
+            **kwargs: Additional parameters passed to the parent class.
         """
         super().__init__(graph, diffusion_model=diffusion_model, mc_rounds=mc_rounds, **kwargs)
-        
+
         self.device = self._get_device(device)
         self.pretrained = pretrained
         self.weights_path = weights_path
         self._node_embed = None
 
     def _get_device(self, device: str) -> torch.device:
-        """获取计算设备。
+        """Get the compute device.
 
         Args:
-            device: 设备字符串，支持 'auto'、'cpu'、'cuda'。
+            device: Device string, supports 'auto', 'cpu', 'cuda'.
 
         Returns:
-            torch.device: 计算设备对象。
+            torch.device: Compute device object.
         """
         if device == 'auto':
             return torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         return torch.device(device)
 
     def _get_weights_path(self, weights_path: Optional[str] = None) -> Path:
-        """获取权重文件路径。
+        """Get the weights file path.
 
         Args:
-            weights_path: 用户指定的权重路径。
+            weights_path: Weights path specified by the user.
 
         Returns:
-            Path: 权重文件路径。
+            Path: Path to the weights file.
         """
         if weights_path is not None:
             return Path(weights_path)
-        
+
         if self._weights_filename is None:
-            raise ValueError("子类必须定义 _weights_filename")
-        
+            raise ValueError("Subclasses must define _weights_filename")
+
         return Path(__file__).parent / 'touplegdd' / 'weights' / self._weights_filename
 
     @torch.no_grad()
     def run(self, k: int, use_topk: bool = False) -> Set[int]:
-        """执行算法选择种子节点。
+        """Run the algorithm to select seed nodes.
 
         Args:
-            k: 种子节点数量。
-            use_topk: 是否使用 top-k 选择策略。
-                - True: 一次性选择 top-k 节点。
-                - False: 迭代选择，每次选择一个节点后更新状态。
+            k: Number of seed nodes.
+            use_topk: Whether to use the top-k selection strategy.
+                - True: Select top-k nodes all at once.
+                - False: Iterative selection, updating the state after selecting each node.
 
         Returns:
-            Set[int]: 选择的种子节点集合。
+            Set[int]: Set of selected seed nodes.
         """
+        n = self.graph.num_nodes
+        if k <= 0 or n <= 0:
+            self.seeds = []
+            return set()
+        k = min(k, n)
+
         self._prepare_inference()
         state = self._init_state()
 
@@ -122,75 +130,76 @@ class BaseDRLAlgorithm(BaseRLAlgorithm):
         return set(self.seeds)
 
     def _prepare_inference(self):
-        """准备推理环境（子类可重写）。"""
+        """Prepare the inference environment (subclasses may override)."""
         pass
 
     def _init_state(self):
-        """初始化状态。
+        """Initialize the state.
 
         Returns:
-            状态对象（具体类型由子类决定）。
+            Any: State object (concrete type determined by the subclass).
         """
-        raise NotImplementedError("子类必须实现 _init_state 方法")
+        raise NotImplementedError("Subclasses must implement the _init_state method")
 
     def _compute_q_values(self, state) -> torch.Tensor:
-        """计算 Q 值。
+        """Compute Q values.
 
         Args:
-            state: 当前状态。
+            state: Current state.
 
         Returns:
-            torch.Tensor: 各节点的 Q 值。
+            torch.Tensor: Q values of each node.
         """
-        raise NotImplementedError("子类必须实现 _compute_q_values 方法")
+        raise NotImplementedError("Subclasses must implement the _compute_q_values method")
 
     def _update_state(self, state, node: int):
-        """更新状态。
+        """Update the state.
 
         Args:
-            state: 当前状态。
-            node: 新选择的节点。
+            state: Current state.
+            node: Newly selected node.
 
         Returns:
-            更新后的状态。
+            Any: Updated state.
         """
-        raise NotImplementedError("子类必须实现 _update_state 方法")
+        raise NotImplementedError("Subclasses must implement the _update_state method")
 
     def _mask_selected(self, q_values: torch.Tensor, state) -> torch.Tensor:
-        """屏蔽已选节点的 Q 值。
+        """Mask the Q values of selected nodes.
 
         Args:
-            q_values: Q 值张量。
-            state: 当前状态。
+            q_values: Q value tensor.
+            state: Current state.
 
         Returns:
-            torch.Tensor: 屏蔽后的 Q 值。
+            torch.Tensor: Masked Q values.
         """
-        raise NotImplementedError("子类必须实现 _mask_selected 方法")
+        raise NotImplementedError("Subclasses must implement the _mask_selected method")
 
     def _select_topk(self, k: int, state) -> List[int]:
-        """一次性选择 top-k 节点。
+        """Select top-k nodes all at once.
 
         Args:
-            k: 种子节点数量。
-            state: 初始状态。
+            k: Number of seed nodes.
+            state: Initial state.
 
         Returns:
-            List[int]: 按分数降序排列的种子节点列表。
+            List[int]: List of seed nodes sorted by score in descending order.
         """
-        q_values = self._compute_q_values(state)
+        q_values = self._compute_q_values(state).reshape(-1)
+        k = min(k, q_values.numel())
         _, indices = torch.topk(q_values, k)
         return indices.tolist()
 
     def _select_iterative(self, k: int, state) -> List[int]:
-        """迭代选择节点。
+        """Iteratively select nodes.
 
         Args:
-            k: 种子节点数量。
-            state: 初始状态。
+            k: Number of seed nodes.
+            state: Initial state.
 
         Returns:
-            List[int]: 按选择顺序排列的种子节点列表。
+            List[int]: List of seed nodes in selection order.
         """
         selected: List[int] = []
 

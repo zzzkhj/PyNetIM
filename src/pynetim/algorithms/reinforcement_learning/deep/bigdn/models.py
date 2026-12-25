@@ -1,3 +1,5 @@
+"""BiGDN graph neural network models."""
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -7,13 +9,24 @@ from torch_geometric.utils import add_self_loops
 
 
 class CustomGCNConv(MessagePassing):
-    """自定义 GCN 卷积层。"""
+    """Custom GCN convolution layer."""
 
     def __init__(self, in_channels, out_channels, bias=True):
         super(CustomGCNConv, self).__init__(aggr='add')
         self.lin = nn.Linear(in_channels, out_channels, bias=bias)
 
     def forward(self, x, edge_index, edge_weight, self_loop_weights=None):
+        """Forward pass, performing weighted graph convolution.
+
+        Args:
+            x: Node feature matrix.
+            edge_index: Edge index tensor.
+            edge_weight: Edge weight tensor.
+            self_loop_weights: Self-loop weights, defaults to None.
+
+        Returns:
+            torch.Tensor: Updated node feature matrix.
+        """
         if self_loop_weights is not None:
             edge_index, edge_weight = add_self_loops(
                 edge_index, edge_weight, num_nodes=x.size(0), fill_value=self_loop_weights
@@ -23,17 +36,36 @@ class CustomGCNConv(MessagePassing):
         return self.propagate(edge_index, size=(x.size(0), x.size(0)), x=x, edge_weight=edge_weight)
 
     def message(self, x_j, edge_weight):
+        """Construct aggregated messages on edges.
+
+        Args:
+            x_j: Source node features.
+            edge_weight: Edge weight.
+
+        Returns:
+            torch.Tensor: Weighted message tensor.
+        """
         return edge_weight.view(-1, 1) * x_j
 
 
 class AdditiveAttention(nn.Module):
-    """加性注意力机制。"""
+    """Additive attention mechanism."""
 
     def __init__(self, num_features):
         super(AdditiveAttention, self).__init__()
         self.ws = nn.Linear(num_features, 1, bias=False)
 
     def forward(self, queries, keys, values):
+        """Forward pass, computing additive attention output.
+
+        Args:
+            queries: Query tensor.
+            keys: Key tensor.
+            values: Value tensor.
+
+        Returns:
+            torch.Tensor: Value tensor weighted by attention.
+        """
         scores = self.ws(torch.tanh(queries.unsqueeze(2) + keys.unsqueeze(1)))
         attention_weights = F.softmax(scores, dim=-1).squeeze(-1)
         new_values = attention_weights.bmm(values)
@@ -41,7 +73,7 @@ class AdditiveAttention(nn.Module):
 
 
 class QValueNetMultiHeadAttention(nn.Module):
-    """多头注意力 Q 值网络。"""
+    """Multi-head attention Q value network."""
 
     def __init__(self, query_size, key_size, value_size, num_heads, num_hiddens):
         super(QValueNetMultiHeadAttention, self).__init__()
@@ -54,6 +86,16 @@ class QValueNetMultiHeadAttention(nn.Module):
         self.wo = nn.Linear(num_hiddens, value_size, bias=False)
 
     def forward(self, queries, keys, values):
+        """Forward pass, computing multi-head attention output.
+
+        Args:
+            queries: Query tensor.
+            keys: Key tensor.
+            values: Value tensor.
+
+        Returns:
+            torch.Tensor: Multi-head attention output tensor.
+        """
         queries, keys, values = self.wq(queries), self.wk(keys), self.wv(values)
 
         queries = queries.view(queries.shape[0], queries.shape[1], self.num_heads, -1).permute(0, 2, 1, 3)
@@ -73,7 +115,7 @@ class QValueNetMultiHeadAttention(nn.Module):
 
 
 class NodeEncoder(nn.Module):
-    """节点特征编码器。"""
+    """Node feature encoder."""
 
     def __init__(self, num_features, T=3):
         super(NodeEncoder, self).__init__()
@@ -88,11 +130,21 @@ class NodeEncoder(nn.Module):
         self.fc2 = nn.Linear(2 * num_features, 1)
 
     def forward(self, x, edge_index, edge_weight):
+        """Forward pass, encoding node features.
+
+        Args:
+            x: Node feature matrix.
+            edge_index: Edge index tensor.
+            edge_weight: Edge weight tensor.
+
+        Returns:
+            Tuple[torch.Tensor, torch.Tensor]: Q value predictions and node embedding representations.
+        """
         x1 = x[:, x.shape[1] // 2:]
         x2 = x[:, :x.shape[1] // 2]
         for i, (conv1, conv2) in enumerate(zip(self.convs1, self.convs2)):
             x1 = F.leaky_relu(conv1(x1, edge_index[[1, 0]], edge_weight, None if i == 0 else 1.0), 0.2)
-            x2 = F.leaky_relu(conv1(x2, edge_index, edge_weight, None if i == 0 else 1.0), 0.2)
+            x2 = F.leaky_relu(conv2(x2, edge_index, edge_weight, None if i == 0 else 1.0), 0.2)
         x = self.fc1(torch.cat([self.w1(x1), self.w2(x2)], dim=-1))
         y = x
         x = F.leaky_relu(self.fc2(x), 0.2).view(-1)
@@ -100,7 +152,7 @@ class NodeEncoder(nn.Module):
 
 
 class QValueNetBlock(nn.Module):
-    """Q 值网络块。"""
+    """Q value network block."""
 
     def __init__(self, num_features, bias=False):
         super(QValueNetBlock, self).__init__()
@@ -109,13 +161,25 @@ class QValueNetBlock(nn.Module):
         self.alpha1 = nn.Linear(num_features, num_features)
 
     def forward(self, x, edge_index, edge_weights, states, self_weights=None):
+        """Forward pass, performing a single Q value network block computation.
+
+        Args:
+            x: Node feature matrix.
+            edge_index: Edge index tensor.
+            edge_weights: Edge weight tensor.
+            states: Node state vector.
+            self_weights: Self-loop weights, defaults to None.
+
+        Returns:
+            torch.Tensor: Updated node feature matrix.
+        """
         x = F.leaky_relu(self.alpha1(x + self.alpha0(states.view(-1, 1))), 0.2)
         x = self.conv(x, edge_index, edge_weights, self_weights)
         return x
 
 
 class QValueNet(nn.Module):
-    """BiGDN Q 值网络。
+    """BiGDN Q value network.
 
     References:
         Bi-directional Graph Diffusion Network for Influence Maximization.
@@ -150,6 +214,18 @@ class QValueNet(nn.Module):
         self.gamma4 = nn.Linear(3 * num_features // 2, 1)
 
     def forward(self, x, edge_index, edge_weight, batch, states):
+        """Forward pass, computing the Q value of each selectable node.
+
+        Args:
+            x: Node feature matrix.
+            edge_index: Edge index tensor.
+            edge_weight: Edge weight tensor.
+            batch: Batch mapping from nodes to graphs.
+            states: Node state vector.
+
+        Returns:
+            torch.Tensor: Q values of each node.
+        """
         x = self.encoder(x, edge_index, edge_weight)[1]
         x1 = x[:, :x.shape[1] // 2]
         x2 = x[:, x.shape[1] // 2:]
@@ -190,7 +266,7 @@ class QValueNet(nn.Module):
 
 
 class StudentQValueNet(nn.Module):
-    """学生网络（用于知识蒸馏）。"""
+    """Student network (used for knowledge distillation)."""
 
     def __init__(self, num_features, T=3, dropout=0.1):
         super(StudentQValueNet, self).__init__()
@@ -213,6 +289,18 @@ class StudentQValueNet(nn.Module):
         self.gamma4 = nn.Linear(3 * num_features // 2, 1)
 
     def forward(self, x, edge_index, edge_weight, batch, states):
+        """Forward pass, computing the Q values output by the student network.
+
+        Args:
+            x: Node feature matrix.
+            edge_index: Edge index tensor.
+            edge_weight: Edge weight tensor.
+            batch: Batch mapping from nodes to graphs.
+            states: Node state vector.
+
+        Returns:
+            torch.Tensor: Q values of each node.
+        """
         x1 = x[:, :x.shape[1] // 2]
         x2 = x[:, x.shape[1] // 2:]
 

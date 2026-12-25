@@ -37,7 +37,7 @@ public:
 
 private:
     std::vector<std::vector<Edge>> adj;
-    std::vector<std::vector<int>> rev_adj;
+    std::vector<std::vector<Edge>> rev_adj;
 
     std::vector<int> out_degree_cache;
     std::vector<int> in_degree_cache;
@@ -45,40 +45,105 @@ private:
 
     void update_degree_cache() {
         if (!degrees_dirty) return;
-        
+
         out_degree_cache.resize(num_nodes);
         in_degree_cache.resize(num_nodes);
-        
+
         for (int u = 0; u < num_nodes; ++u) {
             out_degree_cache[u] = static_cast<int>(adj[u].size());
             in_degree_cache[u] = static_cast<int>(rev_adj[u].size());
         }
-        
+
         degrees_dirty = false;
     }
 
-public:
-    Graph(const std::vector<std::tuple<int, int>>& edges_list,
-        const std::vector<double>& weights = {},
-        bool directed = true,
-        bool renumber = false)
-        : num_edges(0), directed(directed), degrees_dirty(true) {
+    void validate_node(int u) const {
+        if (u < 0 || u >= num_nodes) {
+            std::ostringstream oss;
+            oss << "Node " << u << " is out of range [0, " << num_nodes << ")";
+            throw std::out_of_range(oss.str());
+        }
+    }
+
+    void set_adj_weight(int u, int v, double w) {
+        for (auto& edge : adj[u]) {
+            if (edge.to == v) {
+                edge.weight = w;
+                return;
+            }
+        }
+    }
+
+    void set_rev_adj_weight(int dst, int src, double w) {
+        for (auto& edge : rev_adj[dst]) {
+            if (edge.to == src) {
+                edge.weight = w;
+                return;
+            }
+        }
+    }
+
+    void init_graph(
+        const std::vector<std::tuple<int, int>>& edges_list,
+        const std::vector<double>& weights,
+        bool renumber,
+        int num_nodes_hint) {
+
+        if (!weights.empty() && weights.size() != edges_list.size()) {
+            std::ostringstream oss;
+            oss << "edges and weights length mismatch: "
+                << edges_list.size() << " edges vs " << weights.size() << " weights";
+            throw std::invalid_argument(oss.str());
+        }
+        if (num_nodes_hint < -1) {
+            throw std::invalid_argument("num_nodes must be non-negative");
+        }
 
         std::vector<std::tuple<int, int>> processed_edges;
-        
+
         if (renumber) {
             auto [processed, o2i, i2o] = utils::renumber_edges_full(edges_list);
             processed_edges = processed;
             original_to_internal = o2i;
             internal_to_original = i2o;
+            int base_nodes = static_cast<int>(internal_to_original.size());
+            if (num_nodes_hint >= 0) {
+                if (num_nodes_hint < base_nodes) {
+                    std::ostringstream oss;
+                    oss << "num_nodes (" << num_nodes_hint
+                        << ") is smaller than the number of nodes in edges ("
+                        << base_nodes << ")";
+                    throw std::invalid_argument(oss.str());
+                }
+                for (int i = base_nodes; i < num_nodes_hint; ++i) {
+                    original_to_internal[i] = i;
+                    internal_to_original.push_back(i);
+                }
+            }
             num_nodes = static_cast<int>(internal_to_original.size());
         } else {
             int max_node = -1;
             for (const auto& e : edges_list) {
-                max_node = std::max(max_node, std::get<0>(e));
-                max_node = std::max(max_node, std::get<1>(e));
+                int u = std::get<0>(e);
+                int v = std::get<1>(e);
+                if (u < 0 || v < 0) {
+                    throw std::invalid_argument("node ids must be non-negative when renumber=False");
+                }
+                max_node = std::max(max_node, u);
+                max_node = std::max(max_node, v);
             }
-            num_nodes = max_node + 1;
+            if (num_nodes_hint >= 0) {
+                if (max_node >= num_nodes_hint) {
+                    std::ostringstream oss;
+                    oss << "num_nodes (" << num_nodes_hint
+                        << ") must be greater than the maximum node id ("
+                        << max_node << ")";
+                    throw std::invalid_argument(oss.str());
+                }
+                num_nodes = num_nodes_hint;
+            } else {
+                num_nodes = max_node + 1;
+            }
             processed_edges = edges_list;
             internal_to_original.resize(num_nodes);
             for (int i = 0; i < num_nodes; ++i) {
@@ -91,6 +156,27 @@ public:
         rev_adj.resize(num_nodes);
         out_degree_cache.resize(num_nodes, 0);
         in_degree_cache.resize(num_nodes, 0);
+
+        if (!processed_edges.empty()) {
+            edges.reserve(directed ? processed_edges.size()
+                                   : processed_edges.size() * 2);
+            std::vector<int> out_counts(num_nodes, 0);
+            std::vector<int> in_counts(num_nodes, 0);
+            for (const auto& e : processed_edges) {
+                int u = std::get<0>(e);
+                int v = std::get<1>(e);
+                out_counts[u]++;
+                in_counts[v]++;
+                if (!directed && u != v) {
+                    out_counts[v]++;
+                    in_counts[u]++;
+                }
+            }
+            for (int i = 0; i < num_nodes; ++i) {
+                adj[i].reserve(out_counts[i]);
+                rev_adj[i].reserve(in_counts[i]);
+            }
+        }
 
         for (size_t i = 0; i < processed_edges.size(); ++i) {
             int u = std::get<0>(processed_edges[i]);
@@ -100,43 +186,24 @@ public:
         }
     }
 
+public:
+    Graph(const std::vector<std::tuple<int, int>>& edges_list,
+        const std::vector<double>& weights = {},
+        bool directed = true,
+        bool renumber = false,
+        int num_nodes_hint = -1)
+        : num_nodes(0), num_edges(0), directed(directed), degrees_dirty(true) {
+        init_graph(edges_list, weights, renumber, num_nodes_hint);
+    }
+
     Graph(const std::vector<std::tuple<int, int>>& edges_list,
         double uniform_weight,
         bool directed = true,
-        bool renumber = false)
-        : num_edges(0), directed(directed), degrees_dirty(true) {
-
-        std::vector<std::tuple<int, int>> processed_edges;
-        
-        if (renumber) {
-            auto [processed, o2i, i2o] = utils::renumber_edges_full(edges_list);
-            processed_edges = processed;
-            original_to_internal = o2i;
-            internal_to_original = i2o;
-            num_nodes = static_cast<int>(internal_to_original.size());
-        } else {
-            int max_node = -1;
-            for (const auto& e : edges_list) {
-                max_node = std::max(max_node, std::get<0>(e));
-                max_node = std::max(max_node, std::get<1>(e));
-            }
-            num_nodes = max_node + 1;
-            processed_edges = edges_list;
-            internal_to_original.resize(num_nodes);
-            for (int i = 0; i < num_nodes; ++i) {
-                original_to_internal[i] = i;
-                internal_to_original[i] = i;
-            }
-        }
-
-        adj.resize(num_nodes);
-        rev_adj.resize(num_nodes);
-        out_degree_cache.resize(num_nodes, 0);
-        in_degree_cache.resize(num_nodes, 0);
-
-        for (const auto& e : processed_edges) {
-            add_edge(std::get<0>(e), std::get<1>(e), uniform_weight);
-        }
+        bool renumber = false,
+        int num_nodes_hint = -1)
+        : num_nodes(0), num_edges(0), directed(directed), degrees_dirty(true) {
+        std::vector<double> weights(edges_list.size(), uniform_weight);
+        init_graph(edges_list, weights, renumber, num_nodes_hint);
     }
 
     Graph(const Graph& other) = delete;
@@ -179,12 +246,18 @@ public:
     }
 
     void add_edge(int u, int v, double w = 1.0) {
+        validate_node(u);
+        validate_node(v);
+
         if (edges.find({ u, v }) != edges.end()) {
             edges[{u, v}] = w;
-            for (auto& edge : adj[u]) {
-                if (edge.to == v) {
-                    edge.weight = w;
-                    break;
+            set_adj_weight(u, v, w);
+            set_rev_adj_weight(v, u, w);
+            if (!directed) {
+                edges[{v, u}] = w;
+                set_adj_weight(v, u, w);
+                if (u != v) {
+                    set_rev_adj_weight(u, v, w);
                 }
             }
             return;
@@ -195,11 +268,15 @@ public:
         num_edges++;
 
         if (directed) {
-            rev_adj[v].push_back(u);
+            rev_adj[v].emplace_back(u, w);
         }
         else {
-            adj[v].emplace_back(u, w);
-            edges.emplace(std::make_pair(v, u), w);
+            if (u != v) {
+                adj[v].emplace_back(u, w);
+                edges.emplace(std::make_pair(v, u), w);
+                rev_adj[u].emplace_back(v, w);
+            }
+            rev_adj[v].emplace_back(u, w);
         }
 
         degrees_dirty = true;
@@ -220,6 +297,8 @@ public:
     }
 
     void update_edge_weight(int u, int v, double w) {
+        validate_node(u);
+        validate_node(v);
         auto it = edges.find({ u, v });
         if (it == edges.end()) {
             std::ostringstream oss;
@@ -227,15 +306,20 @@ public:
             throw std::runtime_error(oss.str());
         }
         edges[{u, v}] = w;
-        for (auto& edge : adj[u]) {
-            if (edge.to == v) {
-                edge.weight = w;
-                break;
+        set_adj_weight(u, v, w);
+        set_rev_adj_weight(v, u, w);
+        if (!directed) {
+            edges[{v, u}] = w;
+            set_adj_weight(v, u, w);
+            if (u != v) {
+                set_rev_adj_weight(u, v, w);
             }
         }
     }
 
     void remove_edge(int u, int v) {
+        validate_node(u);
+        validate_node(v);
         auto it = edges.find({ u, v });
         if (it == edges.end()) {
             std::ostringstream oss;
@@ -252,16 +336,29 @@ public:
         if (directed) {
             auto& rev_neighbors = rev_adj[v];
             rev_neighbors.erase(
-                std::remove(rev_neighbors.begin(), rev_neighbors.end(), u),
-                rev_neighbors.end());
-        }
-        else {
-            auto& rev_neighbors = adj[v];
-            rev_neighbors.erase(
                 std::remove_if(rev_neighbors.begin(), rev_neighbors.end(),
                     [u](const Edge& e) { return e.to == u; }),
                 rev_neighbors.end());
-            edges.erase({ v, u });
+        }
+        else {
+            auto& rev_adj_neighbors = rev_adj[v];
+            rev_adj_neighbors.erase(
+                std::remove_if(rev_adj_neighbors.begin(), rev_adj_neighbors.end(),
+                    [u](const Edge& e) { return e.to == u; }),
+                rev_adj_neighbors.end());
+            if (u != v) {
+                auto& rev_adj_u = rev_adj[u];
+                rev_adj_u.erase(
+                    std::remove_if(rev_adj_u.begin(), rev_adj_u.end(),
+                        [v](const Edge& e) { return e.to == v; }),
+                    rev_adj_u.end());
+                auto& neighbors_v = adj[v];
+                neighbors_v.erase(
+                    std::remove_if(neighbors_v.begin(), neighbors_v.end(),
+                        [u](const Edge& e) { return e.to == u; }),
+                    neighbors_v.end());
+                edges.erase({ v, u });
+            }
         }
 
         edges.erase(it);
@@ -278,10 +375,12 @@ public:
     }
 
     const std::vector<Edge>& out_neighbors(int u) const {
+        validate_node(u);
         return adj[u];
     }
 
     std::vector<int> out_neighbors_list(int u) const {
+        validate_node(u);
         std::vector<int> neighbors;
         neighbors.reserve(adj[u].size());
         for (const auto& edge : adj[u]) {
@@ -291,6 +390,7 @@ public:
     }
 
     std::vector<std::tuple<int, double>> out_neighbors_fast(int u) const {
+        validate_node(u);
         std::vector<std::tuple<int, double>> result;
         result.reserve(adj[u].size());
         for (const auto& edge : adj[u]) {
@@ -300,6 +400,7 @@ public:
     }
 
     std::pair<std::vector<int>, std::vector<double>> out_neighbors_arrays(int u) const {
+        validate_node(u);
         std::vector<int> targets;
         std::vector<double> weights;
         targets.reserve(adj[u].size());
@@ -311,16 +412,29 @@ public:
         return {targets, weights};
     }
 
-    const std::vector<int>& in_neighbors(int u) const {
-        return directed ? rev_adj[u] : reinterpret_cast<const std::vector<int>&>(adj[u]);
+    std::vector<int> in_neighbors(int u) const {
+        validate_node(u);
+        std::vector<int> neighbors;
+        neighbors.reserve(rev_adj[u].size());
+        for (const auto& edge : rev_adj[u]) {
+            neighbors.push_back(edge.to);
+        }
+        return neighbors;
+    }
+
+    const std::vector<Edge>& in_edges(int u) const {
+        validate_node(u);
+        return rev_adj[u];
     }
 
     int out_degree(int u) const {
+        validate_node(u);
         return static_cast<int>(adj[u].size());
     }
 
     int in_degree(int u) const {
-        return directed ? static_cast<int>(rev_adj[u].size()) : static_cast<int>(adj[u].size());
+        validate_node(u);
+        return static_cast<int>(rev_adj[u].size());
     }
 
     int degree(int u) const {
@@ -382,6 +496,7 @@ public:
         std::vector<std::vector<int>> result;
         result.reserve(nodes.size());
         for (int u : nodes) {
+            validate_node(u);
             std::vector<int> neighbors;
             neighbors.reserve(adj[u].size());
             for (const auto& edge : adj[u]) {
@@ -396,6 +511,7 @@ public:
         std::vector<std::vector<std::tuple<int, double>>> result;
         result.reserve(nodes.size());
         for (int u : nodes) {
+            validate_node(u);
             std::vector<std::tuple<int, double>> neighbors;
             neighbors.reserve(adj[u].size());
             for (const auto& edge : adj[u]) {
@@ -470,6 +586,8 @@ public:
     }
 
     double get_edge_weight(int u, int v) const {
+        validate_node(u);
+        validate_node(v);
         auto it = edges.find({ u, v });
         if (it == edges.end()) {
             std::ostringstream oss;
@@ -480,12 +598,14 @@ public:
     }
 
     bool has_edge(int u, int v) const {
+        validate_node(u);
+        validate_node(v);
         return edges.find({ u, v }) != edges.end();
     }
 
     std::string __repr__() const {
         std::ostringstream oss;
-        oss << (directed ? "Directed" : "Undirected") 
+        oss << (directed ? "Directed" : "Undirected")
             << " graph with " << num_nodes << " nodes and " << num_edges << " edges";
         return oss.str();
     }

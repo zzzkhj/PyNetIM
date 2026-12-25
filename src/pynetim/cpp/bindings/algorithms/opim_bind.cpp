@@ -6,27 +6,16 @@
 
 namespace py = pybind11;
 
+#include "resolve_seed.h"
+
 namespace {
 
-std::optional<int> resolve_random_seed_opt(py::object random_seed_obj) {
-    if (!random_seed_obj.is_none()) {
-        return py::cast<int>(random_seed_obj);
-    }
-    try {
-        py::module_ random_module = py::module_::import("pynetim.random");
-        py::object seed_obj = random_module.attr("get_random_seed")();
-        if (!seed_obj.is_none()) {
-            return py::cast<int>(seed_obj);
-        }
-    } catch (...) {
-    }
-    return std::nullopt;
-}
+using pynetim_bind::resolve_random_seed_opt;
 
 }
 
 PYBIND11_MODULE(opim_algorithm, m) {
-    m.doc() = "OPIM算法模块，提供Online Processing for Influence Maximization算法";
+    m.doc() = "OPIM algorithm module, providing the Online Processing for Influence Maximization algorithm";
 
     {
         py::options options;
@@ -41,7 +30,7 @@ PYBIND11_MODULE(opim_algorithm, m) {
             try {
                 graph_ptr = py::cast<std::shared_ptr<pynetim::Graph>>(graph_obj);
             } catch (const py::cast_error&) {
-                throw py::type_error("OPIMAlgorithm() 参数错误: graph 必须是 IMGraph 类型。\n用法: OPIMAlgorithm(graph, model, random_seed=None, verbose=False)");
+                throw py::type_error("OPIMAlgorithm() invalid argument: graph must be of type IMGraph.\nUsage: OPIMAlgorithm(graph, model, random_seed=None, verbose=False)");
             }
             return std::make_shared<pynetim::OPIMAlgorithm>(graph_ptr, model, resolve_random_seed_opt(random_seed_obj), verbose);
         }),
@@ -51,22 +40,22 @@ PYBIND11_MODULE(opim_algorithm, m) {
             py::arg("verbose") = false,
             R"doc(__init__(graph: IMGraph, model: str, random_seed: int | None = None, verbose: bool = False) -> None
 
-初始化OPIM算法。
+Initialize the OPIM algorithm.
 
-OPIM (Online Processing for Influence Maximization) 使用两组独立的RR集合：
-- R1用于贪心选择种子节点
-- R2用于验证选中种子的影响力
+OPIM (Online Processing for Influence Maximization) uses two independent sets of RR sets:
+- R1 is used for greedy selection of seed nodes
+- R2 is used to validate the influence of the selected seeds
 
-参考文献:
-    Jing Tang, Xueyan Tang, Xiaokui Xiao, Junsong Yuan, 
-    "Online Processing Algorithms for Influence Maximization," 
+References:
+    Jing Tang, Xueyan Tang, Xiaokui Xiao, Junsong Yuan,
+    "Online Processing Algorithms for Influence Maximization,"
     in Proc. ACM SIGMOD, 2018.
 
 Args:
-    graph: 图对象。
-    model: 扩散模型，支持 'IC' 或 'LT'。
-    random_seed: 随机种子，默认为 None（使用全局种子或随机）。
-    verbose: 是否显示关键过程日志，默认为 False。
+    graph: Graph object.
+    model: Diffusion model, supports 'IC' or 'LT'.
+    random_seed: Random seed, defaults to None (uses global seed or random).
+    verbose: Whether to display key process logs, defaults to False.
 )doc")
 
         .def("run", &pynetim::OPIMAlgorithm::run,
@@ -75,44 +64,44 @@ Args:
             py::arg("delta") = -1.0,
             R"doc(run(k: int, num_rr_sets: int, delta: float = -1.0) -> set[int]
 
-执行OPIM算法选择种子节点。
+Run the OPIM algorithm to select seed nodes.
 
-OPIM使用固定数量的RR集合，训练集和验证集使用相同大小。
+OPIM uses a fixed number of RR sets, with the training set and validation set having the same size.
 
 Args:
-    k: 需要选择的种子节点数量。
-    num_rr_sets: 训练集和验证集各使用的RR集合数量。
-    delta: 失败概率参数，默认为 1/n。
+    k: Number of seed nodes to select.
+    num_rr_sets: Number of RR sets used by each of the training and validation sets.
+    delta: Failure probability parameter, defaults to 1/n.
 
 Returns:
-    set[int]: 选中的种子节点集合。
+    set[int]: Set of selected seed nodes.
 )doc")
 
         .def("get_seeds", &pynetim::OPIMAlgorithm::getSeeds,
             R"doc(get_seeds() -> set[int]
 
-获取最后一次运行选出的种子集合。
+Get the seed set selected by the last run.
 
 Returns:
-    set[int]: 种子节点集合。
+    set[int]: Set of seed nodes.
 )doc")
 
         .def("get_approximation", &pynetim::OPIMAlgorithm::getApproximation,
             R"doc(get_approximation() -> float
 
-获取最后一次运行的近似保证值。
+Get the approximation guarantee of the last run.
 
 Returns:
-    float: 近似保证值 α。
+    float: Approximation guarantee α.
 )doc")
 
         .def("get_influence", &pynetim::OPIMAlgorithm::getInfluence,
             R"doc(get_influence() -> float
 
-获取最后一次运行的影响力估计值（通过R2验证集）。
+Get the estimated influence of the last run (via the R2 validation set).
 
 Returns:
-    float: 影响力估计值。
+    float: Estimated influence.
 )doc");
 
         py::class_<pynetim::OPIMCAlgorithm, pynetim::OPIMAlgorithm,
@@ -129,21 +118,21 @@ Returns:
             py::arg("verbose") = false,
             R"doc(__init__(graph: IMGraph, model: str, random_seed: int | None = None, verbose: bool = False) -> None
 
-初始化OPIM-C算法。
+Initialize the OPIM-C algorithm.
 
-OPIM-C是OPIM的自适应版本，迭代增加RR集合数量，
-直到达到(1-1/e-ε)近似保证。
+OPIM-C is the adaptive version of OPIM, iteratively increasing the number of RR sets
+until the (1-1/e-ε) approximation guarantee is reached.
 
-参考文献:
-    Jing Tang, Xueyan Tang, Xiaokui Xiao, Junsong Yuan, 
-    "Online Processing Algorithms for Influence Maximization," 
+References:
+    Jing Tang, Xueyan Tang, Xiaokui Xiao, Junsong Yuan,
+    "Online Processing Algorithms for Influence Maximization,"
     in Proc. ACM SIGMOD, 2018.
 
 Args:
-    graph: 图对象。
-    model: 扩散模型，支持 'IC' 或 'LT'。
-    random_seed: 随机种子，默认为 None（使用全局种子或随机）。
-    verbose: 是否显示关键过程日志，默认为 False。
+    graph: Graph object.
+    model: Diffusion model, supports 'IC' or 'LT'.
+    random_seed: Random seed, defaults to None (uses global seed or random).
+    verbose: Whether to display key process logs, defaults to False.
 )doc")
 
         .def("run", &pynetim::OPIMCAlgorithm::run,
@@ -152,17 +141,17 @@ Args:
             py::arg("delta") = -1.0,
             R"doc(run(k: int, epsilon: float, delta: float = -1.0) -> set[int]
 
-执行OPIM-C算法选择种子节点。
+Run the OPIM-C algorithm to select seed nodes.
 
-OPIM-C会自动迭代增加RR集合数量，直到达到目标近似保证。
+OPIM-C automatically iteratively increases the number of RR sets until the target approximation guarantee is reached.
 
 Args:
-    k: 需要选择的种子节点数量。
-    epsilon: 误差阈值，算法返回(1-1/e-ε)-近似解。
-    delta: 失败概率参数，默认为 1/n。
+    k: Number of seed nodes to select.
+    epsilon: Error threshold; the algorithm returns a (1-1/e-ε)-approximate solution.
+    delta: Failure probability parameter, defaults to 1/n.
 
 Returns:
-    set[int]: 选中的种子节点集合。
+    set[int]: Set of selected seed nodes.
 )doc");
     }
 }

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""影响力评估指标。
+"""Influence evaluation metrics.
 
-提供影响力传播效果的评估指标函数。
+Provides evaluation metric functions for influence diffusion effectiveness.
 """
 
 from typing import List, Set, Dict, Optional, Union, TYPE_CHECKING
@@ -16,40 +16,49 @@ def average_shortest_distance(
     seeds: Set[int],
     use_weight: bool = False
 ) -> float:
-    """计算种子节点之间的平均最短距离。
-    
+    """Compute the average shortest distance between seed nodes.
+
     Args:
-        graph: 图对象。
-        seeds: 种子节点集合。
-        use_weight: 是否使用边权重计算距离，默认 False（使用跳数）。
-    
+        graph: Graph object.
+        seeds: Set of seed nodes.
+        use_weight: Whether to use edge weights for distance. Defaults to False (hop count).
+
     Returns:
-        float: 平均最短距离。如果种子节点之间不可达，返回 -1。
-    
+        float: Average shortest distance. Returns -1 if any pair of seed nodes is unreachable.
+
+    Note:
+        For directed graphs, the shorter reachable distance of the two directions is used
+        for each pair of seed nodes, so the result does not depend on set iteration order.
+
     Example:
         >>> from pynetim.evaluation import average_shortest_distance
-        >>> # 基于跳数
+        >>> # Hop-based
         >>> avg_dist = average_shortest_distance(graph, seeds)
-        >>> # 基于权重
+        >>> # Weight-based
         >>> avg_dist = average_shortest_distance(graph, seeds, use_weight=True)
     """
     from ..utils import shortest_path_length
-    
+
     if len(seeds) < 2:
         return 0.0
-    
-    seeds_list = list(seeds)
+
+    seeds_list = sorted(seeds)
     distances = []
-    
+
     for i in range(len(seeds_list)):
         for j in range(i + 1, len(seeds_list)):
-            dist = shortest_path_length(graph, seeds_list[i], seeds_list[j], use_weight)
-            if dist is not None:
-                distances.append(dist)
-    
-    if len(distances) == 0:
-        return -1.0
-    
+            u, v = seeds_list[i], seeds_list[j]
+            d_uv = shortest_path_length(graph, u, v, use_weight)
+            d_vu = shortest_path_length(graph, v, u, use_weight)
+            if d_uv is None and d_vu is None:
+                return -1.0
+            if d_uv is None:
+                distances.append(d_vu)
+            elif d_vu is None:
+                distances.append(d_uv)
+            else:
+                distances.append(min(d_uv, d_vu))
+
     return float(np.mean(distances))
 
 
@@ -58,20 +67,20 @@ def top_k_accuracy(
     ground_truth_seeds: Union[Set[int], List[int]],
     k: Optional[int] = None
 ) -> float:
-    """计算 Top-K 准确率。
-    
-    评估预测的种子节点与真实种子节点的重叠程度。
-    
+    """Compute Top-K accuracy.
+
+    Evaluates how much the predicted seed nodes overlap with the ground-truth seed nodes.
+
     Args:
-        predicted_seeds: 预测的种子节点（按重要性排序）。
-        ground_truth_seeds: 真实的种子节点。
-        k: Top-K 的 K 值，默认为 min(len(predicted), len(ground_truth))。
-    
+        predicted_seeds: Predicted seed nodes (ordered by importance).
+        ground_truth_seeds: Ground-truth seed nodes.
+        k: The K value for Top-K. Defaults to min(len(predicted), len(ground_truth)).
+
     Returns:
-        float: Top-K 准确率，范围 [0, 1]。
-            - 1.0 表示完全重叠
-            - 0.0 表示完全不重叠
-    
+        float: Top-K accuracy in [0, 1].
+            - 1.0 means complete overlap
+            - 0.0 means no overlap
+
     Example:
         >>> from pynetim.evaluation import top_k_accuracy
         >>> predicted = [0, 1, 2, 3, 4]
@@ -81,19 +90,25 @@ def top_k_accuracy(
     """
     predicted = list(predicted_seeds)
     ground_truth = set(ground_truth_seeds)
-    
+
+    if k is not None:
+        if isinstance(k, bool) or not isinstance(k, int):
+            raise TypeError("k must be an integer or None")
+        if k < 0:
+            raise ValueError("k must be a non-negative integer")
+
     if k is None:
         k = min(len(predicted), len(ground_truth))
-    
+
     k = min(k, len(predicted), len(ground_truth))
-    
+
     if k == 0:
         return 0.0
-    
+
     top_k_predicted = set(predicted[:k])
-    
+
     intersection = len(top_k_predicted & ground_truth)
-    
+
     return intersection / k
 
 
@@ -102,20 +117,20 @@ def top_k_overlap(
     ranking2: Union[List[int], Set[int]],
     k: int
 ) -> float:
-    """计算两个排名在 Top-K 位置的重叠率。
-    
-    评估不同算法选择的种子节点集合的重叠程度。
-    
+    """Compute the overlap ratio of two rankings at the Top-K positions.
+
+    Evaluates how much the seed node sets selected by different algorithms overlap.
+
     Args:
-        ranking1: 第一个排名序列（节点ID列表）。
-        ranking2: 第二个排名序列（节点ID列表）。
-        k: Top-K 的 K 值。
-    
+        ranking1: First ranking sequence (list of node IDs).
+        ranking2: Second ranking sequence (list of node IDs).
+        k: The K value for Top-K.
+
     Returns:
-        float: 重叠率，范围 [0, 1]。
-            - 1.0 表示完全重叠
-            - 0.0 表示完全不重叠
-    
+        float: Overlap ratio in [0, 1].
+            - 1.0 means complete overlap
+            - 0.0 means no overlap
+
     Example:
         >>> from pynetim.evaluation import top_k_overlap
         >>> ranking1 = [0, 1, 2, 3, 4, 5]
@@ -125,15 +140,17 @@ def top_k_overlap(
     """
     ranking1 = list(ranking1)
     ranking2 = list(ranking2)
-    
+
     if k <= 0:
         raise ValueError("k must be positive.")
-    
+
     k = min(k, len(ranking1), len(ranking2))
-    
+    if k <= 0:
+        return 0.0
+
     top_k_set1 = set(ranking1[:k])
     top_k_set2 = set(ranking2[:k])
-    
+
     intersection = len(top_k_set1 & top_k_set2)
-    
+
     return intersection / k

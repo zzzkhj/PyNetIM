@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""预训练权重管理器。
+"""Pretrained weight manager.
 
-类似 Hugging Face Transformers 的权重管理机制，支持：
-- 从本地缓存加载权重
-- 从远程 URL 下载权重
-- 版本管理和校验
+A weight management mechanism similar to Hugging Face Transformers, supporting:
+- Loading weights from local cache
+- Downloading weights from remote URLs
+- Version management and verification
 """
 
 import hashlib
@@ -73,20 +73,20 @@ WEIGHTS_CONFIG: Dict[str, Dict[str, Any]] = {
 
 
 class WeightManager:
-    """预训练权重管理器。
+    """Pretrained weight manager.
 
-    管理深度强化学习算法的预训练权重，支持：
-    - 从本地缓存目录加载
-    - 从远程 URL 下载到缓存
-    - 权重文件校验
+    Manages pretrained weights for deep reinforcement learning algorithms, supporting:
+    - Loading from the local cache directory
+    - Downloading from remote URLs into the cache
+    - Weight file verification
 
     Example:
         >>> from pynetim.weights import WeightManager
-        >>> 
-        >>> # 获取权重路径
+        >>>
+        >>> # Get the weights path
         >>> weights_path = WeightManager.get_weights_path("bigdn_weights.pth")
-        >>> 
-        >>> # 加载权重
+        >>>
+        >>> # Load weights
         >>> import torch
         >>> state_dict = torch.load(weights_path)
     """
@@ -96,19 +96,19 @@ class WeightManager:
 
     @classmethod
     def _ensure_cache_dir(cls) -> None:
-        """确保缓存目录存在。"""
+        """Ensure the cache directory exists."""
         if not cls._cache_dir.exists():
             cls._cache_dir.mkdir(parents=True, exist_ok=True)
 
     @classmethod
     def _compute_md5(cls, filepath: Path) -> str:
-        """计算文件的 MD5 值。
+        """Compute the MD5 hash of a file.
 
         Args:
-            filepath: 文件路径。
+            filepath: File path.
 
         Returns:
-            str: MD5 哈希值。
+            str: MD5 hash value.
         """
         md5_hash = hashlib.md5()
         with open(filepath, "rb") as f:
@@ -117,34 +117,69 @@ class WeightManager:
         return md5_hash.hexdigest()
 
     @classmethod
-    def _download_file(cls, url: str, dest: Path, description: str = "Downloading") -> None:
-        """从 URL 下载文件。
+    def _download_file(
+        cls,
+        url: str,
+        dest: Path,
+        description: str = "Downloading",
+        expected_md5: Optional[str] = None,
+    ) -> None:
+        """Download a file from a URL.
+
+        The download is first written to a temporary file and atomically moved into
+        place after verification, so a partial file left by an interruption is not
+        mistaken for a valid cache by later calls.
 
         Args:
-            url: 下载 URL。
-            dest: 目标文件路径。
-            description: 进度条描述。
+            url: Download URL.
+            dest: Destination file path.
+            description: Progress bar description.
+            expected_md5: Expected MD5 checksum; when empty, only verifies the file is non-empty.
         """
         cls._ensure_cache_dir()
+        tmp_dest = dest.with_name(dest.name + ".part")
+        if tmp_dest.exists():
+            tmp_dest.unlink()
 
         try:
             print(f"{description}: {url}")
-            
-            # 使用 tqdm 显示进度条
-            response = urllib.request.urlopen(url)
-            total_size = int(response.headers.get('content-length', 0))
-            
-            with tqdm(total=total_size, unit='B', unit_scale=True, desc=dest.name) as pbar:
-                with open(dest, 'wb') as f:
-                    while True:
-                        chunk = response.read(8192)
-                        if not chunk:
-                            break
-                        f.write(chunk)
-                        pbar.update(len(chunk))
-            
+
+            # Use tqdm to display a progress bar
+            with urllib.request.urlopen(url, timeout=30) as response:
+                total_size = int(response.headers.get('content-length', 0))
+                downloaded = 0
+
+                with tqdm(total=total_size, unit='B', unit_scale=True, desc=dest.name) as pbar:
+                    with open(tmp_dest, 'wb') as f:
+                        while True:
+                            chunk = response.read(8192)
+                            if not chunk:
+                                break
+                            f.write(chunk)
+                            downloaded += len(chunk)
+                            pbar.update(len(chunk))
+
+            if downloaded == 0:
+                raise RuntimeError("downloaded file is empty")
+            if total_size > 0 and downloaded < total_size:
+                raise RuntimeError(
+                    f"incomplete download: got {downloaded} of {total_size} bytes"
+                )
+            if expected_md5:
+                actual_md5 = cls._compute_md5(tmp_dest)
+                if actual_md5.lower() != expected_md5.lower():
+                    raise RuntimeError(
+                        f"MD5 mismatch for {dest.name}: expected {expected_md5}, got {actual_md5}"
+                    )
+
+            os.replace(tmp_dest, dest)
             print(f"✓ Downloaded to: {dest}")
         except Exception as e:
+            if tmp_dest.exists():
+                try:
+                    tmp_dest.unlink()
+                except OSError:
+                    pass
             raise RuntimeError(f"Failed to download weights from {url}: {e}")
 
     @classmethod
@@ -154,23 +189,24 @@ class WeightManager:
         force_download: bool = False,
         verbose: bool = True,
     ) -> Path:
-        """获取权重文件路径。
+        """Get the path to a weights file.
 
-        查找顺序：
-        1. 本地缓存目录 (~/.pynetim/weights/)
-        2. 从远程 URL 下载到缓存
+        Lookup order:
+        1. Local cache directory (~/.pynetim/weights/)
+        2. Download from the remote URL into the cache
 
         Args:
-            weight_name: 权重文件名或权重配置键。
-            force_download: 强制从远程下载。
-            verbose: 是否输出详细信息。
+            weight_name: Weights filename or weights config key.
+            force_download: Force download from the remote URL.
+            verbose: Whether to print detailed information.
 
         Returns:
-            Path: 权重文件的绝对路径。
+            Path: Absolute path to the weights file.
 
         Raises:
-            FileNotFoundError: 权重文件未找到。
-            ValueError: 权重配置不存在。
+            FileNotFoundError: The weights config does not exist or no download URL is provided.
+            ValueError: The weights config does not exist.
+            RuntimeError: Raised when the remote download fails.
 
         Example:
             >>> weights_path = WeightManager.get_weights_path("bigdn_weights.pth")
@@ -186,14 +222,29 @@ class WeightManager:
         config = WEIGHTS_CONFIG[weight_name]
         filename = config["filename"]
         cache_file = cls._cache_dir / filename
+        expected_md5 = config.get("md5")
 
         if cache_file.exists() and not force_download:
-            if verbose:
-                print(f"Using cached weights: {cache_file}")
-            return cache_file
+            cache_valid = cache_file.stat().st_size > 0
+            if cache_valid and expected_md5:
+                cache_valid = cls._compute_md5(cache_file).lower() == expected_md5.lower()
+            if cache_valid:
+                if verbose:
+                    print(f"Using cached weights: {cache_file}")
+                return cache_file
+            # Corrupted or incomplete cache file: remove and re-download
+            try:
+                cache_file.unlink()
+            except OSError:
+                pass
 
         if config.get("url"):
-            cls._download_file(config["url"], cache_file, f"Downloading {weight_name}")
+            cls._download_file(
+                config["url"],
+                cache_file,
+                f"Downloading {weight_name}",
+                expected_md5=expected_md5,
+            )
             return cache_file
 
         raise FileNotFoundError(
@@ -205,17 +256,17 @@ class WeightManager:
 
     @classmethod
     def clear_cache(cls) -> None:
-        """清空权重缓存目录。"""
+        """Clear the weights cache directory."""
         if cls._cache_dir.exists():
             shutil.rmtree(cls._cache_dir)
             print(f"Cleared weights cache: {cls._cache_dir}")
 
     @classmethod
     def list_cached_weights(cls) -> List[str]:
-        """列出缓存目录中的所有权重文件。
+        """List all weights files in the cache directory.
 
         Returns:
-            list: 权重文件名列表。
+            list: List of weights filenames.
         """
         if not cls._cache_dir.exists():
             return []
@@ -223,10 +274,10 @@ class WeightManager:
 
     @classmethod
     def get_cache_info(cls) -> Dict[str, Any]:
-        """获取缓存信息。
+        """Get cache information.
 
         Returns:
-            Dict: 包含缓存目录、文件数量、总大小等信息。
+            Dict: Information including cache directory, file count, and total size.
         """
         if not cls._cache_dir.exists():
             return {
@@ -248,10 +299,10 @@ class WeightManager:
 
     @classmethod
     def set_cache_dir(cls, path: Path):
-        """设置缓存目录。
+        """Set the cache directory.
 
         Args:
-            path: 新的缓存目录路径。
+            path: New cache directory path.
         """
         cls._cache_dir = Path(path)
         cls._ensure_cache_dir()

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""工具函数模块。
+"""Utility functions module.
 
-提供通用的工具函数。
+Provides general-purpose utility functions.
 """
 
 from typing import Optional, List, Tuple, TYPE_CHECKING
@@ -44,17 +44,17 @@ except ImportError:
 
 
 def renumber_edges(edges: List[Tuple[int, int]]) -> Tuple[List[Tuple[int, int]], dict, List[int]]:
-    """重新编号边列表中的节点为连续整数。
-    
+    """Renumber nodes in an edge list to consecutive integers.
+
     Args:
-        edges: 边列表，每个元素为 (u, v) 元组。
-    
+        edges: Edge list, each element being a (u, v) tuple.
+
     Returns:
-        Tuple[List[Tuple[int, int]], dict, List[int]]: 
-            - 重编号后的边列表
-            - 原始节点ID到新节点ID的映射
-            - 新节点ID到原始节点ID的映射
-    
+        Tuple[List[Tuple[int, int]], dict, List[int]]:
+            - Renumbered edge list
+            - Mapping from original node IDs to new node IDs
+            - Mapping from new node IDs to original node IDs
+
     Example:
         >>> from pynetim.utils import renumber_edges
         >>> edges = [(10, 20), (20, 30), (30, 40)]
@@ -65,14 +65,14 @@ def renumber_edges(edges: List[Tuple[int, int]]) -> Tuple[List[Tuple[int, int]],
     for u, v in edges:
         all_nodes.add(u)
         all_nodes.add(v)
-    
+
     sorted_nodes = sorted(all_nodes)
-    
+
     node_to_id = {node: i for i, node in enumerate(sorted_nodes)}
     id_to_node = sorted_nodes
-    
+
     new_edges = [(node_to_id[u], node_to_id[v]) for u, v in edges]
-    
+
     return new_edges, node_to_id, id_to_node
 
 
@@ -82,31 +82,38 @@ def shortest_path_length(
     target: int,
     use_weight: bool = False
 ) -> Optional[float]:
-    """计算两个节点之间的最短路径长度。
-    
+    """Compute the shortest path length between two nodes.
+
     Args:
-        graph: 图对象。
-        source: 源节点。
-        target: 目标节点。
-        use_weight: 是否使用边权重计算最短路径。
-            - False (默认): 使用跳数（边数）作为距离
-            - True: 使用边权重之和作为距离
-    
+        graph: Graph object.
+        source: Source node.
+        target: Target node.
+        use_weight: Whether to use edge weights when computing the shortest path.
+            - False (default): use hop count (number of edges) as distance
+            - True: use the sum of edge weights as distance
+
     Returns:
-        Optional[float]: 最短路径长度，如果不可达则返回 None。
-            - use_weight=False 时返回整数（跳数）
-            - use_weight=True 时返回浮点数（权重和）
-    
+        Optional[float]: Shortest path length, or None if unreachable.
+            - Returns an int (hop count) when use_weight=False
+            - Returns a float (weight sum) when use_weight=True
+
     Example:
         >>> from pynetim.utils import shortest_path_length
-        >>> # 基于跳数
+        >>> # Hop-based
         >>> dist = shortest_path_length(graph, 0, 5, use_weight=False)
-        >>> # 基于权重
+        >>> # Weight-based
         >>> dist = shortest_path_length(graph, 0, 5, use_weight=True)
     """
+    if not isinstance(source, int) or isinstance(source, bool) or not isinstance(target, int) or isinstance(target, bool):
+        raise TypeError("source and target must be integers")
+    if not 0 <= source < graph.num_nodes or not 0 <= target < graph.num_nodes:
+        raise ValueError(
+            f"Node index out of range: source={source}, target={target}, num_nodes={graph.num_nodes}"
+        )
+
     if source == target:
         return 0.0 if use_weight else 0
-    
+
     if use_weight:
         return _dijkstra_shortest_path(graph, source, target)
     else:
@@ -118,30 +125,30 @@ def _bfs_shortest_path(
     source: int,
     target: int
 ) -> Optional[int]:
-    """BFS 计算无权最短路径（跳数）。
-    
+    """Compute the unweighted shortest path (hop count) using BFS.
+
     Args:
-        graph: 图对象。
-        source: 源节点。
-        target: 目标节点。
-    
+        graph: Graph object.
+        source: Source node.
+        target: Target node.
+
     Returns:
-        Optional[int]: 最短路径跳数，如果不可达则返回 None。
+        Optional[int]: Shortest path hop count, or None if unreachable.
     """
     visited = {source}
     queue = deque([(source, 0)])
-    
+
     while queue:
         node, dist = queue.popleft()
-        
+
         for neighbor in graph.out_neighbors(node):
             if neighbor == target:
                 return dist + 1
-            
+
             if neighbor not in visited:
                 visited.add(neighbor)
                 queue.append((neighbor, dist + 1))
-    
+
     return None
 
 
@@ -150,43 +157,43 @@ def _dijkstra_shortest_path(
     source: int,
     target: int
 ) -> Optional[float]:
-    """Dijkstra 算法计算带权最短路径。
-    
+    """Compute the weighted shortest path using Dijkstra's algorithm.
+
     Args:
-        graph: 图对象。
-        source: 源节点。
-        target: 目标节点。
-    
+        graph: Graph object.
+        source: Source node.
+        target: Target node.
+
     Returns:
-        Optional[float]: 最短路径权重和，如果不可达则返回 None。
+        Optional[float]: Sum of weights along the shortest path, or None if unreachable.
     """
     distances = {source: 0.0}
     heap = [(0.0, source)]
     visited = set()
-    
+
     while heap:
         current_dist, node = heapq.heappop(heap)
-        
+
         if node in visited:
             continue
-        
+
         visited.add(node)
-        
+
         if node == target:
             return current_dist
-        
+
         neighbors, weights = graph.out_neighbors_arrays(node)
-        
+
         for neighbor, weight in zip(neighbors, weights):
             if neighbor in visited:
                 continue
-            
+
             new_dist = current_dist + weight
-            
+
             if neighbor not in distances or new_dist < distances[neighbor]:
                 distances[neighbor] = new_dist
                 heapq.heappush(heap, (new_dist, neighbor))
-    
+
     return None
 
 
@@ -195,16 +202,16 @@ def all_pairs_shortest_path_length(
     nodes: Optional[List[int]] = None,
     use_weight: bool = False
 ) -> dict:
-    """计算节点对之间的最短路径长度。
-    
+    """Compute shortest path lengths between node pairs.
+
     Args:
-        graph: 图对象。
-        nodes: 要计算的节点列表，如果为 None 则计算所有节点。
-        use_weight: 是否使用边权重。
-    
+        graph: Graph object.
+        nodes: List of nodes to compute. If None, all nodes are used.
+        use_weight: Whether to use edge weights.
+
     Returns:
-        dict: 嵌套字典，distances[u][v] 表示 u 到 v 的最短路径长度。
-    
+        dict: Nested dictionary where distances[u][v] is the shortest path length from u to v.
+
     Example:
         >>> from pynetim.utils import all_pairs_shortest_path_length
         >>> distances = all_pairs_shortest_path_length(graph, nodes=[0, 1, 2])
@@ -212,9 +219,9 @@ def all_pairs_shortest_path_length(
     """
     if nodes is None:
         nodes = list(range(graph.num_nodes))
-    
+
     distances = {}
-    
+
     for source in nodes:
         distances[source] = {}
         for target in nodes:
@@ -223,7 +230,7 @@ def all_pairs_shortest_path_length(
             else:
                 dist = shortest_path_length(graph, source, target, use_weight)
                 distances[source][target] = dist
-    
+
     return distances
 
 

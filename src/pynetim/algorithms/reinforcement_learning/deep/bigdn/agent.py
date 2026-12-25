@@ -1,3 +1,5 @@
+"""BiGDN reinforcement learning agents and replay buffer."""
+
 import random
 from collections import deque
 from typing import List, Tuple, TYPE_CHECKING
@@ -15,15 +17,33 @@ if TYPE_CHECKING:
 
 
 class ReplayBuffer:
-    """经验回放缓冲区（内部使用，不向外导出）。"""
+    """Replay buffer (for internal use, not exported)."""
 
     def __init__(self, capacity: int):
         self.buffer = deque(maxlen=capacity)
 
     def add(self, state: List[int], action: int, reward: float, next_state: List[int], done: bool, graph):
+        """Add an experience to the replay buffer.
+
+        Args:
+            state: Current state.
+            action: Executed action.
+            reward: Received reward.
+            next_state: Next state.
+            done: Whether the episode has terminated.
+            graph: Corresponding graph object.
+        """
         self.buffer.append((state, action, reward, next_state, done, graph))
 
     def sample(self, batch_size: int) -> Tuple:
+        """Randomly sample a batch from the replay buffer.
+
+        Args:
+            batch_size: Number of samples.
+
+        Returns:
+            Tuple: Experience tuple unpacked by field.
+        """
         if batch_size > len(self.buffer):
             batch_size = len(self.buffer)
         transitions = random.sample(self.buffer, batch_size)
@@ -31,6 +51,11 @@ class ReplayBuffer:
         return state, action, reward, next_state, done, graph
 
     def size(self) -> int:
+        """Return the current length of the replay buffer.
+
+        Returns:
+            int: Number of experiences.
+        """
         return len(self.buffer)
 
     def __len__(self) -> int:
@@ -38,11 +63,11 @@ class ReplayBuffer:
 
 
 class Agent:
-    """BiGDN Agent。
+    """BiGDN Agent.
 
     References:
-        Zhu, W., Zhang, K., Zhong, J., Hou, C., & Ji, J. (2025). BiGDN: An end-to-end 
-        influence maximization framework based on deep reinforcement learning and graph 
+        Zhu, W., Zhang, K., Zhong, J., Hou, C., & Ji, J. (2025). BiGDN: An end-to-end
+        influence maximization framework based on deep reinforcement learning and graph
         neural networks. Expert Systems with Applications, 270, 126384.
     """
 
@@ -82,6 +107,15 @@ class Agent:
 
     @torch.no_grad()
     def take_action(self, state: List[int], env) -> int:
+        """Select the next seed node based on the current state.
+
+        Args:
+            state: Current state vector.
+            env: Training or evaluation environment.
+
+        Returns:
+            int: Index of the selected node.
+        """
         selectable_nodes = list(set(range(env.graph.num_nodes)) - set(env.seeds))
         if random.random() < self.epsilon:
             node = random.choice(selectable_nodes)
@@ -105,6 +139,19 @@ class Agent:
         return node
 
     def update(self, states, actions, rewards, next_states, graphs, dones) -> float:
+        """Update the Q network using a batch of transition data.
+
+        Args:
+            states: List of current states.
+            actions: List of actions.
+            rewards: List of rewards.
+            next_states: List of next states.
+            graphs: List of graph objects.
+            dones: List of termination flags.
+
+        Returns:
+            float: Loss value of the current batch.
+        """
         states = torch.tensor([s for state in states for s in state], dtype=torch.float, device=self.device)
         actions = torch.tensor(actions, device=self.device)
         rewards = torch.tensor(rewards, dtype=torch.float, device=self.device)
@@ -118,10 +165,10 @@ class Agent:
         self.q_net.train()
         actions_q_values = self.q_net(data.x, data.edge_index, data.edge_weight, data.batch, states)
         bidx = torch.unique(data.batch)
-        len_b = 0
-        for b in bidx:
-            actions[b] += len_b
-            len_b += (data.batch == b).sum()
+        node_offset = 0
+        for i, b in enumerate(bidx):
+            actions[i] += node_offset
+            node_offset += int((data.batch == b).sum().item())
 
         q_values = actions_q_values.gather(dim=0, index=actions)
         self.target_q_net.eval()
@@ -155,12 +202,17 @@ class Agent:
 
     @staticmethod
     def init_weights(m):
+        """Initialize module weights with a normal distribution.
+
+        Args:
+            m: Neural network module.
+        """
         if isinstance(m, nn.Linear):
             nn.init.normal_(m.weight, 0, 0.01)
 
 
 class StudentAgent:
-    """学生 Agent（用于知识蒸馏）。"""
+    """Student agent (used for knowledge distillation)."""
 
     def __init__(
         self,
@@ -201,6 +253,15 @@ class StudentAgent:
 
     @torch.no_grad()
     def take_action(self, state: List[int], env) -> int:
+        """Select the next seed node based on the current state.
+
+        Args:
+            state: Current state vector.
+            env: Training or evaluation environment.
+
+        Returns:
+            int: Index of the selected node.
+        """
         selectable_nodes = list(set(range(env.graph.num_nodes)) - set(env.seeds))
         if random.random() < self.epsilon:
             node = random.choice(selectable_nodes)
@@ -220,6 +281,19 @@ class StudentAgent:
         return node
 
     def update(self, states, actions, rewards, next_states, graphs, dones) -> float:
+        """Update the Q network using a batch of transition data.
+
+        Args:
+            states: List of current states.
+            actions: List of actions.
+            rewards: List of rewards.
+            next_states: List of next states.
+            graphs: List of graph objects.
+            dones: List of termination flags.
+
+        Returns:
+            float: Loss value of the current batch.
+        """
         states = torch.tensor([s for state in states for s in state], dtype=torch.float, device=self.device)
         actions = torch.tensor(actions, device=self.device)
         rewards = torch.tensor(rewards, dtype=torch.float, device=self.device)
@@ -233,10 +307,10 @@ class StudentAgent:
         self.q_net.train()
         actions_q_values = self.q_net(data.x, data.edge_index, data.edge_weight, data.batch, states)
         bidx = torch.unique(data.batch)
-        len_b = 0
-        for b in bidx:
-            actions[b] += len_b
-            len_b += (data.batch == b).sum()
+        node_offset = 0
+        for i, b in enumerate(bidx):
+            actions[i] += node_offset
+            node_offset += int((data.batch == b).sum().item())
 
         q_values = actions_q_values.gather(dim=0, index=actions)
         self.target_q_net.eval()
@@ -248,7 +322,10 @@ class StudentAgent:
                     data.batch
                 )[0].clamp_(min=0)
             else:
-                max_actions = torch_scatter.scatter_max(actions_q_values + next_states * -1e6, data.batch)[1]
+                next_q_values = self.q_net(
+                    data.x, data.edge_index, data.edge_weight, data.batch, next_states
+                )
+                max_actions = torch_scatter.scatter_max(next_q_values + next_states * -1e6, data.batch)[1]
                 max_q_values = (
                     self.target_q_net(data.x, data.edge_index, data.edge_weight, data.batch, next_states)
                     .gather(dim=0, index=max_actions)
@@ -273,12 +350,17 @@ class StudentAgent:
 
     @staticmethod
     def init_weights(m):
+        """Initialize module weights with a normal distribution.
+
+        Args:
+            m: Neural network module.
+        """
         if isinstance(m, nn.Linear):
             nn.init.normal_(m.weight, 0, 0.01)
 
 
 def get_q_net_input(graphs: List['IMGraph'], num_features: int, device: torch.device) -> Batch:
-    """准备 Q 网络输入数据。"""
+    """Prepare Q network input data."""
     data_list = []
     for graph in graphs:
         edge_index = [[], []]
@@ -300,7 +382,7 @@ def get_q_net_input(graphs: List['IMGraph'], num_features: int, device: torch.de
 
 
 def kl_divergence_with_scatter(p, q, batch, eps=1e-15) -> torch.Tensor:
-    """计算 KL 散度。"""
+    """Compute the KL divergence."""
     p = p.float()
     q = q.float()
 

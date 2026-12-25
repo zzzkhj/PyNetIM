@@ -1,3 +1,5 @@
+"""BiGDN model trainer."""
+
 import os
 from pathlib import Path
 from typing import List, Optional, TYPE_CHECKING
@@ -14,13 +16,13 @@ if TYPE_CHECKING:
 
 
 class BiGDNTrainer:
-    """BiGDN 训练器。
+    """BiGDN trainer.
 
-    用于训练 BiGDN 和 BiGDNS 模型。
+    Used to train BiGDN and BiGDNS models.
 
     References:
-        Zhu, W., Zhang, K., Zhong, J., Hou, C., & Ji, J. (2025). BiGDN: An end-to-end 
-        influence maximization framework based on deep reinforcement learning and graph 
+        Zhu, W., Zhang, K., Zhong, J., Hou, C., & Ji, J. (2025). BiGDN: An end-to-end
+        influence maximization framework based on deep reinforcement learning and graph
         neural networks. Expert Systems with Applications, 270, 126384.
     """
 
@@ -51,33 +53,33 @@ class BiGDNTrainer:
         num_trials: int = 1000,
         verbose: bool = True
     ):
-        """初始化训练器。
+        """Initialize the trainer.
 
         Args:
-            num_features: 特征维度，默认为 64。
-            gamma: 折扣因子，默认为 0.99。
-            lr: 学习率，默认为 0.001。
-            target_update: 目标网络更新间隔，默认为 100。
-            n_steps: n-step Q-learning 的步数，默认为 2。
-            ntype: 网络类型，默认为 'DQN'。
-            memory_size: 经验回放缓冲区大小，默认为 50000。
-            batch_size: 批量大小，默认为 16。
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'。
-            is_student: 是否为学生模型，默认为 False。
-            teacher_path: 教师模型路径（仅学生模型使用）。
-            encoder_path: NodeEncoder 预训练权重路径（仅 BiGDN 使用，BiGDNS 不需要）。
-            alpha: 知识蒸馏权重（仅学生模型使用）。
-            eps_start: 初始探索率，默认为 1.0。
-            eps_end: 最终探索率，默认为 0.05。
-            eps_decay_steps: 探索率衰减步数，默认为 10000。
-            pretrain_episodes: 预训练回合数，默认为 100。
-            episodes_per_epoch: 每轮训练回合数，默认为 10。
-            eval_interval: 评估间隔，默认为 10。
-            save_interval: 保存间隔，默认为 100。
-            target_update_interval: 目标网络更新间隔，默认为 100。
-            method: 影响力估计方法，默认为 'MC'。
-            num_trials: 影响力估计试验次数，默认为 1000。
-            verbose: 是否显示进度，默认为 True。
+            num_features: Feature dimension, defaults to 64.
+            gamma: Discount factor, defaults to 0.99.
+            lr: Learning rate, defaults to 0.001.
+            target_update: Target network update interval, defaults to 100.
+            n_steps: Number of steps for n-step Q-learning, defaults to 2.
+            ntype: Network type, defaults to 'DQN'.
+            memory_size: Replay buffer size, defaults to 50000.
+            batch_size: Batch size, defaults to 16.
+            device: Compute device, supports 'auto', 'cpu', 'cuda'.
+            is_student: Whether this is a student model, defaults to False.
+            teacher_path: Path to the teacher model (used only for student models).
+            encoder_path: Path to NodeEncoder pretrained weights (used only for BiGDN, not needed for BiGDNS).
+            alpha: Knowledge distillation weight (used only for student models).
+            eps_start: Initial exploration rate, defaults to 1.0.
+            eps_end: Final exploration rate, defaults to 0.05.
+            eps_decay_steps: Number of exploration rate decay steps, defaults to 10000.
+            pretrain_episodes: Number of pretraining episodes, defaults to 100.
+            episodes_per_epoch: Number of training episodes per epoch, defaults to 10.
+            eval_interval: Evaluation interval, defaults to 10.
+            save_interval: Save interval, defaults to 100.
+            target_update_interval: Target network update interval, defaults to 100.
+            method: Influence estimation method, defaults to 'MC'.
+            num_trials: Number of trials for influence estimation, defaults to 1000.
+            verbose: Whether to show progress, defaults to True.
         """
         self.num_features = num_features
         self.gamma = gamma
@@ -139,15 +141,15 @@ class BiGDNTrainer:
             )
 
     def _select_action(self, graph: 'IMGraph', state: List[int], epsilon: float) -> int:
-        """选择动作（内部方法）。
+        """Select an action (internal method).
 
         Args:
-            graph: 图对象。
-            state: 状态向量。
-            epsilon: 探索率。
+            graph: Graph object.
+            state: State vector.
+            epsilon: Exploration rate.
 
         Returns:
-            int: 选择的节点索引。
+            int: Index of the selected node.
         """
         import random
         available = [i for i in range(len(state)) if state[i] == 0]
@@ -172,10 +174,10 @@ class BiGDNTrainer:
         return best_node
 
     def _memorize(self, env: GraphEnvironment):
-        """将轨迹存入经验回放缓冲区（内部方法）。
+        """Store the trajectory in the replay buffer (internal method).
 
         Args:
-            env: 环境对象。
+            env: Environment object.
         """
         for i in range(len(env.actions)):
             state = env.states[i]
@@ -192,7 +194,7 @@ class BiGDNTrainer:
             self.memory.add(state, action, reward, next_state, done, env.graph)
 
     def _fit(self):
-        """执行一步训练（内部方法）。"""
+        """Perform one training step (internal method)."""
         if len(self.memory) < self.batch_size:
             return
 
@@ -200,22 +202,22 @@ class BiGDNTrainer:
         self.agent.update(states, actions, rewards, next_states, graphs, dones)
 
     def _update_target(self):
-        """更新目标网络（内部方法）。"""
+        """Update the target network (internal method)."""
         self.agent.target_q_net.load_state_dict(self.agent.q_net.state_dict())
 
     def save(self, path: str):
-        """保存模型。
+        """Save the model.
 
         Args:
-            path: 保存路径。
+            path: Save path.
         """
         torch.save(self.agent.q_net.state_dict(), path)
 
     def load(self, path: str):
-        """加载模型。
+        """Load the model.
 
         Args:
-            path: 模型路径。
+            path: Model path.
         """
         self.agent.q_net.load_state_dict(torch.load(path, map_location=self.device, weights_only=True))
         self.agent.target_q_net.load_state_dict(self.agent.q_net.state_dict())
@@ -228,21 +230,21 @@ class BiGDNTrainer:
         save_path: str,
         eval_graphs: Optional[List['IMGraph']] = None
     ):
-        """训练模型。
+        """Train the model.
 
         Args:
-            graphs: 训练图列表。
-            budget: 种子节点预算。
-            num_epochs: 训练轮数。
-            save_path: 模型保存路径。
-            eval_graphs: 评估图列表（可选）。
+            graphs: List of training graphs.
+            budget: Seed node budget.
+            num_epochs: Number of training epochs.
+            save_path: Model save path.
+            eval_graphs: List of evaluation graphs (optional).
         """
         import random
 
         os.makedirs(os.path.dirname(save_path) if os.path.dirname(save_path) else '.', exist_ok=True)
 
         if self.verbose:
-            tqdm.write('预训练阶段...')
+            tqdm.write('Pretraining stage...')
 
         for _ in range(self.pretrain_episodes):
             graph = random.choice(graphs)
@@ -259,9 +261,9 @@ class BiGDNTrainer:
                     break
 
         if self.verbose:
-            tqdm.write('开始训练...')
+            tqdm.write('Starting training...')
 
-        progress = tqdm(total=num_epochs, disable=not self.verbose, desc=f'使用 {len(graphs)} 个图训练 {"BiGDNS" if self.is_student else "BiGDN"}')
+        progress = tqdm(total=num_epochs, disable=not self.verbose, desc=f'Training {"BiGDNS" if self.is_student else "BiGDN"} on {len(graphs)} graphs')
         total_steps = 0
 
         for epoch in range(num_epochs):
@@ -317,19 +319,20 @@ class BiGDNTrainer:
         progress.close()
         self.save(save_path)
         if self.verbose:
-            tqdm.write(f'训练完成，模型已保存至 {save_path}')
+            tqdm.write(f'Training complete, model saved to {save_path}')
 
 
 class BiGDNNodeEncoderTrainer:
-    """BiGDN NodeEncoder 预训练器。
+    """BiGDN NodeEncoder pretrainer.
 
-    通过监督学习预训练 NodeEncoder，预测每个节点单独作为种子节点时的
-    归一化影响力值。预训练后的 NodeEncoder 可用于 BiGDN 模型初始化。
+    Pretrains NodeEncoder via supervised learning to predict the normalized
+    influence value of each node when used alone as a seed node. The pretrained
+    NodeEncoder can be used to initialize the BiGDN model.
 
     Attributes:
-        encoder: NodeEncoder 模型。
-        device: 计算设备。
-        num_features: 特征维度。
+        encoder: NodeEncoder model.
+        device: Compute device.
+        num_features: Feature dimension.
     """
 
     def __init__(
@@ -338,12 +341,12 @@ class BiGDNNodeEncoderTrainer:
         lr: float = 0.001,
         device: str = 'auto'
     ):
-        """初始化 BiGDN NodeEncoder 预训练器。
+        """Initialize the BiGDN NodeEncoder pretrainer.
 
         Args:
-            num_features: 特征维度，默认为 64。
-            lr: 学习率，默认为 0.001。
-            device: 计算设备，支持 'auto'、'cpu'、'cuda'。
+            num_features: Feature dimension, defaults to 64.
+            lr: Learning rate, defaults to 0.001.
+            device: Compute device, supports 'auto', 'cpu', 'cuda'.
         """
         if device == 'auto':
             self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -361,14 +364,14 @@ class BiGDNNodeEncoderTrainer:
         num_trials: int = 10000,
         verbose: bool = True
     ) -> None:
-        """准备训练数据。
+        """Prepare training data.
 
-        为每个图计算每个节点的影响力值作为标签。
+        Computes the influence value of each node for each graph as labels.
 
         Args:
-            graphs: 训练图列表。
-            num_trials: MC 模拟次数，用于计算影响力值，默认为 10000。
-            verbose: 是否显示进度，默认为 True。
+            graphs: List of training graphs.
+            num_trials: Number of MC simulation trials used to compute influence values, defaults to 10000.
+            verbose: Whether to show progress, defaults to True.
         """
         import numpy as np
         from torch_geometric.data import Data
@@ -376,7 +379,7 @@ class BiGDNNodeEncoderTrainer:
         self._data_list = []
 
         if verbose:
-            tqdm.write('准备训练数据...')
+            tqdm.write('Preparing training data...')
 
         for graph in graphs:
             y_g = np.zeros(graph.num_nodes, dtype=float)
@@ -409,22 +412,22 @@ class BiGDNNodeEncoderTrainer:
         num_trials: int = 10000,
         verbose: bool = True
     ) -> NodeEncoder:
-        """训练 NodeEncoder。
+        """Train the NodeEncoder.
 
         Args:
-            graphs: 训练图列表。
-            num_epochs: 训练轮数，默认为 100。
-            save_path: 模型保存路径。
-            num_trials: MC 模拟次数，用于计算影响力值，默认为 10000。
-            verbose: 是否显示进度，默认为 True。
+            graphs: List of training graphs.
+            num_epochs: Number of training epochs, defaults to 100.
+            save_path: Model save path.
+            num_trials: Number of MC simulation trials used to compute influence values, defaults to 10000.
+            verbose: Whether to show progress, defaults to True.
 
         Returns:
-            NodeEncoder: 训练好的 NodeEncoder。
+            NodeEncoder: Trained NodeEncoder.
         """
         if not self._data_list:
             self.prepare_data(graphs, num_trials, verbose)
 
-        progress = tqdm(total=num_epochs, disable=not verbose, desc='预训练 NodeEncoder')
+        progress = tqdm(total=num_epochs, disable=not verbose, desc='Pretraining NodeEncoder')
 
         for epoch in range(num_epochs):
             total_loss = 0
@@ -447,38 +450,38 @@ class BiGDNNodeEncoderTrainer:
         if save_path is not None:
             self.save(save_path)
             if verbose:
-                tqdm.write(f'NodeEncoder 已保存至 {save_path}')
+                tqdm.write(f'NodeEncoder saved to {save_path}')
 
         return self.encoder
 
     def save(self, path: str) -> None:
-        """保存模型。
+        """Save the model.
 
         Args:
-            path: 保存路径。
+            path: Save path.
         """
         os.makedirs(os.path.dirname(path) if os.path.dirname(path) else '.', exist_ok=True)
         torch.save(self.encoder.state_dict(), path)
 
     def load(self, path: str) -> None:
-        """加载模型。
+        """Load the model.
 
         Args:
-            path: 模型路径。
+            path: Model path.
         """
         self.encoder.load_state_dict(torch.load(path, map_location=self.device, weights_only=True))
 
 
 def _compute_influence_mc(graph: 'IMGraph', seeds: List[int], num_trials: int = 1000) -> float:
-    """使用 MC 模拟计算影响力。
+    """Compute influence using MC simulation.
 
     Args:
-        graph: 图对象。
-        seeds: 种子节点列表。
-        num_trials: 模拟次数。
+        graph: Graph object.
+        seeds: List of seed nodes.
+        num_trials: Number of simulation trials.
 
     Returns:
-        float: 平均影响力值。
+        float: Average influence value.
     """
     if not seeds:
         return 0.0

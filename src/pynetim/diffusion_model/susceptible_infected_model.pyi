@@ -1,108 +1,111 @@
+"""Type stubs for C++ bindings of the SI diffusion model."""
+
 from typing import Set, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..graph import IMGraph
 
 class SusceptibleInfectedModel:
-    """SI 疫情传播模型，用于模拟易感-感染传播过程。
-    
-    易感节点以 beta 概率被感染的邻居感染，感染后永久保持感染状态。
+    """SI epidemic spreading model for simulating susceptible-infected propagation.
+
+    At each time step, all infected nodes try to infect susceptible neighbors with probability beta;
+    once infected, nodes remain infected permanently and continue spreading at each time step.
     """
-    
-    def __init__(self, graph: 'IMGraph', seeds: Set[int], beta: float, max_steps: int, record_activated: bool = False, record_activation_frequency: bool = False) -> None:
-        """构造 SI 模型。
-        
+
+    def __init__(self, graph: 'IMGraph', seeds: Set[int], beta: float, max_steps: int = 0, record_activated: bool = False, record_activation_frequency: bool = False) -> None:
+        """Construct the SI model.
+
         Args:
-            graph: 图对象。
-            seeds: 初始感染节点集合。
-            beta: 感染概率，必须在 (0, 1] 范围内。
-            max_steps: 最大传播步数。
-            record_activated: 是否记录感染节点，默认为 False。
-            record_activation_frequency: 是否记录感染频数，默认为 False。
+            graph: Graph object.
+            seeds: Initial infected node set.
+            beta: Infection probability; must be in (0, 1].
+            max_steps: Maximum propagation steps; 0 means unlimited; defaults to 0.
+            record_activated: Whether to record infected nodes; defaults to False.
+            record_activation_frequency: Whether to record infection frequency; defaults to False.
         """
         ...
-    
+
     def set_seeds(self, new_seeds: Set[int]) -> None:
-        """更新感染节点集合。
-        
+        """Update the infected node set.
+
         Args:
-            new_seeds: 新的感染节点集合。
+            new_seeds: New infected node set.
         """
         ...
-    
+
     def set_beta(self, beta: float) -> None:
-        """设置感染概率。
-        
+        """Set the infection probability.
+
         Args:
-            beta: 感染概率。
+            beta: Infection probability.
         """
         ...
 
     def set_max_steps(self, max_steps: int) -> None:
-        """设置最大传播步数。
-        
+        """Set the maximum propagation steps.
+
         Args:
-            max_steps: 最大传播步数。
+            max_steps: Maximum propagation steps.
         """
         ...
-    
+
     def set_record_activated(self, record: bool) -> None:
-        """启用或禁用感染节点记录。
-        
+        """Enable or disable recording of infected nodes.
+
         Args:
-            record: 是否记录感染节点。
+            record: Whether to record infected nodes.
         """
         ...
-    
+
     def set_record_activation_frequency(self, record: bool) -> None:
-        """启用或禁用感染频数记录。
-        
+        """Enable or disable recording of infection frequency.
+
         Args:
-            record: 是否记录感染频数。
+            record: Whether to record infection frequency.
         """
         ...
-    
+
     def run_single_simulation(self, random_seed: int | None = None) -> int:
-        """执行单次传播模拟。
-        
+        """Run a single propagation simulation.
+
         Args:
-            random_seed: 随机种子，用于结果可重现。若为 None 则使用真随机种子。
-        
+            random_seed: Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed; negative values raise ValueError.
+
         Returns:
-            int: 本次模拟感染的节点数。
+            int: Number of nodes infected in this simulation.
         """
         ...
-    
+
     def get_activated_nodes(self) -> Set[int]:
-        """获取上次模拟的感染节点集合。
-        
+        """Get the set of infected nodes from the last simulation.
+
         Returns:
-            Set[int]: 感染节点集合。仅在 record_activated 为 True 时有效。
+            Set[int]: Infected node set. Only valid when record_activated is True.
         """
         ...
-    
+
     def get_activation_frequency(self) -> list[int]:
-        """获取各节点的感染频数。
-        
+        """Get the infection frequency of each node.
+
         Returns:
-            list[int]: 感染频数列表，索引 i 表示节点 i 被感染的次数。
+            list[int]: Infection frequency list; index i is the number of times node i was infected.
         """
         ...
-    
+
     def run_monte_carlo_diffusion(self, mc_rounds: int, random_seed: int | None = None, use_multithread: bool = False, num_threads: int = 0, normalize: bool = False) -> float:
-        """运行蒙特卡洛模拟，计算平均感染人数。
-        
+        """Run Monte Carlo simulations and compute the average number of infections.
+
         Args:
-            mc_rounds: 蒙特卡洛模拟次数，建议 1000-10000 次。
-            random_seed: 随机种子，用于结果可重现。若为 None 则使用真随机种子。
-            use_multithread: 是否启用多线程，默认为 False。
-            num_threads: 线程数，当 use_multithread=True 时必须大于 0。
-            normalize: 是否将结果归一化（除以图节点数），默认为 False。
-        
+            mc_rounds: Number of Monte Carlo rounds; 1000-10000 is recommended.
+            random_seed: Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed; negative values raise ValueError.
+            use_multithread: Whether to enable multithreading; defaults to False.
+            num_threads: Number of threads; must be greater than 0 when use_multithread=True.
+            normalize: Whether to normalize the result (divide by the number of graph nodes); defaults to False.
+
         Returns:
-            float: 平均感染节点数。若 normalize=True，返回归一化后的感染比例。
-        
+            float: Average number of infected nodes. If normalize=True, returns the normalized infection ratio.
+
         Raises:
-            ValueError: 当 use_multithread=True 但 num_threads <= 0 时抛出。
+            ValueError: Raised when use_multithread=True but num_threads <= 0.
         """
         ...

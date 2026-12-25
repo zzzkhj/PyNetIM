@@ -1,4 +1,4 @@
-"""强化学习影响力最大化算法模块。"""
+"""Reinforcement learning influence maximization algorithms module."""
 
 from .base_rl import BaseRLAlgorithm
 from .coreq import CoreQAlgorithm

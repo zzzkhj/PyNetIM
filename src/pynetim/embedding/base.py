@@ -1,7 +1,8 @@
-"""图嵌入算法基类。"""
+"""Base class for graph embedding algorithms."""
 
 from abc import ABC, abstractmethod
 from typing import List, Optional, TYPE_CHECKING
+import random
 
 import numpy as np
 
@@ -10,7 +11,7 @@ if TYPE_CHECKING:
 
 
 def _get_effective_seed(local_seed: Optional[int] = None) -> Optional[int]:
-    """获取有效种子：局部 > 全局 > None。"""
+    """Get the effective seed: local > global > None."""
     if local_seed is not None:
         return local_seed
     from pynetim.random import get_random_seed
@@ -18,14 +19,14 @@ def _get_effective_seed(local_seed: Optional[int] = None) -> Optional[int]:
 
 
 class BaseEmbedding(ABC):
-    """图嵌入算法基类。
+    """Base class for graph embedding algorithms.
 
-    所有图嵌入算法的抽象基类，定义了通用接口。
+    Abstract base class for all graph embedding algorithms, defining a common interface.
 
     Attributes:
-        graph: 输入图对象。
-        dimensions: 嵌入维度。
-        embeddings: 学习到的节点嵌入矩阵。
+        graph: Input graph object.
+        dimensions: Embedding dimensions.
+        embeddings: Learned node embedding matrix.
 
     Example:
         >>> from pynetim import IMGraph
@@ -45,15 +46,27 @@ class BaseEmbedding(ABC):
         num_walks: int = 10,
         random_seed: Optional[int] = None,
     ):
-        """初始化嵌入模型。
+        """Initialize the embedding model.
 
         Args:
-            graph: IMGraph 图对象。
-            dimensions: 嵌入维度，默认 128。
-            walk_length: 每次随机游走的长度，默认 80。
-            num_walks: 每个节点的游走次数，默认 10。
-            random_seed: 随机种子，默认 None（使用全局种子）。
+            graph: IMGraph graph object.
+            dimensions: Embedding dimensions. Defaults to 128.
+            walk_length: Length of each random walk. Defaults to 80.
+            num_walks: Number of walks per node. Defaults to 10.
+            random_seed: Random seed. Defaults to None (use the global seed).
         """
+        for name, value in (
+            ("dimensions", dimensions),
+            ("walk_length", walk_length),
+            ("num_walks", num_walks),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise ValueError(f"{name} must be a positive integer, got: {value}")
+        if random_seed is not None and (
+            isinstance(random_seed, bool) or not isinstance(random_seed, int) or random_seed < 0
+        ):
+            raise ValueError("random_seed must be a non-negative integer or None")
+
         self.graph = graph
         self.dimensions = dimensions
         self.walk_length = walk_length
@@ -61,19 +74,17 @@ class BaseEmbedding(ABC):
         self.random_seed = _get_effective_seed(random_seed)
         self.embeddings: Optional[np.ndarray] = None
         self._walks: List[List[int]] = []
-
-        if self.random_seed is not None:
-            np.random.seed(self.random_seed)
+        self._rng = random.Random(self.random_seed)
 
     @abstractmethod
     def _do_walk(self, start_node: int) -> List[int]:
-        """从指定节点开始执行一次随机游走。
+        """Perform a single random walk starting from the given node.
 
         Args:
-            start_node: 起始节点。
+            start_node: Starting node.
 
         Returns:
-            List[int]: 游走路径。
+            List[int]: Walk path.
         """
         pass
 
@@ -87,27 +98,25 @@ class BaseEmbedding(ABC):
         negative_samples: int = 5,
         backend: str = 'auto',
     ) -> None:
-        """训练嵌入模型。
+        """Train the embedding model.
 
         Args:
-            window_size: 上下文窗口大小，默认 10。
-            min_count: 忽略出现次数少于此值的节点，默认 1。
-            epochs: 训练轮数，默认 5。
-            learning_rate: 初始学习率，默认 0.025。
-            negative_samples: 负采样数量，默认 5。
-            backend: 后端实现，支持 'auto'、'gensim'、'pytorch'。
+            window_size: Context window size. Defaults to 10.
+            min_count: Nodes appearing fewer times than this are ignored. Defaults to 1.
+            epochs: Number of training epochs. Defaults to 5.
+            learning_rate: Initial learning rate. Defaults to 0.025.
+            negative_samples: Number of negative samples. Defaults to 5.
+            backend: Backend implementation; supports 'auto', 'gensim', 'pytorch'.
         """
         pass
 
     def _generate_walks(self) -> None:
-        """生成所有随机游走序列。"""
-        import random
-
+        """Generate all random walk sequences."""
         self._walks = []
         nodes = list(range(self.graph.num_nodes))
 
         for _ in range(self.num_walks):
-            random.shuffle(nodes)
+            self._rng.shuffle(nodes)
             for node in nodes:
                 walk = self._do_walk(node)
                 if len(walk) > 1:
@@ -122,18 +131,25 @@ class BaseEmbedding(ABC):
         negative_samples: int,
         backend: str,
     ) -> None:
-        """使用 Skip-gram 模型训练嵌入。
+        """Train embeddings with the Skip-gram model.
 
         Args:
-            window_size: 上下文窗口大小。
-            min_count: 最小出现次数。
-            epochs: 训练轮数。
-            learning_rate: 学习率。
-            negative_samples: 负采样数量。
-            backend: 后端实现。
+            window_size: Context window size.
+            min_count: Minimum occurrence count.
+            epochs: Number of training epochs.
+            learning_rate: Learning rate.
+            negative_samples: Number of negative samples.
+            backend: Backend implementation.
         """
         import random
         import warnings
+
+        if self.graph.num_nodes == 0:
+            self.embeddings = np.zeros((0, self.dimensions))
+            return
+        if len(self._walks) == 0:
+            self.embeddings = np.zeros((self.graph.num_nodes, self.dimensions))
+            return
 
         if backend == 'auto':
             try:
@@ -147,7 +163,7 @@ class BaseEmbedding(ABC):
         elif backend == 'pytorch':
             self._train_pytorch(window_size, epochs, learning_rate, negative_samples)
         else:
-            raise ValueError(f"不支持的后端: {backend}，请选择 'gensim' 或 'pytorch'")
+            raise ValueError(f"Unsupported backend: {backend}; choose 'gensim' or 'pytorch'")
 
     def _train_gensim(
         self,
@@ -157,13 +173,13 @@ class BaseEmbedding(ABC):
         learning_rate: float,
         negative_samples: int,
     ) -> None:
-        """使用 gensim 的 Word2Vec 训练。"""
+        """Train with gensim's Word2Vec."""
         try:
             from gensim.models import Word2Vec
         except ImportError:
             raise ImportError(
-                "gensim 未安装。请使用 'pip install gensim' 安装，"
-                "或使用 backend='pytorch' 训练。"
+                "gensim is not installed. Install it with 'pip install gensim', "
+                "or train with backend='pytorch'."
             )
 
         walks_str = [[str(node) for node in walk] for walk in self._walks]
@@ -178,6 +194,7 @@ class BaseEmbedding(ABC):
             epochs=epochs,
             alpha=learning_rate,
             negative=negative_samples,
+            seed=self.random_seed if self.random_seed is not None else 1,
         )
 
         self.embeddings = np.zeros((self.graph.num_nodes, self.dimensions))
@@ -193,7 +210,7 @@ class BaseEmbedding(ABC):
         learning_rate: float,
         negative_samples: int,
     ) -> None:
-        """使用 PyTorch 实现 Skip-gram 训练。"""
+        """Train Skip-gram with a PyTorch implementation."""
         import random
         import warnings
 
@@ -203,13 +220,15 @@ class BaseEmbedding(ABC):
             import torch.optim as optim
         except ImportError:
             raise ImportError(
-                "PyTorch 未安装。请使用 'pip install torch' 安装，"
-                "或使用 backend='gensim' 训练。"
+                "PyTorch is not installed. Install it with 'pip install torch', "
+                "or train with backend='gensim'."
             )
 
         vocab_size = self.graph.num_nodes
 
         class SkipGram(nn.Module):
+            """Skip-gram with negative sampling training model (internal use)."""
+
             def __init__(self, vocab_size, embed_dim):
                 super().__init__()
                 self.in_embed = nn.Embedding(vocab_size, embed_dim)
@@ -219,6 +238,16 @@ class BaseEmbedding(ABC):
                 nn.init.xavier_uniform_(self.out_embed.weight)
 
             def forward(self, center, context, neg_samples):
+                """Compute the skip-gram negative sampling loss for a batch.
+
+                Args:
+                    center: Tensor of center node indices.
+                    context: Tensor of context node indices.
+                    neg_samples: Tensor of negative sample node indices.
+
+                Returns:
+                    torch.Tensor: Mean loss over the batch.
+                """
                 center_embed = self.in_embed(center)
                 context_embed = self.out_embed(context)
                 neg_embed = self.out_embed(neg_samples)
@@ -244,17 +273,27 @@ class BaseEmbedding(ABC):
                         training_data.append((center, walk[j]))
 
         if len(training_data) == 0:
-            warnings.warn("没有生成训练数据，请检查图结构。")
+            warnings.warn("No training data was generated; please check the graph structure.")
             self.embeddings = np.zeros((vocab_size, self.dimensions))
             return
 
         device = 'cuda' if torch.cuda.is_available() else 'cpu'
-        model = SkipGram(vocab_size, self.dimensions).to(device)
+        if self.random_seed is not None:
+            with torch.random.fork_rng(devices=[]):
+                torch.manual_seed(self.random_seed)
+                model = SkipGram(vocab_size, self.dimensions).to(device)
+        else:
+            model = SkipGram(vocab_size, self.dimensions).to(device)
         optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+        generator = torch.Generator(device=device)
+        if self.random_seed is not None:
+            generator.manual_seed(self.random_seed)
+        else:
+            generator.seed()
 
         batch_size = 512
         for epoch in range(epochs):
-            random.shuffle(training_data)
+            self._rng.shuffle(training_data)
             total_loss = 0.0
             num_batches = 0
 
@@ -268,7 +307,8 @@ class BaseEmbedding(ABC):
                     0, vocab_size,
                     (len(batch), negative_samples),
                     dtype=torch.long,
-                    device=device
+                    device=device,
+                    generator=generator,
                 )
 
                 optimizer.zero_grad()
@@ -280,55 +320,69 @@ class BaseEmbedding(ABC):
                 num_batches += 1
 
             avg_loss = total_loss / max(num_batches, 1)
-            if (epoch + 1) % 1 == 0:
-                print(f"Epoch {epoch + 1}/{epochs}, Loss: {avg_loss:.4f}")
 
         self.embeddings = model.in_embed.weight.detach().cpu().numpy()
 
     def get_embedding(self, node: int) -> np.ndarray:
-        """获取指定节点的嵌入向量。
+        """Get the embedding vector of the specified node.
 
         Args:
-            node: 节点 ID。
+            node: Node ID.
 
         Returns:
-            np.ndarray: 节点的嵌入向量。
+            np.ndarray: Embedding vector of the node.
 
         Raises:
-            ValueError: 模型尚未训练。
+            ValueError: The model has not been trained.
         """
         if self.embeddings is None:
-            raise ValueError("模型尚未训练，请先调用 train() 方法。")
+            raise ValueError("Model has not been trained; call train() first.")
+        if isinstance(node, bool) or not isinstance(node, int):
+            raise TypeError("node must be an integer")
+        if not 0 <= node < self.embeddings.shape[0]:
+            raise ValueError(
+                f"Node index out of range: node={node}, num_nodes={self.embeddings.shape[0]}"
+            )
         return self.embeddings[node]
 
     def get_all_embeddings(self) -> np.ndarray:
-        """获取所有节点的嵌入矩阵。
+        """Get the embedding matrix of all nodes.
 
         Returns:
-            np.ndarray: 嵌入矩阵，形状为 (num_nodes, dimensions)。
+            np.ndarray: Embedding matrix of shape (num_nodes, dimensions).
 
         Raises:
-            ValueError: 模型尚未训练。
+            ValueError: The model has not been trained.
         """
         if self.embeddings is None:
-            raise ValueError("模型尚未训练，请先调用 train() 方法。")
+            raise ValueError("Model has not been trained; call train() first.")
         return self.embeddings
 
     def most_similar(self, node: int, topn: int = 10) -> List[tuple]:
-        """找出与指定节点最相似的节点。
+        """Find the nodes most similar to the specified node.
 
         Args:
-            node: 目标节点 ID。
-            topn: 返回的相似节点数量，默认 10。
+            node: Target node ID.
+            topn: Number of similar nodes to return. Defaults to 10.
 
         Returns:
-            List[tuple]: 相似节点列表，每个元素为 (node_id, similarity)。
+            List[tuple]: List of similar nodes, each as (node_id, similarity).
 
         Raises:
-            ValueError: 模型尚未训练。
+            ValueError: The model has not been trained.
         """
         if self.embeddings is None:
-            raise ValueError("模型尚未训练，请先调用 train() 方法。")
+            raise ValueError("Model has not been trained; call train() first.")
+        if isinstance(node, bool) or not isinstance(node, int):
+            raise TypeError("node must be an integer")
+        if not 0 <= node < self.embeddings.shape[0]:
+            raise ValueError(
+                f"Node index out of range: node={node}, num_nodes={self.embeddings.shape[0]}"
+            )
+        if isinstance(topn, bool) or not isinstance(topn, int):
+            raise TypeError("topn must be an integer")
+        if topn <= 0 or self.embeddings.shape[0] <= 1:
+            return []
 
         node_vec = self.embeddings[node]
 
@@ -339,6 +393,12 @@ class BaseEmbedding(ABC):
         node_norm = node_vec / (np.linalg.norm(node_vec) + 1e-10)
         similarities = np.dot(normalized, node_norm)
 
-        most_similar_indices = np.argsort(similarities)[::-1][1:topn + 1]
-
-        return [(int(idx), float(similarities[idx])) for idx in most_similar_indices]
+        order = np.argsort(-similarities, kind='stable')
+        result = []
+        for idx in order:
+            if int(idx) == node:
+                continue
+            result.append((int(idx), float(similarities[idx])))
+            if len(result) >= topn:
+                break
+        return result

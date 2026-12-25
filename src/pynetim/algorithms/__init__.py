@@ -1,3 +1,5 @@
+"""Influence maximization algorithms module."""
+
 import warnings
 
 from .base_algorithm import BaseAlgorithm
@@ -57,24 +59,59 @@ try:
 except ImportError:
     BaseDLAlgorithm = None
 
-if not _DEEP_ALGORITHMS_AVAILABLE or RLSetGWOAlgorithm is None or BaseDLAlgorithm is None or GATSHAlgorithm is None:
-    _missing = []
+try:
+    from .deep_learning import SIMBAAlgorithm
+except ImportError:
+    SIMBAAlgorithm = None
+
+try:
+    from .deep_learning import HIMAlgorithm
+except ImportError:
+    HIMAlgorithm = None
+
+try:
+    from .deep_learning import HyRESAlgorithm
+except ImportError:
+    HyRESAlgorithm = None
+
+if not _DEEP_ALGORITHMS_AVAILABLE or RLSetGWOAlgorithm is None or BaseDLAlgorithm is None or SIMBAAlgorithm is None or HIMAlgorithm is None or HyRESAlgorithm is None or GATSHAlgorithm is None:
+    _missing_dl = []
+    _missing_drl = []
     if RLSetGWOAlgorithm is None:
-        _missing.append("RLSetGWOAlgorithm")
+        _missing_dl.append("RLSetGWOAlgorithm")
     if not _DEEP_ALGORITHMS_AVAILABLE:
-        _missing.extend([
+        _missing_drl.extend([
             "BaseDRLAlgorithm", "BiGDNAlgorithm", "BiGDNSAlgorithm",
             "ToupleGDDAlgorithm", "S2VDQNAlgorithm",
         ])
     if BaseDLAlgorithm is None:
-        _missing.append("BaseDLAlgorithm")
+        _missing_dl.append("BaseDLAlgorithm")
+    if SIMBAAlgorithm is None:
+        _missing_dl.append("SIMBAAlgorithm")
+    if HIMAlgorithm is None:
+        _missing_dl.append("HIMAlgorithm")
+    if HyRESAlgorithm is None:
+        _missing_dl.append("HyRESAlgorithm")
     if GATSHAlgorithm is None:
-        _missing.append("GATSHAlgorithm")
-    warnings.warn(
-        f"以下算法需要 torch 等依赖但不可用: {', '.join(_missing)}\n"
-        "请使用 'pip install pynetim[deep-learning]' 安装。",
-        ImportWarning
-    )
+        _missing_dl.append("GATSHAlgorithm")
+
+    _messages = []
+    _hints = []
+    if _missing_dl:
+        _messages.append(
+            f"The following algorithms require dependencies such as torch/torch-geometric but are unavailable: {', '.join(_missing_dl)}"
+        )
+        _hints.append("'pip install pynetim[deep-learning]'")
+    if _missing_drl:
+        _messages.append(
+            f"The following deep reinforcement learning algorithms require dependencies such as torch-scatter but are unavailable: {', '.join(_missing_drl)}"
+        )
+        _hints.append("'pip install pynetim[rl]'")
+    if _messages:
+        warnings.warn(
+            "\n".join(_messages) + f"\nPlease install them using {' or '.join(_hints)}.",
+            ImportWarning
+        )
 
 __all__ = [
     'BaseAlgorithm',
@@ -82,6 +119,9 @@ __all__ = [
     'BaseRLAlgorithm',
     'BaseDRLAlgorithm',
     'BaseDLAlgorithm',
+    'SIMBAAlgorithm',
+    'HIMAlgorithm',
+    'HyRESAlgorithm',
     'GATSHAlgorithm',
     'CoreQAlgorithm',
     'TCQAlgorithm',

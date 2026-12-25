@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""时间测量工具模块。
+"""Timing utilities module.
 
-提供算法运行时间测量的多种方式。
+Provides multiple ways to measure algorithm runtime.
 """
 
 from typing import List, Dict, Callable, Any, Optional, Set, TYPE_CHECKING
@@ -14,47 +14,57 @@ if TYPE_CHECKING:
 
 
 def measure_time(func: Callable) -> Callable:
-    """装饰器：测量函数或方法的运行时间。
-    
-    可以用于类方法或普通函数，支持C++绑定方法。
-    
+    """Decorator: measure the runtime of a function or method.
+
+    Works with class methods or plain functions, including C++ bound methods.
+
     Args:
-        func: 要测量的函数或方法。
-    
+        func: Function or method to measure.
+
     Returns:
-        Callable: 包装后的函数。
-    
+        Callable: Wrapped function.
+
+    Note:
+        The decorator changes the function's return value, returning a tuple of
+        (original return value, runtime).
+        For class methods, the decorator handles the self argument automatically.
+
     Example:
         >>> from pynetim.timing import measure_time
-        >>> 
+        >>>
         >>> @measure_time
         >>> def my_algorithm(graph, k):
-        ...     # 算法实现
+        ...     # Algorithm implementation
         ...     return seeds
-        >>> 
+        >>>
         >>> seeds, runtime = my_algorithm(graph, k=10)
         >>> print(f"Runtime: {runtime:.4f}s")
-        
-        或者用于类方法：
+
+        Or for class methods:
         >>> class MyAlgorithm:
         ...     @measure_time
         ...     def run(self, k):
         ...         return self._find_seeds(k)
-    
-    Note:
-        装饰器会修改函数的返回值，将原始返回值和运行时间打包成元组返回。
-        对于类方法，装饰器会自动处理 self 参数。
     """
     @wraps(func)
     def wrapper(*args, **kwargs):
+        """Decorator wrapper returning the original result and runtime.
+
+        Args:
+            *args: Positional arguments of the original function.
+            **kwargs: Keyword arguments of the original function.
+
+        Returns:
+            tuple: (original return value, runtime in seconds).
+        """
         start_time = time.perf_counter()
         result = func(*args, **kwargs)
         end_time = time.perf_counter()
-        
+
         runtime = end_time - start_time
-        
+
         return result, runtime
-    
+
     return wrapper
 
 
@@ -63,16 +73,16 @@ def measure_runtime(
     *args,
     **kwargs
 ) -> tuple:
-    """测量函数运行时间。
-    
+    """Measure the runtime of a function.
+
     Args:
-        func: 要测量的函数。
-        *args: 函数位置参数。
-        **kwargs: 函数关键字参数。
-    
+        func: Function to measure.
+        *args: Positional arguments of the function.
+        **kwargs: Keyword arguments of the function.
+
     Returns:
-        tuple: (函数返回值, 运行时间秒数)
-    
+        tuple: (function return value, runtime in seconds)
+
     Example:
         >>> from pynetim.timing import measure_runtime
         >>> result, runtime = measure_runtime(algorithm.run, k=10)
@@ -81,7 +91,7 @@ def measure_runtime(
     start_time = time.perf_counter()
     result = func(*args, **kwargs)
     end_time = time.perf_counter()
-    
+
     return result, end_time - start_time
 
 
@@ -91,34 +101,37 @@ def measure_runtime_multiple_runs(
     *args,
     **kwargs
 ) -> Dict[str, float]:
-    """多次运行函数并统计运行时间。
-    
+    """Run a function multiple times and compute runtime statistics.
+
     Args:
-        func: 要测量的函数。
-        num_runs: 运行次数，默认 10。
-        *args: 函数位置参数。
-        **kwargs: 函数关键字参数。
-    
+        func: Function to measure.
+        num_runs: Number of runs. Defaults to 10.
+        *args: Positional arguments of the function.
+        **kwargs: Keyword arguments of the function.
+
     Returns:
-        Dict[str, float]: 包含以下统计量：
-            - mean: 平均运行时间
-            - std: 标准差
-            - min: 最小运行时间
-            - max: 最大运行时间
-            - median: 中位数
-            - total: 总运行时间
-    
+        Dict[str, float]: Statistics including:
+            - mean: average runtime
+            - std: standard deviation
+            - min: minimum runtime
+            - max: maximum runtime
+            - median: median runtime
+            - total: total runtime
+
     Example:
         >>> from pynetim.timing import measure_runtime_multiple_runs
         >>> stats = measure_runtime_multiple_runs(algorithm.run, num_runs=5, k=10)
         >>> print(f"Mean runtime: {stats['mean']:.4f}s")
     """
+    if isinstance(num_runs, bool) or not isinstance(num_runs, int) or num_runs <= 0:
+        raise ValueError(f"num_runs must be a positive integer, got: {num_runs}")
+
     runtimes = []
-    
+
     for _ in range(num_runs):
         _, runtime = measure_runtime(func, *args, **kwargs)
         runtimes.append(runtime)
-    
+
     return {
         'mean': float(np.mean(runtimes)),
         'std': float(np.std(runtimes)),
@@ -130,108 +143,111 @@ def measure_runtime_multiple_runs(
 
 
 class AlgorithmTimer:
-    """算法运行时间测量器。
-    
-    用于测量算法类实例的运行时间，支持多次运行统计。
-    
-    支持的算法类型：
-        - 启发式算法（DegreeDiscount, SingleDiscount等）：只需 k 参数
-        - 贪婪算法（Greedy, CELF）：需要 k, mc_rounds 等参数
-        - RIS算法（IMM, TIM, OPIM）：需要 k 参数，部分需要 num_rr_sets
-    
+    """Algorithm runtime timer.
+
+    Measures the runtime of algorithm instances and supports multi-run statistics.
+
+    Supported algorithm types:
+        - Heuristic algorithms (DegreeDiscount, SingleDiscount, etc.): only the k argument is required
+        - Greedy algorithms (Greedy, CELF): require arguments such as k, mc_rounds
+        - RIS algorithms (IMM, TIM, OPIM): require k, and some require num_rr_sets
+
     Example:
         >>> from pynetim.timing import AlgorithmTimer
         >>> from pynetim import DegreeDiscountAlgorithm
-        >>> 
-        >>> # 创建算法实例
+        >>>
+        >>> # Create an algorithm instance
         >>> algorithm = DegreeDiscountAlgorithm(graph)
-        >>> 
-        >>> # 创建计时器
+        >>>
+        >>> # Create a timer
         >>> timer = AlgorithmTimer(algorithm)
-        >>> 
-        >>> # 单次运行（启发式算法）
+        >>>
+        >>> # Single run (heuristic algorithm)
         >>> seeds, runtime = timer.run(k=10)
-        >>> 
-        >>> # 单次运行（贪婪算法）
+        >>>
+        >>> # Single run (greedy algorithm)
         >>> seeds, runtime = timer.run(k=10, mc_rounds=1000, random_seed=42)
-        >>> 
-        >>> # 多次运行统计
+        >>>
+        >>> # Multi-run statistics
         >>> stats = timer.run_multiple(k=10, num_runs=5)
         >>> print(f"Mean runtime: {stats['mean']:.4f}s")
     """
-    
+
     def __init__(self, algorithm_instance):
-        """初始化计时器。
-        
+        """Initialize the timer.
+
         Args:
-            algorithm_instance: 算法类实例，需要有 run() 方法。
+            algorithm_instance: Algorithm instance that must have a run() method.
         """
         self.algorithm = algorithm_instance
         self._runtimes = []
-    
+
     def run(self, **kwargs) -> tuple:
-        """运行算法并测量时间。
-        
+        """Run the algorithm and measure its runtime.
+
         Args:
-            **kwargs: 传递给算法 run() 方法的参数。
-                     必须包含 k 参数（种子节点数量）。
-                     
-                     常用参数：
-                     - k: 种子节点数量（必填）
-                     - mc_rounds: 蒙特卡洛模拟次数（贪婪算法）
-                     - random_seed: 随机数种子
-                     - use_multithread: 是否启用多线程
-                     - num_rr_sets: RR集合数量（RIS算法）
-        
+            **kwargs: Arguments passed to the algorithm's run() method.
+                     Must include k (number of seed nodes).
+
+                     Common arguments:
+                     - k: number of seed nodes (required)
+                     - mc_rounds: number of Monte Carlo rounds (greedy algorithms)
+                     - random_seed: random seed
+                     - use_multithread: whether to enable multithreading
+                     - num_rr_sets: number of RR sets (RIS algorithms)
+
         Returns:
-            tuple: (种子节点集合, 运行时间)
-        
+            tuple: (seed node set, runtime)
+
         Example:
-            >>> # 启发式算法
+            >>> # Heuristic algorithm
             >>> seeds, runtime = timer.run(k=10)
-            
-            >>> # 贪婪算法
+
+            >>> # Greedy algorithm
             >>> seeds, runtime = timer.run(k=10, mc_rounds=1000, random_seed=42)
-            
-            >>> # OPIM 算法
+
+            >>> # OPIM algorithm
             >>> seeds, runtime = timer.run(k=10, num_rr_sets=1000)
         """
         start_time = time.perf_counter()
         result = self.algorithm.run(**kwargs)
         end_time = time.perf_counter()
-        
+
         runtime = end_time - start_time
         self._runtimes.append(runtime)
-        
+
         return result, runtime
-    
+
     def run_multiple(self, num_runs: int = 10, **kwargs) -> Dict[str, float]:
-        """多次运行算法并统计运行时间。
-        
+        """Run the algorithm multiple times and compute runtime statistics.
+
         Args:
-            num_runs: 运行次数，默认 10。
-            **kwargs: 传递给算法 run() 方法的参数。
-                     必须包含 k 参数（种子节点数量）。
-        
+            num_runs: Number of runs. Defaults to 10.
+            **kwargs: Arguments passed to the algorithm's run() method.
+                     Must include k (number of seed nodes).
+
         Returns:
-            Dict[str, float]: 包含以下统计量：
-                - mean: 平均运行时间
-                - std: 标准差
-                - min: 最小运行时间
-                - max: 最大运行时间
-                - median: 中位数
-                - total: 总运行时间
-        
+            Dict[str, float]: Statistics including:
+                - mean: average runtime
+                - std: standard deviation
+                - min: minimum runtime
+                - max: maximum runtime
+                - median: median runtime
+                - total: total runtime
+
         Example:
             >>> stats = timer.run_multiple(k=10, num_runs=5)
             >>> print(f"Mean: {stats['mean']:.4f}s, Std: {stats['std']:.4f}s")
         """
+        if isinstance(num_runs, bool) or not isinstance(num_runs, int) or num_runs <= 0:
+            raise ValueError(f"num_runs must be a positive integer, got: {num_runs}")
+
         runtimes = []
-        
+
         for _ in range(num_runs):
             _, runtime = self.run(**kwargs)
             runtimes.append(runtime)
-        
+
         return {
             'mean': float(np.mean(runtimes)),
             'std': float(np.std(runtimes)),
@@ -240,27 +256,27 @@ class AlgorithmTimer:
             'median': float(np.median(runtimes)),
             'total': float(np.sum(runtimes))
         }
-    
+
     @property
     def last_runtime(self) -> Optional[float]:
-        """获取最后一次运行的运行时间。
-        
+        """Get the runtime of the most recent run.
+
         Returns:
-            Optional[float]: 运行时间（秒），如果没有运行过则返回 None。
+            Optional[float]: Runtime in seconds, or None if the timer has never run.
         """
         return self._runtimes[-1] if self._runtimes else None
-    
+
     @property
     def all_runtimes(self) -> List[float]:
-        """获取所有运行时间记录。
-        
+        """Get all recorded runtimes.
+
         Returns:
-            List[float]: 运行时间列表。
+            List[float]: List of runtimes.
         """
         return self._runtimes.copy()
-    
+
     def clear(self):
-        """清空运行时间记录。"""
+        """Clear recorded runtimes."""
         self._runtimes.clear()
 
 
@@ -268,21 +284,21 @@ def compare_algorithms_runtime(
     algorithms: Dict[str, Any],
     **kwargs
 ) -> Dict[str, Dict[str, Any]]:
-    """比较多个算法的运行时间。
-    
+    """Compare the runtime of multiple algorithms.
+
     Args:
-        algorithms: 算法名称到算法实例的映射。
-        **kwargs: 传递给算法 run() 方法的参数。
-                 必须包含 k 参数（种子节点数量）。
-    
+        algorithms: Mapping from algorithm names to algorithm instances.
+        **kwargs: Arguments passed to the algorithms' run() method.
+                 Must include k (number of seed nodes).
+
     Returns:
-        Dict[str, Dict[str, Any]]: 每个算法的运行结果和时间。
-            格式：{算法名: {'seeds': 种子集合, 'runtime': 运行时间}}
-    
+        Dict[str, Dict[str, Any]]: Results and runtimes for each algorithm.
+            Format: {algorithm name: {'seeds': seed set, 'runtime': runtime}}
+
     Example:
         >>> from pynetim.timing import compare_algorithms_runtime
         >>> from pynetim import DegreeDiscountAlgorithm, CELFAlgorithm
-        >>> 
+        >>>
         >>> algorithms = {
         ...     'degree_discount': DegreeDiscountAlgorithm(graph),
         ...     'celf': CELFAlgorithm(graph)
@@ -292,14 +308,14 @@ def compare_algorithms_runtime(
         ...     print(f"{name}: {data['runtime']:.4f}s, {len(data['seeds'])} seeds")
     """
     results = {}
-    
+
     for name, algorithm in algorithms.items():
         timer = AlgorithmTimer(algorithm)
         seeds, runtime = timer.run(**kwargs)
-        
+
         results[name] = {
             'seeds': seeds,
             'runtime': runtime
         }
-    
+
     return results

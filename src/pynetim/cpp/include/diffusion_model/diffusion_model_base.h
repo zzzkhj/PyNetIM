@@ -20,20 +20,35 @@ protected:
         std::set<int>* activated_nodes = nullptr,
         std::vector<int>* activation_count = nullptr) const = 0;
 
+    void validate_seeds(const std::set<int>& input_seeds) const {
+        for (int s : input_seeds) {
+            if (s < 0 || s >= num_nodes) {
+                std::ostringstream oss;
+                oss << "Seed node " << s << " is out of range [0, " << num_nodes << ")";
+                throw std::out_of_range(oss.str());
+            }
+        }
+    }
+
 public:
     DiffusionModelBase(
         std::shared_ptr<Graph> graph_ptr,
         const std::set<int>& seeds,
         bool record_activated = false,
         bool record_activation_frequency = false)
-        : seeds(seeds), graph(graph_ptr), num_nodes(graph_ptr->num_nodes),
+        : seeds(seeds), graph(graph_ptr), num_nodes(graph_ptr ? graph_ptr->num_nodes : 0),
           record_activated(record_activated), record_activation_frequency(record_activation_frequency) {
+        if (!graph_ptr) {
+            throw std::invalid_argument("graph must not be null");
+        }
+        validate_seeds(seeds);
         activation_frequency.resize(num_nodes, 0);
     }
 
     virtual ~DiffusionModelBase() = default;
 
     void set_seeds(const std::set<int>& new_seeds) {
+        validate_seeds(new_seeds);
         seeds = new_seeds;
     }
 
@@ -55,18 +70,32 @@ public:
         std::mt19937 rng(use_random_seed ? std::random_device{}() : seed);
         std::uniform_real_distribution<double> dist(0.0, 1.0);
 
+        std::set<int> trial_activated;
+        std::vector<int> count_per_node;
+        if (record_activation_frequency) {
+            count_per_node.assign(num_nodes, 0);
+        }
+
         if (record_activated) {
-            return run_single_trial(rng, dist, seeds, &last_activated_nodes);
-        } else if (record_activation_frequency) {
-            std::vector<int> count_per_node(num_nodes, 0);
-            int result = run_single_trial(rng, dist, seeds, nullptr, &count_per_node);
+            last_activated_nodes.clear();
+        }
+
+        int result = run_single_trial(
+            rng,
+            dist,
+            seeds,
+            record_activated ? &trial_activated : nullptr,
+            record_activation_frequency ? &count_per_node : nullptr);
+
+        if (record_activated) {
+            last_activated_nodes = std::move(trial_activated);
+        }
+        if (record_activation_frequency) {
             for (int i = 0; i < num_nodes; ++i) {
                 activation_frequency[i] += count_per_node[i];
             }
-            return result;
-        } else {
-            return run_single_trial(rng, dist, seeds);
         }
+        return result;
     }
 
     std::set<int> get_activated_nodes() const {
@@ -98,20 +127,34 @@ public:
             std::uniform_real_distribution<double> dist(0.0, 1.0);
             double sum = 0.0;
 
+            if (record_activated) {
+                last_activated_nodes.clear();
+            }
+
+            std::vector<int> count_per_node;
+            if (record_activation_frequency) {
+                count_per_node.assign(num_nodes, 0);
+            }
+
             for (int i = 0; i < rounds; ++i) {
                 std::mt19937 rng(trial_seeds[i]);
+                std::set<int> trial_activated;
+                if (record_activation_frequency) {
+                    std::fill(count_per_node.begin(), count_per_node.end(), 0);
+                }
+                sum += run_single_trial(
+                    rng,
+                    dist,
+                    seeds,
+                    record_activated ? &trial_activated : nullptr,
+                    record_activation_frequency ? &count_per_node : nullptr);
                 if (record_activated) {
-                    std::set<int> trial_activated;
-                    sum += run_single_trial(rng, dist, seeds, &trial_activated);
                     last_activated_nodes.insert(trial_activated.begin(), trial_activated.end());
-                } else if (record_activation_frequency) {
-                    std::vector<int> count_per_node(num_nodes, 0);
-                    sum += run_single_trial(rng, dist, seeds, nullptr, &count_per_node);
+                }
+                if (record_activation_frequency) {
                     for (int j = 0; j < num_nodes; ++j) {
                         activation_frequency[j] += count_per_node[j];
                     }
-                } else {
-                    sum += run_single_trial(rng, dist, seeds);
                 }
             }
             return normalize ? (sum / rounds / num_nodes) : (sum / rounds);
@@ -122,29 +165,44 @@ public:
 
         std::vector<std::thread> threads;
         std::vector<double> partial_sums(actual_num_threads, 0.0);
-        std::vector<std::set<int>> partial_activated(actual_num_threads);
-        std::vector<std::vector<int>> partial_frequency(actual_num_threads, std::vector<int>(num_nodes, 0));
+        std::vector<std::set<int>> partial_activated;
+        std::vector<std::vector<int>> partial_frequency;
+        if (record_activated) {
+            partial_activated.resize(actual_num_threads);
+        }
+        if (record_activation_frequency) {
+            partial_frequency.assign(actual_num_threads, std::vector<int>(num_nodes, 0));
+        }
 
         for (int t = 0; t < actual_num_threads; ++t) {
             threads.emplace_back([this, t, actual_num_threads, rounds, &trial_seeds,
                                   &partial_sums, &partial_activated, &partial_frequency]() {
                 std::uniform_real_distribution<double> dist(0.0, 1.0);
                 double local_sum = 0.0;
+                std::vector<int> count_per_node;
+                if (this->record_activation_frequency) {
+                    count_per_node.assign(this->num_nodes, 0);
+                }
 
                 for (int i = t; i < rounds; i += actual_num_threads) {
                     std::mt19937 rng(trial_seeds[i]);
+                    std::set<int> trial_activated;
+                    if (this->record_activation_frequency) {
+                        std::fill(count_per_node.begin(), count_per_node.end(), 0);
+                    }
+                    local_sum += this->run_single_trial(
+                        rng,
+                        dist,
+                        seeds,
+                        this->record_activated ? &trial_activated : nullptr,
+                        this->record_activation_frequency ? &count_per_node : nullptr);
                     if (this->record_activated) {
-                        std::set<int> trial_activated;
-                        local_sum += this->run_single_trial(rng, dist, seeds, &trial_activated);
                         partial_activated[t].insert(trial_activated.begin(), trial_activated.end());
-                    } else if (this->record_activation_frequency) {
-                        std::vector<int> count_per_node(this->num_nodes, 0);
-                        local_sum += this->run_single_trial(rng, dist, seeds, nullptr, &count_per_node);
+                    }
+                    if (this->record_activation_frequency) {
                         for (int j = 0; j < this->num_nodes; ++j) {
                             partial_frequency[t][j] += count_per_node[j];
                         }
-                    } else {
-                        local_sum += this->run_single_trial(rng, dist, seeds);
                     }
                 }
                 partial_sums[t] = local_sum;

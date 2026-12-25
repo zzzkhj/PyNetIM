@@ -1,4 +1,4 @@
-"""Node2Vec 图嵌入算法。"""
+"""Node2Vec graph embedding algorithm."""
 
 import random
 from typing import List, Optional, TYPE_CHECKING
@@ -12,23 +12,20 @@ from .base import BaseEmbedding
 
 
 class Node2Vec(BaseEmbedding):
-    """Node2Vec 图节点嵌入算法。
+    """Node2Vec graph node embedding algorithm.
 
-    通过有偏随机游走学习节点的低维表示。结合了 BFS 和 DFS 的特点，
-    可以捕获节点的同质性（homophily）和结构等价性（structural equivalence）。
+    Learns low-dimensional node representations via biased random walks. Combines
+    characteristics of BFS and DFS, capturing both homophily and structural
+    equivalence of nodes.
 
-    时间复杂度: O(num_walks * walk_length * num_nodes)
+    Time complexity: O(num_walks * walk_length * num_nodes)
 
     Attributes:
-        graph: 输入图对象。
-        dimensions: 嵌入维度。
-        p: 返回参数。
-        q: 进出参数。
-        embeddings: 学习到的节点嵌入矩阵。
-
-    References:
-        Grover, A., & Leskovec, J. (2016). node2vec: Scalable Feature Learning
-        for Networks. KDD, 855-864.
+        graph: Input graph object.
+        dimensions: Embedding dimensions.
+        p: Return parameter.
+        q: In-out parameter.
+        embeddings: Learned node embedding matrix.
 
     Example:
         >>> from pynetim import IMGraph
@@ -38,6 +35,10 @@ class Node2Vec(BaseEmbedding):
         >>> model = Node2Vec(graph, dimensions=64, p=1, q=1)
         >>> model.train()
         >>> embeddings = model.get_all_embeddings()
+
+    References:
+        Grover, A., & Leskovec, J. (2016). node2vec: Scalable Feature Learning
+        for Networks. KDD, 855-864.
     """
 
     def __init__(
@@ -50,28 +51,34 @@ class Node2Vec(BaseEmbedding):
         q: float = 1.0,
         random_seed: Optional[int] = None,
     ):
-        """初始化 Node2Vec 模型。
+        """Initialize the Node2Vec model.
 
         Args:
-            graph: IMGraph 图对象。
-            dimensions: 嵌入维度，默认 128。
-            walk_length: 每次随机游走的长度，默认 80。
-            num_walks: 每个节点的游走次数，默认 10。
-            p: 返回参数，控制回访上一个节点的概率。p > 1 降低回访概率，
-               p < 1 增加回访概率。默认 1.0。
-            q: 进出参数，控制游走方向。q > 1 倾向于 BFS（局部），
-               q < 1 倾向于 DFS（全局）。默认 1.0。
-            random_seed: 随机种子，默认 None（使用全局种子）。
+            graph: IMGraph graph object.
+            dimensions: Embedding dimensions. Defaults to 128.
+            walk_length: Length of each random walk. Defaults to 80.
+            num_walks: Number of walks per node. Defaults to 10.
+            p: Return parameter controlling the probability of revisiting the previous node.
+               p > 1 reduces the revisit probability, p < 1 increases it. Defaults to 1.0.
+            q: In-out parameter controlling the walk direction. q > 1 favors BFS (local),
+               q < 1 favors DFS (global). Defaults to 1.0.
+            random_seed: Random seed. Defaults to None (use the global seed).
         """
         super().__init__(graph, dimensions, walk_length, num_walks, random_seed)
 
-        self.p = p
-        self.q = q
+        import math
+        if isinstance(p, bool) or not isinstance(p, (int, float)) or not math.isfinite(p) or p <= 0:
+            raise ValueError(f"p must be a positive finite number, got: {p}")
+        if isinstance(q, bool) or not isinstance(q, (int, float)) or not math.isfinite(q) or q <= 0:
+            raise ValueError(f"q must be a positive finite number, got: {q}")
+
+        self.p = float(p)
+        self.q = float(q)
         self._alias_nodes = {}
         self._alias_edges = {}
 
     def _preprocess_transition_probs(self) -> None:
-        """预处理转移概率，使用别名采样法加速随机游走。"""
+        """Preprocess transition probabilities, using alias sampling to speed up random walks."""
         self._alias_nodes = {}
         self._alias_edges = {}
 
@@ -83,9 +90,13 @@ class Node2Vec(BaseEmbedding):
             weights = []
             for neighbor in neighbors:
                 w = self.graph.get_edge_weight(node, neighbor) if self.graph.has_edge(node, neighbor) else 1.0
-                weights.append(w)
+                weights.append(max(0.0, float(w)))
 
-            norm_weights = np.array(weights) / sum(weights)
+            total = sum(weights)
+            if total <= 0:
+                weights = [1.0] * len(neighbors)
+                total = float(len(neighbors))
+            norm_weights = np.array(weights) / total
             self._alias_nodes[node] = self._create_alias_table(norm_weights, neighbors)
 
         for node in range(self.graph.num_nodes):
@@ -96,11 +107,11 @@ class Node2Vec(BaseEmbedding):
                 self._alias_edges[(prev_node, curr_node)] = self._get_alias_edge(prev_node, curr_node)
 
     def _get_alias_edge(self, prev_node: int, curr_node: int) -> tuple:
-        """计算边的别名采样表。
+        """Compute the alias sampling table for an edge.
 
         Args:
-            prev_node: 前一个节点。
-            curr_node: 当前节点。
+            prev_node: Previous node.
+            curr_node: Current node.
 
         Returns:
             tuple: (items, alias, prob)
@@ -120,17 +131,21 @@ class Node2Vec(BaseEmbedding):
             else:
                 w = w / self.q
 
-            weights.append(w)
+            weights.append(max(0.0, float(w)))
 
-        norm_weights = np.array(weights) / sum(weights)
+        total = sum(weights)
+        if total <= 0:
+            weights = [1.0] * len(neighbors)
+            total = float(len(neighbors))
+        norm_weights = np.array(weights) / total
         return self._create_alias_table(norm_weights, neighbors)
 
     def _create_alias_table(self, probs: np.ndarray, items: List) -> tuple:
-        """创建别名采样表。
+        """Create an alias sampling table.
 
         Args:
-            probs: 概率分布。
-            items: 对应的元素列表。
+            probs: Probability distribution.
+            items: Corresponding list of elements.
 
         Returns:
             tuple: (items, alias, prob)
@@ -175,13 +190,13 @@ class Node2Vec(BaseEmbedding):
         return (items, alias, prob)
 
     def _alias_sample(self, alias_table: tuple) -> int:
-        """使用别名采样法进行采样。
+        """Sample using the alias method.
 
         Args:
-            alias_table: 别名采样表。
+            alias_table: Alias sampling table.
 
         Returns:
-            int: 采样结果。
+            int: Sampled result.
         """
         items, alias, prob = alias_table
         n = len(items)
@@ -189,20 +204,20 @@ class Node2Vec(BaseEmbedding):
         if n == 0:
             return items[0] if items else -1
 
-        i = random.randint(0, n - 1)
-        if random.random() < prob[i]:
+        i = self._rng.randint(0, n - 1)
+        if self._rng.random() < prob[i]:
             return items[i]
         else:
             return items[alias[i]]
 
     def _do_walk(self, start_node: int) -> List[int]:
-        """从指定节点开始执行一次有偏随机游走。
+        """Perform a single biased random walk starting from the given node.
 
         Args:
-            start_node: 起始节点。
+            start_node: Starting node.
 
         Returns:
-            List[int]: 游走路径。
+            List[int]: Walk path.
         """
         walk = [start_node]
 
@@ -243,16 +258,16 @@ class Node2Vec(BaseEmbedding):
         negative_samples: int = 5,
         backend: str = 'auto',
     ) -> None:
-        """训练 Node2Vec 模型。
+        """Train the Node2Vec model.
 
         Args:
-            window_size: 上下文窗口大小，默认 10。
-            min_count: 忽略出现次数少于此值的节点，默认 1。
-            epochs: 训练轮数，默认 5。
-            learning_rate: 初始学习率，默认 0.025。
-            negative_samples: 负采样数量，默认 5。
-            backend: 后端实现，支持 'auto'、'gensim'、'pytorch'。
-                     'auto' 优先使用 gensim，不可用时使用 pytorch。默认 'auto'。
+            window_size: Context window size. Defaults to 10.
+            min_count: Nodes appearing fewer times than this are ignored. Defaults to 1.
+            epochs: Number of training epochs. Defaults to 5.
+            learning_rate: Initial learning rate. Defaults to 0.025.
+            negative_samples: Number of negative samples. Defaults to 5.
+            backend: Backend implementation; supports 'auto', 'gensim', 'pytorch'.
+                     'auto' prefers gensim and falls back to pytorch if unavailable. Defaults to 'auto'.
         """
         self._preprocess_transition_probs()
         self._generate_walks()

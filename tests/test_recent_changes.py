@@ -1,11 +1,11 @@
 """
-测试近期变更是否生效。
+Tests to verify that recent changes take effect.
 
-覆盖范围:
-1. 随机种子控制精简 - pynetim.random 仅影响 C++ 模块
-2. 种子集保留选择顺序 - get_seeds_ordered() 返回有序列表
-3. ToupleGDD / S2V-DQN 推理加速 - 缓存图结构是否成功构建
-4. BaseAlgorithm 基类变更 - self.seeds 类型为 list
+Coverage:
+1. Simplified random seed control - pynetim.random only affects C++ modules
+2. Seed set preserves selection order - get_seeds_ordered() returns an ordered list
+3. ToupleGDD / S2V-DQN inference acceleration - whether the cached graph structure is built successfully
+4. BaseAlgorithm base class changes - self.seeds has type list
 """
 
 import sys
@@ -24,60 +24,60 @@ from pynetim.algorithms import (
 
 
 # ============================================================================
-# 测试 1: 随机种子控制精简
+# Test 1: Simplified random seed control
 # ============================================================================
 def test_random_seed_cpp_only():
-    """pynetim.random.seed() 不应影响 Python random 和 NumPy 的状态。"""
+    """pynetim.random.seed() should not affect the state of Python random or NumPy."""
     print("=" * 60)
-    print("测试 1: 随机种子控制精简")
+    print("Test 1: Simplified random seed control")
     print("=" * 60)
 
-    # 记录设置种子前的状态
+    # Record the state before setting the seed
     py_random.seed()
     state_before = py_random.getstate()
 
-    # 设置 pynetim 全局种子
+    # Set the pynetim global seed
     pynetim.random.seed(42)
     assert pynetim.random.get_random_seed() == 42
     assert pynetim.random.has_seed() is True
 
-    # Python random 状态不应变化
+    # Python random state should not change
     state_after = py_random.getstate()
     assert state_before == state_after, (
-        "FAIL: pynetim.random.seed() 影响了 Python random 状态"
+        "FAIL: pynetim.random.seed() affected the Python random state"
     )
 
-    # NumPy 随机状态不应被重置
+    # NumPy random state should not be reset
     val_before = np.random.randn()
     pynetim.random.seed(123)
     val_after = np.random.randn()
-    # 如果 np.random 被重新 seed，val_after 会等于一个固定值
-    # 这里不精确断言，只要不崩溃且连续调用产生不同值即可
+    # If np.random were re-seeded, val_after would equal a fixed value.
+    # No exact assertion here; it is enough that it does not crash and consecutive calls produce different values
     if np.random.randn() == np.random.randn():
-        print("  WARN: NumPy 随机状态可能被重置")
+        print("  WARN: NumPy random state may have been reset")
     else:
-        print("  OK: NumPy 随机状态未受影响")
+        print("  OK: NumPy random state is unaffected")
 
-    # 清除种子
+    # Clear the seed
     pynetim.random.clear_seed()
     assert pynetim.random.has_seed() is False
     assert pynetim.random.get_random_seed() is None
 
-    print("  OK: pynetim.random.seed() 不影响 Python random 状态")
-    print("  OK: clear_seed() 正确清除全局种子")
-    print("  OK: get_random_seed() / has_seed() 正常工作\n")
+    print("  OK: pynetim.random.seed() does not affect Python random state")
+    print("  OK: clear_seed() correctly clears the global seed")
+    print("  OK: get_random_seed() / has_seed() work correctly\n")
 
 
 # ============================================================================
-# 测试 2: 种子集保留选择顺序
+# Test 2: Seed set preserves selection order
 # ============================================================================
 def test_seed_order():
-    """run() 返回 Set[int]（向后兼容），get_seeds_ordered() 返回有序列表。"""
+    """run() returns Set[int] (backward compatible); get_seeds_ordered() returns an ordered list."""
     print("=" * 60)
-    print("测试 2: 种子集保留选择顺序")
+    print("Test 2: Seed set preserves selection order")
     print("=" * 60)
 
-    # 构造一个有向图
+    # Construct a directed graph
     edges = [(0, 1, 0.5), (0, 2, 0.3), (1, 2, 0.4), (2, 3, 0.6), (3, 0, 0.2),
              (4, 0, 0.7), (4, 5, 0.3), (5, 3, 0.5)]
     graph = IMGraph(edges)
@@ -87,18 +87,18 @@ def test_seed_order():
     # -- DegreeCentrality --
     algo = DegreeCentralityAlgorithm(graph)
     seeds_set = algo.run(k)
-    assert isinstance(seeds_set, set), "run() 应返回 set"
+    assert isinstance(seeds_set, set), "run() should return a set"
     assert len(seeds_set) == k
     seeds_ordered = algo.get_seeds_ordered()
-    assert isinstance(seeds_ordered, list), "get_seeds_ordered() 应返回 list"
+    assert isinstance(seeds_ordered, list), "get_seeds_ordered() should return a list"
     assert len(seeds_ordered) == k
-    assert len(seeds_ordered) == len(set(seeds_ordered)), "种子列表不应有重复"
-    # 验证 get_seeds() 与 run() 返回值一致
+    assert len(seeds_ordered) == len(set(seeds_ordered)), "Seed list should not contain duplicates"
+    # Verify get_seeds() is consistent with the run() return value
     assert algo.get_seeds() == seeds_set
-    # 验证有序列表与集合内容一致
+    # Verify the ordered list matches the set contents
     assert set(seeds_ordered) == seeds_set
     print(f"  DegreeCentrality: seeds_set={seeds_set}, ordered={seeds_ordered}")
-    print("  OK: run() 返回 set, get_seeds_ordered() 返回 list")
+    print("  OK: run() returns a set, get_seeds_ordered() returns a list")
 
     # -- SingleDiscount --
     algo = SingleDiscountAlgorithm(graph)
@@ -118,7 +118,7 @@ def test_seed_order():
     assert set(seeds_ordered) == seeds_set
     print(f"  VoteRank: ordered={seeds_ordered}")
 
-    # -- Greedy (simulation-based, 使用少量 mc_rounds 加速) --
+    # -- Greedy (simulation-based; uses a small mc_rounds for speed) --
     algo = GreedyAlgorithm(graph, diffusion_model='IC')
     seeds_set = algo.run(k, mc_rounds=10, show_progress=False)
     seeds_ordered = algo.get_seeds_ordered()
@@ -136,16 +136,16 @@ def test_seed_order():
     assert set(seeds_ordered) == seeds_set
     print(f"  CELF: ordered={seeds_ordered}")
 
-    print("  OK: 所有算法均正确返回 set/有序 list\n")
+    print("  OK: all algorithms correctly return a set/ordered list\n")
 
 
 # ============================================================================
-# 测试 3: ToupleGDD / S2V-DQN 推理加速（图结构缓存）
+# Test 3: ToupleGDD / S2V-DQN inference acceleration (graph structure caching)
 # ============================================================================
 def test_drl_graph_caching():
-    """ToupleGDD 和 S2V-DQN 的 _prepare_inference() 应缓存图结构。"""
+    """The _prepare_inference() of ToupleGDD and S2V-DQN should cache the graph structure."""
     print("=" * 60)
-    print("测试 3: DRL 推理图结构缓存")
+    print("Test 3: DRL inference graph structure caching")
     print("=" * 60)
 
     edges = [(0, 1, 0.5), (1, 2, 0.3), (2, 0, 0.4)]
@@ -157,20 +157,20 @@ def test_drl_graph_caching():
             graph, pretrained=False, device='cpu'
         )
         algo._prepare_inference()
-        assert hasattr(algo, '_cached_edge_index'), "ToupleGDD: 缺少 _cached_edge_index"
-        assert hasattr(algo, '_cached_edge_weight'), "ToupleGDD: 缺少 _cached_edge_weight"
+        assert hasattr(algo, '_cached_edge_index'), "ToupleGDD: missing _cached_edge_index"
+        assert hasattr(algo, '_cached_edge_weight'), "ToupleGDD: missing _cached_edge_weight"
         assert algo._cached_edge_index.shape[1] == graph.num_edges
         assert algo._cached_edge_weight.shape[0] == graph.num_edges
         print(f"  ToupleGDD: cached_edge_index={algo._cached_edge_index.shape}, "
               f"cached_edge_weight={algo._cached_edge_weight.shape}")
-        print("  OK: 图结构缓存正确")
+        print("  OK: graph structure cached correctly")
 
-        # 验证 iteractive 选择可以正常执行（图结构复用）
+        # Verify iterative selection executes normally (graph structure reuse)
         state = algo._init_state()
-        assert state.device.type == 'cpu', "state 应在 CPU 上"
+        assert state.device.type == 'cpu', "state should be on CPU"
         seeds = algo._select_iterative(2, state)
         assert len(seeds) == 2
-        print(f"  OK: 迭代选择正常执行, seeds={seeds}")
+        print(f"  OK: iterative selection executed normally, seeds={seeds}")
 
     except Exception as e:
         print(f"  ToupleGDD: {e}")
@@ -181,22 +181,22 @@ def test_drl_graph_caching():
             graph, pretrained=False, device='cpu'
         )
         algo._prepare_inference()
-        assert hasattr(algo, '_cached_edge_index'), "S2V-DQN: 缺少 _cached_edge_index"
-        assert hasattr(algo, '_cached_x'), "S2V-DQN: 缺少 _cached_x"
-        assert hasattr(algo, '_cached_edge_attr'), "S2V-DQN: 缺少 _cached_edge_attr"
+        assert hasattr(algo, '_cached_edge_index'), "S2V-DQN: missing _cached_edge_index"
+        assert hasattr(algo, '_cached_x'), "S2V-DQN: missing _cached_x"
+        assert hasattr(algo, '_cached_edge_attr'), "S2V-DQN: missing _cached_edge_attr"
         assert algo._cached_edge_index.shape[1] == graph.num_edges
         assert algo._cached_x.shape == (graph.num_nodes, 2)
         assert algo._cached_edge_attr.shape == (graph.num_edges, 4)
         print(f"  S2V-DQN: cached_x={algo._cached_x.shape}, "
               f"cached_edge_attr={algo._cached_edge_attr.shape}")
-        print("  OK: 图结构缓存正确")
+        print("  OK: graph structure cached correctly")
 
-        # 验证 iteractive 选择可以正常执行
+        # Verify iterative selection executes normally
         state = algo._init_state()
-        assert state.device.type == 'cpu', "state 应在 CPU 上"
+        assert state.device.type == 'cpu', "state should be on CPU"
         seeds = algo._select_iterative(2, state)
         assert len(seeds) == 2
-        print(f"  OK: 迭代选择正常执行, seeds={seeds}")
+        print(f"  OK: iterative selection executed normally, seeds={seeds}")
 
     except Exception as e:
         print(f"  S2V-DQN: {e}")
@@ -205,12 +205,12 @@ def test_drl_graph_caching():
 
 
 # ============================================================================
-# 测试 4: self.seeds 类型一致性
+# Test 4: self.seeds type consistency
 # ============================================================================
 def test_seeds_type_consistency():
-    """所有算法的 self.seeds 应为 list 类型。"""
+    """self.seeds of all algorithms should be of type list."""
     print("=" * 60)
-    print("测试 4: self.seeds 类型一致性")
+    print("Test 4: self.seeds type consistency")
     print("=" * 60)
 
     edges = [(0, 1, 0.5), (1, 2, 0.3), (2, 3, 0.6)]
@@ -231,20 +231,20 @@ def test_seeds_type_consistency():
         else:
             algo.run(k)
         assert isinstance(algo.seeds, list), (
-            f"{name}: self.seeds 类型为 {type(algo.seeds)}，应为 list"
+            f"{name}: self.seeds has type {type(algo.seeds)}, should be list"
         )
-        print(f"  {name}: self.seeds 类型正确 (list), 内容={algo.seeds}")
+        print(f"  {name}: self.seeds type is correct (list), content={algo.seeds}")
 
-    print("  OK: 所有算法 self.seeds 均为 list\n")
+    print("  OK: self.seeds of all algorithms is a list\n")
 
 
 # ============================================================================
-# 运行所有测试
+# Run all tests
 # ============================================================================
 if __name__ == '__main__':
     print()
     print("=" * 60)
-    print("  PyNetIM 近期变更测试")
+    print("  PyNetIM Recent Changes Tests")
     print("=" * 60)
     print()
 
@@ -254,5 +254,5 @@ if __name__ == '__main__':
     test_drl_graph_caching()
 
     print("=" * 60)
-    print("  所有测试完成")
+    print("  All tests completed")
     print("=" * 60)

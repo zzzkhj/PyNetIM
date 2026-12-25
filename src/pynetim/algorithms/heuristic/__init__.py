@@ -1,6 +1,6 @@
-"""启发式影响力最大化算法模块。
+"""Heuristic influence maximization algorithms module.
 
-包含多种基于中心性和折扣的启发式算法。
+Contains various heuristic algorithms based on centrality and discounting.
 """
 
 from .centrality import (

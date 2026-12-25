@@ -9,11 +9,13 @@ include_dir = os.path.join(cpp_dir, "include")
 bindings_dir = os.path.join(cpp_dir, "bindings")
 
 if sys.platform == "win32":
-    extra_compile_args = ["/std:c++17", "/O2"]
+    # Source files are UTF-8; MSVC parses by the system code page by default (936 on Chinese Windows),
+    # which would make Chinese string literals fail to compile
+    extra_compile_args = ["/std:c++17", "/O2", "/utf-8"]
 elif sys.platform == "darwin" and platform.machine() == "arm64":
     extra_compile_args = ["-std=c++17", "-O3"]
 else:
-    extra_compile_args = ["-std=c++17", "-O3", "-mavx2"]
+    extra_compile_args = ["-std=c++17", "-O3"]
 
 ext_modules = [
     Pybind11Extension(

@@ -8,8 +8,8 @@ namespace pynetim {
 
 class OPIMAlgorithm : public BaseRISAlgorithm {
 protected:
-    std::vector<std::vector<int>> hyperGT_vldt_; 
-    std::vector<std::vector<int>> hyperG_vldt_;  
+    std::vector<std::vector<int>> hyperGT_vldt_;
+    std::vector<std::vector<int>> hyperG_vldt_;
 
     int64_t numRRsets_ = 0;
     double approximation_ = 0.0;
@@ -18,10 +18,10 @@ protected:
     void buildHyperGraphRVldt(int64_t R) {
         int prev_size = static_cast<int>(hyperGT_vldt_.size());
         if (R <= prev_size) return;
-        
+
         hyperGT_vldt_.resize(R);
         hyperG_vldt_.resize(graph_->num_nodes);
-        
+
         for (int i = prev_size; i < static_cast<int>(R); i++) {
             hyperGT_vldt_[i] = (model_ == "IC") ? sampleRRSetIC() : sampleRRSetLT();
             for (int node : hyperGT_vldt_[i]) {
@@ -31,6 +31,10 @@ protected:
     }
 
     double greedySelection(int k, int64_t numRRsets) {
+        seedSet_.clear();
+        if (numRRsets <= 0 || graph_->num_nodes <= 0) return 0.0;
+        k = std::min(k, graph_->num_nodes);
+        if (k <= 0) return 0.0;
         std::vector<int> coverage(graph_->num_nodes, 0);
         for (int i = 0; i < graph_->num_nodes; i++) {
             coverage[i] = static_cast<int>(hyperG_[i].size());
@@ -71,12 +75,22 @@ protected:
             }
         }
 
+        // If fewer than k nodes have nonzero coverage (e.g. edgeless graph or isolated nodes), fill in the unselected nodes
+        for (int node = 0;
+             node < graph_->num_nodes && static_cast<int>(seedSet_.size()) < k;
+             ++node) {
+            if (seedSet_.find(node) == seedSet_.end()) {
+                seedSet_.insert(node);
+            }
+        }
+
         return static_cast<double>(totalCov) * graph_->num_nodes / numRRsets;
     }
 
     double estimateInfluence(const std::set<int>& seeds,
                              std::vector<std::vector<int>>& hyperG,
                              int64_t numRRsets) {
+        if (numRRsets <= 0) return 0.0;
         std::vector<bool> covered(numRRsets, false);
         for (int seed : seeds) {
             for (int rrIdx : hyperG[seed]) {
@@ -107,17 +121,28 @@ public:
     virtual ~OPIMAlgorithm() = default;
 
     std::set<int> run(int k, int64_t numRRsets, double delta = -1.0) {
-        if (k <= 0 || numRRsets <= 0) return {};
+        if (k <= 0 || numRRsets <= 0 || graph_->num_nodes <= 0) {
+            seedSet_.clear();
+            approximation_ = 0.0;
+            influence_ = 0.0;
+            return {};
+        }
+        k = std::min(k, graph_->num_nodes);
+        seedSet_.clear();
+        approximation_ = 0.0;
+        influence_ = 0.0;
 
-        if (delta < 0) {
+        if (delta <= 0) {
             delta = 1.0 / graph_->num_nodes;
+        } else if (!(delta > 0.0 && delta < 1.0)) {
+            throw std::invalid_argument("delta must be in the range (0, 1)");
         }
 
         int64_t trainSize = numRRsets;
         int64_t validSize = numRRsets;
 
         if (verbose_) {
-            std::cerr << "[OPIM] 构建训练集: " << trainSize << " 个RR集合..." << std::endl;
+            std::cerr << "[OPIM] Building training set: " << trainSize << " RR sets..." << std::endl;
         }
         hyperGT_.clear();
         hyperG_.clear();
@@ -126,7 +151,7 @@ public:
         numRRsets_ = static_cast<int64_t>(hyperGT_.size());
 
         if (verbose_) {
-            std::cerr << "[OPIM] 构建验证集: " << validSize << " 个RR集合..." << std::endl;
+            std::cerr << "[OPIM] Building validation set: " << validSize << " RR sets..." << std::endl;
         }
         hyperGT_vldt_.clear();
         hyperG_vldt_.clear();
@@ -135,7 +160,7 @@ public:
         int64_t numRRsetsVldt = static_cast<int64_t>(hyperGT_vldt_.size());
 
         if (verbose_) {
-            std::cerr << "[OPIM] 执行贪心选择..." << std::endl;
+            std::cerr << "[OPIM] Running greedy selection..." << std::endl;
         }
         double trainInf = greedySelection(k, numRRsets_);
 
@@ -148,11 +173,11 @@ public:
         influence_ = validInf;
 
         if (verbose_) {
-            std::cerr << "[OPIM] 训练集影响力: " << trainInf << std::endl;
-            std::cerr << "[OPIM] 验证集影响力: " << validInf << std::endl;
-            std::cerr << "[OPIM] 下界: " << lowerBound << std::endl;
-            std::cerr << "[OPIM] 上界: " << upperBound << std::endl;
-            std::cerr << "[OPIM] 近似比: " << approximation_ << std::endl;
+            std::cerr << "[OPIM] Training set influence: " << trainInf << std::endl;
+            std::cerr << "[OPIM] Validation set influence: " << validInf << std::endl;
+            std::cerr << "[OPIM] Lower bound: " << lowerBound << std::endl;
+            std::cerr << "[OPIM] Upper bound: " << upperBound << std::endl;
+            std::cerr << "[OPIM] Approximation ratio: " << approximation_ << std::endl;
         }
 
         return seedSet_;
@@ -171,10 +196,24 @@ public:
         : OPIMAlgorithm(graph, model, seed, verbose) {}
 
     std::set<int> run(int k, double epsilon, double delta = -1.0) {
-        if (k <= 0) return {};
+        if (k <= 0 || graph_->num_nodes <= 0) {
+            seedSet_.clear();
+            approximation_ = 0.0;
+            influence_ = 0.0;
+            return {};
+        }
+        if (!(epsilon > 0.0 && epsilon < 1.0)) {
+            throw std::invalid_argument("epsilon must be in the range (0, 1)");
+        }
+        k = std::min(k, graph_->num_nodes);
+        seedSet_.clear();
+        approximation_ = 0.0;
+        influence_ = 0.0;
 
-        if (delta < 0) {
+        if (delta <= 0) {
             delta = 1.0 / graph_->num_nodes;
+        } else if (!(delta > 0.0 && delta < 1.0)) {
+            throw std::invalid_argument("delta must be in the range (0, 1)");
         }
 
         const double e = std::exp(1.0);
@@ -183,17 +222,18 @@ public:
         double alpha = std::sqrt(std::log(6.0 / delta));
         double beta = std::sqrt((1.0 - 1.0/e) * (logCnk(graph_->num_nodes, k) + std::log(6.0 / delta)));
 
-        int64_t numRbase = static_cast<int64_t>(2.0 * std::pow((1.0 - 1.0/e) * alpha + beta, 2));
-        int64_t maxNumR = static_cast<int64_t>(2.0 * graph_->num_nodes * 
+        int64_t numRbase = static_cast<int64_t>(std::max(1.0, 2.0 * std::pow((1.0 - 1.0/e) * alpha + beta, 2)));
+        int64_t maxNumR = static_cast<int64_t>(2.0 * graph_->num_nodes *
             std::pow((1.0 - 1.0/e) * alpha + beta, 2) / k / (epsilon * epsilon)) + 1;
+        if (maxNumR < numRbase) maxNumR = numRbase;
 
         int numIter = static_cast<int>(std::log2(static_cast<double>(maxNumR) / numRbase)) + 1;
 
         double iterDelta = delta / (3.0 * numIter);
 
         if (verbose_) {
-            std::cerr << "[OPIM-C] 基础RR数: " << numRbase << ", 最大RR数: " << maxNumR 
-                      << ", 迭代次数: " << numIter << ", 目标近似比: " << targetApprox << std::endl;
+            std::cerr << "[OPIM-C] Base RR count: " << numRbase << ", max RR count: " << maxNumR
+                      << ", iterations: " << numIter << ", target approximation ratio: " << targetApprox << std::endl;
         }
 
         hyperGT_.clear();
@@ -207,8 +247,8 @@ public:
             int64_t numR = numRbase << idx;
 
             if (verbose_) {
-                std::cerr << "[OPIM-C] 第 " << (idx + 1) << "/" << numIter 
-                          << " 轮迭代: 采样 " << numR << " 个RR集合..." << std::endl;
+                std::cerr << "[OPIM-C] Iteration " << (idx + 1) << "/" << numIter
+                          << ": sampling " << numR << " RR sets..." << std::endl;
             }
 
             buildHyperGraphR(numR);
@@ -226,20 +266,20 @@ public:
             double approxOPIMC = (upperBound > 0) ? lowerBound / upperBound : 0.0;
 
             if (verbose_) {
-                std::cerr << "[OPIM-C]   R1大小: " << numRRsets_ 
-                          << ", R2大小: " << numRRsetsVldt
-                          << ", 训练影响力: " << trainInf
-                          << ", 验证影响力: " << validInf
-                          << ", 近似比: " << approxOPIMC 
-                          << " (目标: " << targetApprox << ")" << std::endl;
+                std::cerr << "[OPIM-C]   R1 size: " << numRRsets_
+                          << ", R2 size: " << numRRsetsVldt
+                          << ", training influence: " << trainInf
+                          << ", validation influence: " << validInf
+                          << ", approximation ratio: " << approxOPIMC
+                          << " (target: " << targetApprox << ")" << std::endl;
             }
 
             if (approxOPIMC >= targetApprox) {
                 approximation_ = approxOPIMC;
                 influence_ = validInf;
                 if (verbose_) {
-                    std::cerr << "[OPIM-C] 收敛! 近似比: " << approximation_ 
-                              << ", 影响力: " << influence_ << std::endl;
+                    std::cerr << "[OPIM-C] Converged! Approximation ratio: " << approximation_
+                              << ", influence: " << influence_ << std::endl;
                 }
                 return seedSet_;
             }
@@ -248,7 +288,7 @@ public:
         approximation_ = 0.0;
         influence_ = estimateInfluence(seedSet_, hyperG_vldt_, static_cast<int64_t>(hyperGT_vldt_.size()));
         if (verbose_) {
-            std::cerr << "[OPIM-C] 未收敛。最终影响力: " << influence_ << std::endl;
+            std::cerr << "[OPIM-C] Not converged. Final influence: " << influence_ << std::endl;
         }
         return seedSet_;
     }

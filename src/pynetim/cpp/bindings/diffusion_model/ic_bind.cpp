@@ -4,27 +4,16 @@
 
 namespace py = pybind11;
 
+#include "resolve_seed.h"
+
 namespace {
 
-std::pair<bool, unsigned int> resolve_random_seed(py::object random_seed_obj) {
-    if (!random_seed_obj.is_none()) {
-        return {false, py::cast<unsigned int>(random_seed_obj)};
-    }
-    try {
-        py::module_ random_module = py::module_::import("pynetim.random");
-        py::object seed_obj = random_module.attr("get_random_seed")();
-        if (!seed_obj.is_none()) {
-            return {false, py::cast<unsigned int>(seed_obj)};
-        }
-    } catch (...) {
-    }
-    return {true, 0};
-}
+using pynetim_bind::resolve_random_seed;
 
 }
 
 PYBIND11_MODULE(independent_cascade_model, m) {
-    m.doc() = "独立级联模型（IC），用于社交网络影响力传播模拟";
+    m.doc() = "Independent Cascade model (IC) for simulating influence diffusion in social networks";
 
     {
         py::options options;
@@ -36,50 +25,50 @@ PYBIND11_MODULE(independent_cascade_model, m) {
                     auto graph_ptr = py::cast<std::shared_ptr<pynetim::Graph>>(graph_obj);
                     return std::make_unique<pynetim::IndependentCascadeModel>(graph_ptr, seeds, graph_obj, record_activated, record_activation_frequency);
                 } catch (const py::cast_error&) {
-                    throw py::type_error("IndependentCascadeModel() 参数错误: graph 必须是 IMGraph 类型。\n用法: IndependentCascadeModel(graph, seeds, record_activated=False, record_activation_frequency=False)");
+                    throw py::type_error("IndependentCascadeModel() invalid argument: graph must be of type IMGraph.\nUsage: IndependentCascadeModel(graph, seeds, record_activated=False, record_activation_frequency=False)");
                 }
             }),
                 py::arg("graph"), py::arg("seeds"), py::arg("record_activated") = false, py::arg("record_activation_frequency") = false,
                 py::keep_alive<0, 1>(),
                 R"doc(__init__(graph: IMGraph, seeds: set[int], record_activated: bool = False, record_activation_frequency: bool = False) -> None
 
-构造独立级联模型。
+Construct the Independent Cascade model.
 
 Args:
-    graph: 图对象。
-    seeds: 初始种子节点集合。
-    record_activated: 是否记录激活节点，默认为 False。
-    record_activation_frequency: 是否记录激活频数，默认为 False。
+    graph: Graph object.
+    seeds: Initial seed node set.
+    record_activated: Whether to record activated nodes, defaults to False.
+    record_activation_frequency: Whether to record activation frequency, defaults to False.
 )doc")
 
             .def("set_seeds", &pynetim::IndependentCascadeModel::set_seeds,
                 py::arg("new_seeds"),
                 R"doc(set_seeds(new_seeds: set[int]) -> None
 
-更新种子节点集合。
+Update the seed node set.
 
 Args:
-    new_seeds: 新的种子节点集合。
+    new_seeds: New seed node set.
 )doc")
 
             .def("set_record_activated", &pynetim::IndependentCascadeModel::set_record_activated,
                 py::arg("record"),
                 R"doc(set_record_activated(record: bool) -> None
 
-启用或禁用激活节点记录。
+Enable or disable recording of activated nodes.
 
 Args:
-    record: 是否记录激活节点。
+    record: Whether to record activated nodes.
 )doc")
 
             .def("set_record_activation_frequency", &pynetim::IndependentCascadeModel::set_record_activation_frequency,
                 py::arg("record"),
                 R"doc(set_record_activation_frequency(record: bool) -> None
 
-启用或禁用激活频数记录。
+Enable or disable recording of activation frequency.
 
 Args:
-    record: 是否记录激活频数。
+    record: Whether to record activation frequency.
 )doc")
 
             .def("run_single_simulation",
@@ -90,39 +79,39 @@ Args:
                 py::arg("random_seed") = py::none(),
                 R"doc(run_single_simulation(random_seed: int | None = None) -> int
 
-执行单次传播模拟。
+Run a single diffusion simulation.
 
 Args:
-    random_seed: 随机种子，用于结果可重现。若为 None 则使用全局种子（已设置时）或真随机种子。
+    random_seed: Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.
 
 Returns:
-    int: 本次模拟激活的节点数。
+    int: Number of nodes activated in this simulation.
 )doc")
 
             .def("get_activated_nodes",
                 &pynetim::IndependentCascadeModel::get_activated_nodes,
                 R"doc(get_activated_nodes() -> set[int]
 
-获取上次模拟的激活节点集合。
+Get the set of activated nodes from the last simulation.
 
 Returns:
-    Set[int]: 激活节点集合。仅在 record_activated 为 True 时有效。
+    Set[int]: Set of activated nodes. Only valid when record_activated is True.
 )doc")
 
             .def("get_activation_frequency",
                 &pynetim::IndependentCascadeModel::get_activation_frequency,
                 R"doc(get_activation_frequency() -> list[int]
 
-获取各节点的激活频数。
+Get the activation frequency of each node.
 
 Returns:
-    List[int]: 激活频数列表，索引 i 表示节点 i 被激活的次数。
+    List[int]: List of activation frequencies, where index i is the number of times node i was activated.
 )doc")
 
             .def("run_monte_carlo_diffusion",
                 [](pynetim::IndependentCascadeModel& self, int mc_rounds, py::object random_seed_obj, bool use_multithread = false, int num_threads = 0, bool normalize = false) {
                     if (use_multithread && num_threads <= 0) {
-                        throw std::invalid_argument("启用多线程时，线程数(num_threads)必须大于0");
+                        throw std::invalid_argument("When multithreading is enabled, the number of threads (num_threads) must be greater than 0");
                     }
                     auto [use_random_seed, random_seed] = resolve_random_seed(random_seed_obj);
                     return self.run_monte_carlo_diffusion(mc_rounds, use_random_seed, random_seed, use_multithread, num_threads, normalize);
@@ -134,20 +123,20 @@ Returns:
                 py::arg("normalize") = false,
                 R"doc(run_monte_carlo_diffusion(mc_rounds: int, random_seed: int | None = None, use_multithread: bool = False, num_threads: int = 0, normalize: bool = False) -> float
 
-运行蒙特卡洛模拟，计算平均影响力。
+Run Monte Carlo simulation to compute the average influence.
 
 Args:
-    mc_rounds: 蒙特卡洛模拟次数，建议 1000-10000 次。
-    random_seed: 随机种子，用于结果可重现。若为 None 则使用全局种子（已设置时）或真随机种子。
-    use_multithread: 是否启用多线程，默认为 False。
-    num_threads: 线程数，当 use_multithread=True 时必须大于 0。
-    normalize: 是否将结果归一化（除以图节点数），默认为 False。
+    mc_rounds: Number of Monte Carlo simulation rounds, 1000-10000 is recommended.
+    random_seed: Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.
+    use_multithread: Whether to enable multithreading, defaults to False.
+    num_threads: Number of threads, must be greater than 0 when use_multithread=True.
+    normalize: Whether to normalize the result (divide by the number of graph nodes), defaults to False.
 
 Returns:
-    float: 平均激活节点数。若 normalize=True，返回归一化后的影响力比例。
+    float: Average number of activated nodes. If normalize=True, returns the normalized influence ratio.
 
 Raises:
-    ValueError: 当 use_multithread=True 但 num_threads <= 0 时抛出。
+    ValueError: Raised when use_multithread=True but num_threads <= 0.
 )doc");
     }
 }

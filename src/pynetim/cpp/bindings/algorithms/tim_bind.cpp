@@ -6,27 +6,16 @@
 
 namespace py = pybind11;
 
+#include "resolve_seed.h"
+
 namespace {
 
-std::optional<int> resolve_random_seed_opt(py::object random_seed_obj) {
-    if (!random_seed_obj.is_none()) {
-        return py::cast<int>(random_seed_obj);
-    }
-    try {
-        py::module_ random_module = py::module_::import("pynetim.random");
-        py::object seed_obj = random_module.attr("get_random_seed")();
-        if (!seed_obj.is_none()) {
-            return py::cast<int>(seed_obj);
-        }
-    } catch (...) {
-    }
-    return std::nullopt;
-}
+using pynetim_bind::resolve_random_seed_opt;
 
 }
 
 PYBIND11_MODULE(tim_algorithm, m) {
-    m.doc() = "TIM/TIM+算法模块";
+    m.doc() = "TIM/TIM+ algorithm module";
 
     {
         py::options options;
@@ -44,7 +33,7 @@ PYBIND11_MODULE(tim_algorithm, m) {
             try {
                 graph_ptr = py::cast<std::shared_ptr<pynetim::Graph>>(graph_obj);
             } catch (const py::cast_error&) {
-                throw py::type_error("TIMAlgorithm() 参数错误: graph 必须是 IMGraph 类型。\n用法: TIMAlgorithm(graph, model, epsilon=0.5, l=1, random_seed=None, verbose=False)");
+                throw py::type_error("TIMAlgorithm() invalid argument: graph must be of type IMGraph.\nUsage: TIMAlgorithm(graph, model, epsilon=0.5, l=1, random_seed=None, verbose=False)");
             }
             return std::make_shared<pynetim::TIMAlgorithm>(graph_ptr, model, epsilon, l, resolve_random_seed_opt(random_seed_obj), verbose);
         }),
@@ -56,28 +45,28 @@ PYBIND11_MODULE(tim_algorithm, m) {
             py::arg("verbose") = false,
             R"doc(__init__(graph: IMGraph, model: str, epsilon: float = 0.5, l: int = 1, random_seed: int | None = None, verbose: bool = False) -> None
 
-初始化TIM算法。
+Initialize the TIM algorithm.
 
 Args:
-    graph: 图对象。
-    model: 扩散模型，支持 'IC' 或 'LT'。
-    epsilon: 近似参数ε，默认为 0.5。
-    l: 失败概率参数，默认为 1。
-    random_seed: 随机种子，默认为 None（使用全局种子或随机）。
-    verbose: 是否显示关键过程日志，默认为 False。
+    graph: Graph object.
+    model: Diffusion model, supports 'IC' or 'LT'.
+    epsilon: Approximation parameter ε, defaults to 0.5.
+    l: Failure probability parameter, defaults to 1.
+    random_seed: Random seed, defaults to None (uses global seed or random).
+    verbose: Whether to display key process logs, defaults to False.
 )doc")
 
         .def("run", py::overload_cast<int>(&pynetim::TIMAlgorithm::run),
             py::arg("k"),
             R"doc(run(k: int) -> set[int]
 
-执行TIM算法选择种子节点。
+Run the TIM algorithm to select seed nodes.
 
 Args:
-    k: 需要选择的种子节点数量。
+    k: Number of seed nodes to select.
 
 Returns:
-    set[int]: 选中的种子节点集合。
+    set[int]: Set of selected seed nodes.
 )doc");
 
         py::class_<pynetim::TIMPlusAlgorithm, pynetim::BaseRISAlgorithm,
@@ -98,30 +87,30 @@ Returns:
             py::arg("verbose") = false,
             R"doc(__init__(graph: IMGraph, model: str, epsilon: float = 0.5, l: int = 1, random_seed: int | None = None, verbose: bool = False) -> None
 
-初始化TIM+算法。
+Initialize the TIM+ algorithm.
 
-TIM+改进了TIM的采样策略，通常比TIM更快。
+TIM+ improves the sampling strategy of TIM and is usually faster than TIM.
 
 Args:
-    graph: 图对象。
-    model: 扩散模型，支持 'IC' 或 'LT'。
-    epsilon: 近似参数ε，默认为 0.5。
-    l: 失败概率参数，默认为 1。
-    random_seed: 随机种子，默认为 None（使用全局种子或随机）。
-    verbose: 是否显示关键过程日志，默认为 False。
+    graph: Graph object.
+    model: Diffusion model, supports 'IC' or 'LT'.
+    epsilon: Approximation parameter ε, defaults to 0.5.
+    l: Failure probability parameter, defaults to 1.
+    random_seed: Random seed, defaults to None (uses global seed or random).
+    verbose: Whether to display key process logs, defaults to False.
 )doc")
 
         .def("run", py::overload_cast<int>(&pynetim::TIMPlusAlgorithm::run),
             py::arg("k"),
             R"doc(run(k: int) -> set[int]
 
-执行TIM+算法选择种子节点。
+Run the TIM+ algorithm to select seed nodes.
 
 Args:
-    k: 需要选择的种子节点数量。
+    k: Number of seed nodes to select.
 
 Returns:
-    set[int]: 选中的种子节点集合。
+    set[int]: Set of selected seed nodes.
 )doc");
     }
 }

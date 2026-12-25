@@ -1,3 +1,5 @@
+"""CoreQ: Q-learning influence maximization algorithm guided by K-core hierarchies."""
+
 from __future__ import annotations
 
 import random
@@ -13,48 +15,48 @@ if TYPE_CHECKING:
 
 
 class CoreQAlgorithm(BaseRLAlgorithm):
-    """K-core 层次引导的 Q-learning 影响力最大化算法。
-    
-    结合 K-core 分解和强化学习进行种子节点选择，
-    使用最大似然估计方法选择候选种子集。
-    
-    算法框架：
-        1. K-core 分解：识别网络核心层次结构
-        2. 候选集生成：基于最大似然估计筛选候选种子
-        3. Q-learning 优化：通过强化学习迭代优化种子选择策略
-    
-    与 TCQAlgorithm 的区别：
-        - CoreQ: 传统 IM，最大似然候选选择
-        - TCQ: Targeted IM，目标节点筛选
-    
-    References:
-        Ahmad, W., & Wang, B. (2025). A learning-based influence maximization 
-        framework for complex networks via K-core hierarchies and reinforcement 
-        learning. Expert Systems with Applications, 259, 125393.
-    
+    """Q-learning influence maximization algorithm guided by K-core hierarchies.
+
+    Combines K-core decomposition and reinforcement learning for seed node
+    selection, using maximum likelihood estimation to select the candidate seed set.
+
+    Algorithm framework:
+        1. K-core decomposition: identify the network core hierarchy
+        2. Candidate set generation: screen candidate seeds based on maximum likelihood estimation
+        3. Q-learning optimization: iteratively optimize the seed selection strategy through reinforcement learning
+
+    Differences from TCQAlgorithm:
+        - CoreQ: traditional IM, maximum likelihood candidate selection
+        - TCQ: Targeted IM, target node screening
+
     Attributes:
-        n_candidates: 候选集大小
-        episodes: Q-learning 训练轮数
-    
+        n_candidates: Candidate set size
+        episodes: Number of Q-learning training episodes
+
     Example:
         >>> from pynetim import IMGraph
         >>> from pynetim.algorithms.reinforcement_learning import CoreQAlgorithm
-        >>> 
-        >>> # 创建图
+        >>>
+        >>> # Create a graph
         >>> edges = [(0, 1, 0.1), (0, 2, 0.15), (1, 2, 0.2)]
         >>> graph = IMGraph(edges, directed=True)
-        >>> 
-        >>> # 初始化算法
+        >>>
+        >>> # Initialize the algorithm
         >>> algo = CoreQAlgorithm(
         ...     graph,
-        ...     n_candidates=60,   # 候选集大小
-        ...     episodes=200,      # 训练轮数
+        ...     n_candidates=60,   # Candidate set size
+        ...     episodes=200,      # Number of training episodes
         ...     random_seed=42
         ... )
-        >>> 
-        >>> # 运行算法
+        >>>
+        >>> # Run the algorithm
         >>> seeds = algo.run(k=10)
-        >>> print(f"种子节点: {seeds}")
+        >>> print(f"Seed nodes: {seeds}")
+
+    References:
+        Ahmad, W., & Wang, B. (2025). A learning-based influence maximization
+        framework for complex networks via K-core hierarchies and reinforcement
+        learning. Expert Systems with Applications, 259, 125393.
     """
 
     def __init__(
@@ -65,252 +67,263 @@ class CoreQAlgorithm(BaseRLAlgorithm):
         random_seed: Optional[int] = None,
         **kwargs
     ):
-        """初始化 CoreQ 算法。
-        
+        """Initialize the CoreQ algorithm.
+
         Args:
-            graph: IMGraph 图对象。
-            n_candidates: 候选集大小，默认 60。
-            episodes: Q-learning 训练轮数，默认 200。
-            random_seed: 随机种子，用于结果复现。
-            **kwargs: 传递给父类的参数，包括：
-                - alpha: 学习率，默认 0.1
-                - gamma: 折扣因子，默认 0.9
-                - epsilon: 探索率，默认 0.5
-                - diffusion_model: 扩散模型，默认 'IC'
-                - mc_rounds: 蒙特卡洛模拟次数，默认 100
+            graph: IMGraph graph object.
+            n_candidates: Candidate set size, defaults to 60.
+            episodes: Number of Q-learning training episodes, defaults to 200.
+            random_seed: Random seed for result reproducibility.
+            **kwargs: Parameters passed to the parent class, including:
+                - alpha: Learning rate, defaults to 0.1
+                - gamma: Discount factor, defaults to 0.9
+                - epsilon: Exploration rate, defaults to 0.5
+                - diffusion_model: Diffusion model, defaults to 'IC'
+                - mc_rounds: Number of Monte Carlo simulation rounds, defaults to 100
         """
         super().__init__(graph, **kwargs)
-        
-        self.n_candidates = n_candidates
+
+        self.n_candidates = max(1, n_candidates)
         self.episodes = episodes
-        
-        if random_seed is not None:
-            random.seed(random_seed)
-            np.random.seed(random_seed)
-        
+        self._rng = random.Random(random_seed)
+
         self._k_core: Dict[int, int] = {}
         self._candidate_set: List[int] = []
         self.q_table: Optional[np.ndarray] = None
 
     def _compute_k_core(self) -> Dict[int, int]:
-        """计算 K-shell 分解。
-        
+        """Compute the K-shell decomposition.
+
         Returns:
-            Dict[int, int]: 节点到 K-shell 值的映射。
+            Dict[int, int]: Mapping from node to K-shell value.
         """
         return compute_k_shell_values(self.graph)
 
     def _compute_likelihood_score(self, node: int) -> float:
-        """计算节点的最大似然得分。
-        
-        基于论文公式：Sc(w) = Σ(1 - p_uw)
-        其中 p_uw 是邻居 u 激活节点 w 的概率。
-        
-        得分越高，节点越有可能影响整个网络。
-        
+        """Compute the maximum likelihood score of a node.
+
+        Based on the paper's formula: Sc(w) = Σ(1 - p_uw)
+        where p_uw is the probability that neighbor u activates node w.
+
+        The higher the score, the more likely the node can influence the entire network.
+
         Args:
-            node: 节点 ID。
-            
+            node: Node ID.
+
         Returns:
-            float: 最大似然得分。
+            float: Maximum likelihood score.
         """
         in_neighbors = self.graph.in_neighbors(node)
         if not in_neighbors:
             return 0.0
-        
+
         score = 0.0
         for u in in_neighbors:
             p_uw = self.graph.get_edge_weight(u, node)
             score += (1 - p_uw)
-        
+
         return score
 
     def _get_candidate_seeds(self) -> List[int]:
-        """基于最大似然估计选择候选种子集。
-        
-        计算每个节点的似然得分，选择得分最高的 n_candidates 个节点。
-        
+        """Select the candidate seed set based on maximum likelihood estimation.
+
+        Computes the likelihood score of each node and selects the n_candidates
+        nodes with the highest scores.
+
         Returns:
-            List[int]: 候选种子节点列表。
+            List[int]: List of candidate seed nodes.
         """
         nodes = list(range(self.graph.num_nodes))
-        
+
         node_scores = []
         for node in nodes:
             score = self._compute_likelihood_score(node)
             k_core = self._k_core.get(node, 0)
             node_scores.append((node, score, k_core))
-        
+
         node_scores.sort(key=lambda x: (x[2], x[1]), reverse=True)
-        
+
         candidates = [node for node, _, _ in node_scores[:self.n_candidates]]
-        
+
         return candidates
 
     def _init_q_table(self) -> np.ndarray:
-        """初始化 Q 表。
-        
+        """Initialize the Q table.
+
         Returns:
-            np.ndarray: 初始化的 Q 表。
+            np.ndarray: Initialized Q table.
         """
         m = len(self._candidate_set)
         q_table = np.zeros([m, m])
-        
+        if m == 0:
+            return q_table
+
         for j in range(m):
             q_value = self._compute_sigma({self._candidate_set[j], self._candidate_set[0]})
             q_table[:, j] = q_value
-        
+
         return q_table
 
     def _compute_activation_probability(self, node: int, seed_set: Set[int]) -> float:
-        """计算节点被激活的概率。
-        
+        """Compute the probability of a node being activated.
+
         P(w) = 1 - (1 - p_vw)^r
-        其中 p_vw 是边权重，r 是种子集中邻居的数量。
-        
+        where p_vw is the edge weight and r is the number of neighbors in the seed set.
+
         Args:
-            node: 目标节点。
-            seed_set: 种子节点集合。
-            
+            node: Target node.
+            seed_set: Set of seed nodes.
+
         Returns:
-            float: 激活概率。
+            float: Activation probability.
         """
         neighbors = set(self.graph.in_neighbors(node))
         seed_neighbors = neighbors & seed_set
-        
+
         if not seed_neighbors:
             return 0.0
-        
+
         prob_not_activated = 1.0
         for u in seed_neighbors:
             p_uw = self.graph.get_edge_weight(u, node)
             prob_not_activated *= (1 - p_uw)
-        
+
         return 1 - prob_not_activated
 
     def _compute_sigma(self, seed_set: Set[int]) -> float:
-        """计算种子集的影响力传播（近似）。
-        
-        使用代理函数近似计算影响力传播，避免蒙特卡洛模拟。
-        
+        """Compute the influence spread of a seed set (approximate).
+
+        Uses a surrogate function to approximate influence spread, avoiding
+        Monte Carlo simulation.
+
         Args:
-            seed_set: 种子节点集合。
-            
+            seed_set: Set of seed nodes.
+
         Returns:
-            float: 影响力传播值。
+            float: Influence spread value.
         """
         gamma_s = set()
         for node in seed_set:
             gamma_s.update(self.graph.out_neighbors(node))
-        
+
         gamma_s = gamma_s - seed_set
-        
-        sigma = len(seed_set) + sum(self._compute_activation_probability(node, seed_set) 
+
+        sigma = len(seed_set) + sum(self._compute_activation_probability(node, seed_set)
                                     for node in gamma_s)
-        
+
         return sigma
 
-    def _argmax_q(self, q_table: np.ndarray, state: int, visited: Set[int], 
+    def _argmax_q(self, q_table: np.ndarray, state: int, visited: Set[int],
                   candidate_set: List[int]) -> Optional[int]:
-        """选择 Q 值最大的动作。
-        
+        """Select the action with the largest Q value.
+
         Args:
-            q_table: Q 表。
-            state: 当前状态。
-            visited: 已访问的节点集合。
-            candidate_set: 候选节点列表。
-            
+            q_table: Q table.
+            state: Current state.
+            visited: Set of visited nodes.
+            candidate_set: List of candidate nodes.
+
         Returns:
-            Optional[int]: 选择的动作索引，如果没有可用动作则返回 None。
+            Optional[int]: Selected action index, or None if no action is available.
         """
         max_value = float('-inf')
         best_action = None
-        
+
         for idx in range(len(candidate_set)):
             if candidate_set[idx] not in visited:
                 if q_table[state, idx] > max_value:
                     max_value = q_table[state, idx]
                     best_action = idx
-        
+
         return best_action
 
-    def _max_q(self, q_table: np.ndarray, action: int, visited: Set[int], 
+    def _max_q(self, q_table: np.ndarray, action: int, visited: Set[int],
                candidate_set: List[int]) -> float:
-        """获取下一状态的最大 Q 值。
-        
+        """Get the maximum Q value of the next state.
+
         Args:
-            q_table: Q 表。
-            action: 当前动作。
-            visited: 已访问的节点集合。
-            candidate_set: 候选节点列表。
-            
+            q_table: Q table.
+            action: Current action.
+            visited: Set of visited nodes.
+            candidate_set: List of candidate nodes.
+
         Returns:
-            float: 最大 Q 值。
+            float: Maximum Q value.
         """
-        max_value = float('-inf')
+        max_value = 0.0
         for idx, value in enumerate(q_table[action, :]):
             if candidate_set[idx] not in visited and value > max_value:
                 max_value = value
         return max_value
 
     def run(self, k: int, **kwargs) -> Set[int]:
-        """运行 CoreQ 算法。
-        
+        """Run the CoreQ algorithm.
+
         Args:
-            k: 种子节点数量。
-            
+            k: Number of seed nodes.
+            **kwargs: Extra parameters (currently unused, kept for compatibility with the parent class call interface).
+
         Returns:
-            Set[int]: 选中的种子节点集合。
+            Set[int]: Set of selected seed nodes.
         """
+        n = self.graph.num_nodes
+        if k <= 0 or n <= 0:
+            self.seeds = []
+            return set()
+        k = min(k, n)
+
         self._k_core = self._compute_k_core()
         self._candidate_set = self._get_candidate_seeds()
-        
+
         if len(self._candidate_set) < k:
-            self._candidate_set = list(range(self.graph.num_nodes))
-        
+            self._candidate_set = list(range(n))
+        self._candidate_set = list(dict.fromkeys(self._candidate_set))
+        if not self._candidate_set:
+            self._candidate_set = list(range(n))
+
         initial_state = 0
         m = len(self._candidate_set)
-        
+
         q_table = self._init_q_table()
-        
+
         for episode in range(self.episodes):
             state = initial_state
             visited = {self._candidate_set[state]}
             prev_sigma = 0
-            
+
             for _ in range(k - 1):
-                if random.random() < self.epsilon:
-                    possible_actions = [i for i in range(m) 
+                if self._rng.random() < self.epsilon:
+                    possible_actions = [i for i in range(m)
                                        if self._candidate_set[i] not in visited]
                     if not possible_actions:
                         break
-                    action = random.choice(possible_actions)
+                    action = self._rng.choice(possible_actions)
                 else:
                     action = self._argmax_q(q_table, state, visited, self._candidate_set)
                     if action is None:
                         break
-                
+
                 current_sigma = self._compute_sigma(visited | {self._candidate_set[action]})
                 reward = current_sigma - prev_sigma
                 prev_sigma = current_sigma
-                
-                max_q = self._max_q(q_table, action, visited | {self._candidate_set[action]}, 
+
+                max_q = self._max_q(q_table, action, visited | {self._candidate_set[action]},
                                    self._candidate_set)
                 q_table[state, action] += self.alpha * (reward + self.gamma * max_q - q_table[state, action])
-                
+
                 state = action
                 visited.add(self._candidate_set[state])
-        
+
         selected_nodes = []
         state = initial_state
         selected_nodes.append(self._candidate_set[state])
-        
+
         while len(selected_nodes) < k:
             action = self._argmax_q(q_table, state, set(selected_nodes), self._candidate_set)
             if action is None:
                 break
             state = action
             selected_nodes.append(self._candidate_set[state])
-        
+
         self.seeds = selected_nodes[:k]
         return set(selected_nodes[:k])

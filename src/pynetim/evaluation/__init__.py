@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""评估指标模块。
+"""Evaluation metrics module.
 
-提供影响力最大化算法的多种评估指标函数。
+Provides various evaluation metric functions for influence maximization algorithms.
 
-模块包含:
-- ranking_metrics: 排名稳定性评估指标
-- influence_metrics: 影响力传播评估指标
-- seed_quality_metrics: 种子节点质量评估指标
-- network_metrics: 网络结构评估指标
+Modules:
+- ranking_metrics: ranking stability metrics
+- influence_metrics: influence diffusion metrics
+- seed_quality_metrics: seed node quality metrics
+- network_metrics: network structure metrics
 """
 
 from .ranking_metrics import (
@@ -48,12 +48,12 @@ __all__ = [
     'monotonicity_score',
     'ranking_distance',
     'ranking_stability',
-    
+
     # Influence metrics
     'average_shortest_distance',
     'top_k_accuracy',
     'top_k_overlap',
-    
+
     # Seed quality metrics
     'neighbor_coverage',
     'degree_statistics',
@@ -63,7 +63,7 @@ __all__ = [
     'seed_diversity',
     'weight_statistics',
     'clustering_coefficient',
-    
+
     # Network metrics
     'distribution_entropy',
     'local_clustering',

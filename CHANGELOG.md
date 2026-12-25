@@ -1,5 +1,7 @@
 # 更新日志 (Changelog)
 
+[中文](CHANGELOG.md) | [English](CHANGELOG.en.md)
+
 本文档记录 PyNetIM 项目的所有重要变更。
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/)。
@@ -10,6 +12,7 @@
 
 | 版本                            | 发布日期       | 主要更新                           |
 | ----------------------------- | ---------- | ------------------------------ |
+| [v1.0.0](changelog/v1.0.0.md) | 2026-12-25 | 首个稳定版本：新增 SIMBA / HIM / HyRES 算法、移除旧版 Python 实现、Windows MSVC 修复与全面 Bug 修复 |
 | [v0.5.5](changelog/v0.5.5.md) | 2026-05-01 | 图嵌入模块、GATSH算法、全局随机种子控制、启发式模块重构、文档风格统一 |
 | [v0.5.4](changelog/v0.5.4.md) | 2026-04-28 | 图分解函数、随机图生成、CoreQ/TCQ算法、种群优化算法 |
 | [v0.5.3](changelog/v0.5.3.md) | 2026-04-16 | 跨平台编译修复、C++17 兼容性、深度学习模块重构     |
@@ -27,6 +30,34 @@
 ***
 
 ## 最新版本
+
+### \[v1.0.0] - 2026-12-25
+
+**新增功能**:
+
+- 首个稳定版本
+- 新增 `SIMBAAlgorithm`：轻量 GraphSAGE 代理模型 + 批量多交换模拟退火，支持 `IC`/`LT`；训练样本由 PyNetIM 自身扩散模型生成，不依赖 `ndlib`；支持权重保存/加载与 CPU/GPU
+- 新增 `HIMAlgorithm`：Lorentz 双曲空间影响力表示学习 + 自适应滑窗种子选择（`ASW`）/ 双曲原点距离排序（`HBO`）；支持 `IC`/`LT`、有向/无向图、权重保存/加载与可复现随机种子
+- 新增 `HyRESAlgorithm`：超球面表示均衡偏移 + 线性响应影响力估计与邻接重叠贪心选择；支持 `GAT`/`GCN`/`SAGE`/`Transformer`/`GIN`、`full`/`fast` 推理、默认结构特征或自定义 `node_features`、权重保存/加载与可复现随机种子
+- 依赖分组优化：`deep-learning` 聚焦 `torch` + `torch-geometric`；新增 `rl` 可选组（额外包含深度强化学习所需的 `torch-scatter`）；新增 `test` 测试依赖组（`pytest`、`igraph`、`scipy`、`matplotlib`、`gensim`）
+- 新增可视化模块 `pynetim.visualization`：提供 `plot_graph`（种子节点高亮、节点数值着色、颜色条、布局/标签/保存与已有 `ax` 支持）与 `plot_diffusion`（种子/已激活/未激活节点分类着色、可选激活频率缩放与图例）；新增 `visualization` 可选依赖组（`matplotlib`）
+
+**Bug 修复**:
+
+- 修复 Windows 平台 MSVC 编译失败问题
+  - 在 `setup.py` 的 Windows 编译参数中添加 `/utf-8`
+  - 解决源码为 UTF-8 时，中文 Windows（默认代码页 936）下 MSVC 按 GBK 解析导致的中文字符串编译错误（`warning C4819`、`error C2001`）
+  - 影响：`pip install pynetim` 在 Windows 上从源码构建 wheel 失败
+- C++ 核心修复：`Graph.h` 无向图 `in_neighbors`/权重更新/孤立节点/三元组边/越界检查、图转换保留节点与 `weight_attr`
+- 扩散模型修复：统一 IC/LT/SI/SIR 标准传播语义（LT 单次扩散固定阈值并跨步累积、每次模拟重新采样；SI 所有感染者每步重试并按可达集终止；SIR 先传播后恢复且新感染者本步不恢复）、`max_steps`、激活记录重置与单/多线程一致、负数种子/越界种子校验、全局种子与多进程图保持
+- RIS 修复：`k > n` 截断终止、`logCnk`/单节点保护、OPIMC `epsilon` 校验与状态清理
+- Python 算法修复：Greedy/CELF/CELF++、VoteRank、Single/DegreeDiscount、PageRank 权重与悬挂节点、Closeness 公式、GATSH 设备与随机种子、CoreQ/TCQ 入邻居与局部 RNG、IMInfector 排序与空图、SADPEA 死循环/n=1/恰好 k、RLSetGWO DQN 损失与 `k > n`
+- 深度强化学习修复：`device='auto'` CPU 报错、模块级全局种子副作用、S2V 原地修改与无向图边特征形状、多图 batch action 偏移、IMEnvironment 奖励时机、GraphEnvironment RR、StudentAgent Double DQN、NodeEncoder `convs2`、BiGDN 选择与返回类型、ToupleGDD 初始嵌入改为论文 PDW 局部/全局影响上下文（RWR + r-hop 出邻居采样）与 `no_grad` 训练
+- 嵌入与评估修复：随机种子可复现且局部化、`most_similar` 排除自身、Struc2Vec `stay_prob=0`、Inf2Vec alpha/目标嵌入/概率归一化、评估指标边界与有向距离、WeightManager 原子下载与 MD5
+- 移除旧版 Python 实现子模块 `src/pynetim/py`（C++ 重构后不再维护），相关功能统一使用 C++ 后端实现
+- 发布前稳定性验收：修复启发式/模拟/人口/RL/RIS 算法的负 `k`、`seeds` 残留、空图与边界校验问题；修复随机图无边图丢节点与全局随机源污染；完善评估/嵌入/工具函数校验；`OPIM`/`OPIMC` 零覆盖率补齐种子；`SI` 绑定默认参数与类型存根对齐；移除 `-mavx2` 并补充可选依赖组；统一 Google 风格文档注释与类型存根；修复无向自环图邻居重复与删除崩溃、`BiGDNSAlgorithm(pretrained=False)` 离线下载、`GATSH` 超参校验与 `Inf2Vec` 索引校验
+
+👉 [查看完整更新内容](changelog/v1.0.0.md)
 
 ### \[v0.5.5] - 2026-05-01
 
