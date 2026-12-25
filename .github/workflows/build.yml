@@ -127,7 +127,8 @@ jobs:
       - name: Install torch and test deep learning algorithms
         shell: bash
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          # Must match the torch version used by the PyG torch-scatter wheel index below
+          pip install "torch==2.5.0" --index-url https://download.pytorch.org/whl/cpu
           pip install torch-geometric
           pip install torch-scatter -f https://data.pyg.org/whl/torch-2.5.0+cpu.html
           python -c "from pynetim.algorithms import BiGDNAlgorithm, ToupleGDDAlgorithm, RLSetGWOAlgorithm, SIMBAAlgorithm, HIMAlgorithm, HyRESAlgorithm, GATSHAlgorithm; assert all(x is not None for x in (BiGDNAlgorithm, ToupleGDDAlgorithm, RLSetGWOAlgorithm, SIMBAAlgorithm, HIMAlgorithm, HyRESAlgorithm, GATSHAlgorithm)); print('Deep learning algorithms import OK')"
