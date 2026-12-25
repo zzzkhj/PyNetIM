@@ -1,0 +1,1566 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diffusion Models &mdash; PyNetIM 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon_32.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Algorithms Module" href="algorithms.html" />
+    <link rel="prev" title="Graph Module" href="graph.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyNetIM
+              <img src="../_static/icon.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<div class="version-selector" style="padding: 12px 15px; margin-top: -10px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Version</label>
+    <select id="version-select" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; cursor: pointer; color: #24292e; font-weight: 500;">
+<option value="v0.5.3">v0.5.3</option><option value="v0.5.4">v0.5.4</option><option value="v0.5.5">v0.5.5</option><option value="v1.0.0">v1.0.0 (latest)</option>
+    </select>
+</div>
+<div class="language-selector" style="padding: 0 15px 12px; margin-top: -4px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Language</label>
+    <a id="language-switch" href="#" style="display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; font-weight: 600; color: #2980b9; text-decoration: none; cursor: pointer;">中文</a>
+</div>
+<script>
+(function() {
+    var select = document.getElementById('version-select');
+    
+    // 获取当前版本并设置选中状态
+    var currentPath = window.location.pathname;
+    var versionMatch = currentPath.match(/\/v([\d.]+)\//);
+    if (versionMatch) {
+        var currentVersion = 'v' + versionMatch[1];
+        for (var i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === currentVersion) {
+                select.options[i].selected = true;
+                break;
+            }
+        }
+    }
+    
+    // 版本切换
+    select.addEventListener('change', function() {
+        var targetVersion = this.value;
+        var currentPath = window.location.pathname;
+        
+        // 获取基础路径（去掉版本号部分）
+        var basePath;
+        var match = currentPath.match(/\/v([\d.]+)\//);
+        if (match) {
+            // 如果当前在版本目录中，去掉版本号部分
+            basePath = currentPath.split('/v' + match[1] + '/')[0];
+        } else {
+            // 如果不在版本目录中，使用当前路径
+            basePath = currentPath.substring(0, currentPath.lastIndexOf('/'));
+        }
+        
+        // 构建新路径
+        var newPath = basePath + '/' + targetVersion + '/';
+        
+        console.log('版本切换:', {
+            currentPath: currentPath,
+            targetVersion: targetVersion,
+            basePath: basePath,
+            newPath: newPath
+        });
+        
+        // 跳转到新版本
+        window.location.href = newPath;
+    });
+})();
+</script>
+<script>
+(function() {
+    var link = document.getElementById('language-switch');
+    if (!link) return;
+    var path = window.location.pathname;
+    var versionMatch = path.match(/\/v(\d+)\.(\d+)\.(\d+)\//);
+    if (!versionMatch || parseInt(versionMatch[1], 10) < 1) {
+        link.style.display = 'none';
+        return;
+    }
+    var isEnglish = /\/en(\/|$)/.test(path);
+    link.textContent = isEnglish ? '中文' : 'English';
+    link.addEventListener('click', function(event) {
+        event.preventDefault();
+        var target;
+        if (isEnglish) {
+            target = path.replace(/\/en(\/|$)/, '$1');
+        } else {
+            target = path.replace(/(\/v[\d.]+\/)(.*)$/, '$1en/$2');
+        }
+        window.location.href = target;
+    });
+})();
+</script>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage.html">Usage Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmark.html">Performance and Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Project Structure and Development Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="graph.html">Graph Module</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Diffusion Models</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.diffusion_model.BaseCallbackDiffusionModel"><code class="docutils literal notranslate"><span class="pre">BaseCallbackDiffusionModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseCallbackDiffusionModel.graph"><code class="docutils literal notranslate"><span class="pre">BaseCallbackDiffusionModel.graph</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseCallbackDiffusionModel.seeds"><code class="docutils literal notranslate"><span class="pre">BaseCallbackDiffusionModel.seeds</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseCallbackDiffusionModel.num_nodes"><code class="docutils literal notranslate"><span class="pre">BaseCallbackDiffusionModel.num_nodes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseCallbackDiffusionModel.run_single_trial"><code class="docutils literal notranslate"><span class="pre">BaseCallbackDiffusionModel.run_single_trial()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel"><code class="docutils literal notranslate"><span class="pre">BaseMultiprocessDiffusionModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.graph"><code class="docutils literal notranslate"><span class="pre">BaseMultiprocessDiffusionModel.graph</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.seeds"><code class="docutils literal notranslate"><span class="pre">BaseMultiprocessDiffusionModel.seeds</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.num_nodes"><code class="docutils literal notranslate"><span class="pre">BaseMultiprocessDiffusionModel.num_nodes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.__init__"><code class="docutils literal notranslate"><span class="pre">BaseMultiprocessDiffusionModel.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_diffusion"><code class="docutils literal notranslate"><span class="pre">BaseMultiprocessDiffusionModel.run_monte_carlo_diffusion()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_with_frequency"><code class="docutils literal notranslate"><span class="pre">BaseMultiprocessDiffusionModel.run_monte_carlo_with_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_single_trial"><code class="docutils literal notranslate"><span class="pre">BaseMultiprocessDiffusionModel.run_single_trial()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.set_seeds"><code class="docutils literal notranslate"><span class="pre">BaseMultiprocessDiffusionModel.set_seeds()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.diffusion_model.IndependentCascadeModel"><code class="docutils literal notranslate"><span class="pre">IndependentCascadeModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.IndependentCascadeModel.__init__"><code class="docutils literal notranslate"><span class="pre">IndependentCascadeModel.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.IndependentCascadeModel.get_activated_nodes"><code class="docutils literal notranslate"><span class="pre">IndependentCascadeModel.get_activated_nodes()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.IndependentCascadeModel.get_activation_frequency"><code class="docutils literal notranslate"><span class="pre">IndependentCascadeModel.get_activation_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.IndependentCascadeModel.run_monte_carlo_diffusion"><code class="docutils literal notranslate"><span class="pre">IndependentCascadeModel.run_monte_carlo_diffusion()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.IndependentCascadeModel.run_single_simulation"><code class="docutils literal notranslate"><span class="pre">IndependentCascadeModel.run_single_simulation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.IndependentCascadeModel.set_record_activated"><code class="docutils literal notranslate"><span class="pre">IndependentCascadeModel.set_record_activated()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.IndependentCascadeModel.set_record_activation_frequency"><code class="docutils literal notranslate"><span class="pre">IndependentCascadeModel.set_record_activation_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.IndependentCascadeModel.set_seeds"><code class="docutils literal notranslate"><span class="pre">IndependentCascadeModel.set_seeds()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.diffusion_model.LinearThresholdModel"><code class="docutils literal notranslate"><span class="pre">LinearThresholdModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.LinearThresholdModel.__init__"><code class="docutils literal notranslate"><span class="pre">LinearThresholdModel.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.LinearThresholdModel.get_activated_nodes"><code class="docutils literal notranslate"><span class="pre">LinearThresholdModel.get_activated_nodes()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.LinearThresholdModel.get_activation_frequency"><code class="docutils literal notranslate"><span class="pre">LinearThresholdModel.get_activation_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.LinearThresholdModel.run_monte_carlo_diffusion"><code class="docutils literal notranslate"><span class="pre">LinearThresholdModel.run_monte_carlo_diffusion()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.LinearThresholdModel.run_single_simulation"><code class="docutils literal notranslate"><span class="pre">LinearThresholdModel.run_single_simulation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.LinearThresholdModel.set_record_activated"><code class="docutils literal notranslate"><span class="pre">LinearThresholdModel.set_record_activated()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.LinearThresholdModel.set_record_activation_frequency"><code class="docutils literal notranslate"><span class="pre">LinearThresholdModel.set_record_activation_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.LinearThresholdModel.set_seeds"><code class="docutils literal notranslate"><span class="pre">LinearThresholdModel.set_seeds()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.__init__"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.get_activated_nodes"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.get_activated_nodes()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.get_activation_frequency"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.get_activation_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.get_py_override"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.get_py_override()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.graph"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.graph</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.run_monte_carlo_diffusion"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.run_monte_carlo_diffusion()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.run_single_simulation"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.run_single_simulation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.set_py_override"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.set_py_override()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.set_record_activated"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.set_record_activated()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.set_record_activation_frequency"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.set_record_activation_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase.set_seeds"><code class="docutils literal notranslate"><span class="pre">PyDiffusionModelBase.set_seeds()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel.__init__"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel.get_activated_nodes"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel.get_activated_nodes()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel.get_activation_frequency"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel.get_activation_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel.run_monte_carlo_diffusion"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel.run_monte_carlo_diffusion()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel.run_single_simulation"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel.run_single_simulation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel.set_beta"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel.set_beta()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel.set_max_steps"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel.set_max_steps()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel.set_record_activated"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel.set_record_activated()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel.set_record_activation_frequency"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel.set_record_activation_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedModel.set_seeds"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedModel.set_seeds()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.__init__"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.get_activated_nodes"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel.get_activated_nodes()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.get_activation_frequency"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel.get_activation_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.run_monte_carlo_diffusion"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel.run_monte_carlo_diffusion()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.run_single_simulation"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel.run_single_simulation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_beta"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel.set_beta()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_gamma"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel.set_gamma()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_record_activated"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel.set_record_activated()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_record_activation_frequency"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel.set_record_activation_frequency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_seeds"><code class="docutils literal notranslate"><span class="pre">SusceptibleInfectedRecoveredModel.set_seeds()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#module-pynetim.diffusion_model.base_callback_diffusion_model">Custom Diffusion Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel"><code class="docutils literal notranslate"><span class="pre">BaseCallbackDiffusionModel</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel"><code class="docutils literal notranslate"><span class="pre">BaseMultiprocessDiffusionModel</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="algorithms.html">Algorithms Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="evaluation.html">Evaluation Metrics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualization.html">Visualization Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="embedding.html">Graph Embedding Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="weights.html">Weight Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="random.html">Random Seed Control</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Other</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyNetIM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Diffusion Models</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/zzzkhj/PyNetIM/blob/main/docs/en/api/diffusion_model.rst" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pynetim.diffusion_model">
+<span id="diffusion-models"></span><h1>Diffusion Models<a class="headerlink" href="#module-pynetim.diffusion_model" title="Link to this heading"></a></h1>
+<p>Diffusion models submodule.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseCallbackDiffusionModel">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pynetim.diffusion_model.</span></span><span class="sig-name descname"><span class="pre">BaseCallbackDiffusionModel</span></span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_callback_diffusion_model.html#BaseCallbackDiffusionModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.BaseCallbackDiffusionModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase" title="pynetim.diffusion_model.py_diffusion_model_base.PyDiffusionModelBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">PyDiffusionModelBase</span></code></a></p>
+<p>Base class for custom diffusion models with C++ callbacks.</p>
+<p>Inherits from the C++ PyDiffusionModelBase and implements custom diffusion logic
+via callbacks. Works in single-threaded mode and is faster than a pure Python
+implementation. Multithreaded mode is limited by the Python GIL and cannot truly
+run in parallel.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseCallbackDiffusionModel.graph">
+<span class="sig-name descname"><span class="pre">graph</span></span><a class="headerlink" href="#pynetim.diffusion_model.BaseCallbackDiffusionModel.graph" title="Link to this definition"></a></dt>
+<dd><p>Graph object.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseCallbackDiffusionModel.seeds">
+<span class="sig-name descname"><span class="pre">seeds</span></span><a class="headerlink" href="#pynetim.diffusion_model.BaseCallbackDiffusionModel.seeds" title="Link to this definition"></a></dt>
+<dd><p>Set of seed nodes.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseCallbackDiffusionModel.num_nodes">
+<span class="sig-name descname"><span class="pre">num_nodes</span></span><a class="headerlink" href="#pynetim.diffusion_model.BaseCallbackDiffusionModel.num_nodes" title="Link to this definition"></a></dt>
+<dd><p>Number of nodes.</p>
+</dd></dl>
+
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.diffusion_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseCallbackDiffusionModel</span>
+<span class="gp">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">MyICModel</span><span class="p">(</span><span class="n">BaseCallbackDiffusionModel</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">run_single_trial</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="gp">... </span>        <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">random_seed</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">activated</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">current</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">frequency</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span>
+<span class="gp">...</span>
+<span class="gp">... </span>        <span class="k">while</span> <span class="n">current</span><span class="p">:</span>
+<span class="gp">... </span>            <span class="n">new_active</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="gp">... </span>            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">current</span><span class="p">:</span>
+<span class="gp">... </span>                <span class="k">for</span> <span class="n">neighbor</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">out_neighbors</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<span class="gp">... </span>                    <span class="k">if</span> <span class="n">neighbor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">activated</span> <span class="ow">and</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">weight</span><span class="p">:</span>
+<span class="gp">... </span>                        <span class="n">activated</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+<span class="gp">... </span>                        <span class="n">new_active</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+<span class="gp">... </span>                        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="gp">... </span>                        <span class="n">frequency</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="gp">... </span>            <span class="n">current</span> <span class="o">=</span> <span class="n">new_active</span>
+<span class="gp">...</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">count</span><span class="p">,</span> <span class="n">activated</span><span class="p">,</span> <span class="n">frequency</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">MyICModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">avg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span><span class="n">mc_rounds</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseCallbackDiffusionModel.run_single_trial">
+<span class="sig-name descname"><span class="pre">run_single_trial</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_callback_diffusion_model.html#BaseCallbackDiffusionModel.run_single_trial"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.BaseCallbackDiffusionModel.run_single_trial" title="Link to this definition"></a></dt>
+<dd><p>Run a single diffusion trial.</p>
+<p>Subclasses must override this method to implement custom diffusion logic.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>seeds</strong> (<em>List</em><em>[</em><em>int</em><em>]</em>) – List of initial seed nodes.</p></li>
+<li><p><strong>random_seed</strong> (<em>int</em>) – Random seed used to make results reproducible.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>A three-element tuple:</dt><dd><ul class="simple">
+<li><p>Total number of activated nodes</p></li>
+<li><p>Set of activated nodes</p></li>
+<li><p>Activation frequency list for each node</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[int, Set[int], List[int]]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – Raised when a subclass does not implement this method.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This method is called back from the C++ layer, so its signature must stay consistent.</p>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseMultiprocessDiffusionModel">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pynetim.diffusion_model.</span></span><span class="sig-name descname"><span class="pre">BaseMultiprocessDiffusionModel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></p>
+<p>Base class for multiprocess custom diffusion models.</p>
+<p>A pure Python implementation that uses multiprocessing for true parallel
+computation. Not limited by the Python GIL, so multiple processes can
+genuinely speed up execution. Suitable for large-scale simulations and
+custom models that need parallel acceleration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>)</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseMultiprocessDiffusionModel.graph">
+<span class="sig-name descname"><span class="pre">graph</span></span><a class="headerlink" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.graph" title="Link to this definition"></a></dt>
+<dd><p>Graph object.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseMultiprocessDiffusionModel.seeds">
+<span class="sig-name descname"><span class="pre">seeds</span></span><a class="headerlink" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.seeds" title="Link to this definition"></a></dt>
+<dd><p>Set of seed nodes.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseMultiprocessDiffusionModel.num_nodes">
+<span class="sig-name descname"><span class="pre">num_nodes</span></span><a class="headerlink" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.num_nodes" title="Link to this definition"></a></dt>
+<dd><p>Number of nodes.</p>
+</dd></dl>
+
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.diffusion_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMultiprocessDiffusionModel</span>
+<span class="gp">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">MyICModel</span><span class="p">(</span><span class="n">BaseMultiprocessDiffusionModel</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">run_single_trial</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="gp">... </span>        <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">random_seed</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">activated</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">current</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">frequency</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span>
+<span class="gp">...</span>
+<span class="gp">... </span>        <span class="k">while</span> <span class="n">current</span><span class="p">:</span>
+<span class="gp">... </span>            <span class="n">new_active</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="gp">... </span>            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">current</span><span class="p">:</span>
+<span class="gp">... </span>                <span class="k">for</span> <span class="n">neighbor</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">out_neighbors_with_weights</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<span class="gp">... </span>                    <span class="k">if</span> <span class="n">neighbor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">activated</span> <span class="ow">and</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">weight</span><span class="p">:</span>
+<span class="gp">... </span>                        <span class="n">activated</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+<span class="gp">... </span>                        <span class="n">new_active</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+<span class="gp">... </span>                        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="gp">... </span>                        <span class="n">frequency</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="gp">... </span>            <span class="n">current</span> <span class="o">=</span> <span class="n">new_active</span>
+<span class="gp">...</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">count</span><span class="p">,</span> <span class="n">activated</span><span class="p">,</span> <span class="n">frequency</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">MyICModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">avg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span><span class="n">mc_rounds</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">num_processes</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseMultiprocessDiffusionModel.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.__init__" title="Link to this definition"></a></dt>
+<dd><p>Initialize the diffusion model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_diffusion">
+<span class="sig-name descname"><span class="pre">run_monte_carlo_diffusion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mc_rounds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_processes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_progress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel.run_monte_carlo_diffusion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_diffusion" title="Link to this definition"></a></dt>
+<dd><p>Run Monte Carlo simulation and compute average influence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mc_rounds</strong> (<em>int</em>) – Number of Monte Carlo rounds; 1000-10000 is recommended.</p></li>
+<li><p><strong>num_processes</strong> (<em>int</em><em> | </em><em>None</em>) – Number of processes. Defaults to the number of CPU cores.</p></li>
+<li><p><strong>show_progress</strong> (<em>bool</em>) – Whether to show a progress bar (not implemented yet).</p></li>
+<li><p><strong>random_seed</strong> (<em>int</em><em> | </em><em>None</em>) – Random seed. Defaults to None (different results each run).</p></li>
+<li><p><strong>normalize</strong> (<em>bool</em>) – Whether to normalize the result (divide by the number of nodes). Defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average number of activated nodes. If normalize=True, returns the normalized influence ratio.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When the number of rounds is large (&gt;= num_processes * 10), multiprocess parallelism is enabled automatically.</p>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_with_frequency">
+<span class="sig-name descname"><span class="pre">run_monte_carlo_with_frequency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mc_rounds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_processes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel.run_monte_carlo_with_frequency"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_with_frequency" title="Link to this definition"></a></dt>
+<dd><p>Run Monte Carlo simulation and return average influence and activation frequencies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mc_rounds</strong> (<em>int</em>) – Number of Monte Carlo rounds; 1000-10000 is recommended.</p></li>
+<li><p><strong>num_processes</strong> (<em>int</em><em> | </em><em>None</em>) – Number of processes. Defaults to the number of CPU cores.</p></li>
+<li><p><strong>random_seed</strong> (<em>int</em><em> | </em><em>None</em>) – Random seed. Defaults to None (different results each run).</p></li>
+<li><p><strong>normalize</strong> (<em>bool</em>) – Whether to normalize the result (divide by the number of nodes). Defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>A two-element tuple:</dt><dd><ul class="simple">
+<li><p>Average number of activated nodes. If normalize=True, returns the normalized influence ratio.</p></li>
+<li><p>Activation frequency list for each node</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[float, List[int]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_single_trial">
+<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">run_single_trial</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel.run_single_trial"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_single_trial" title="Link to this definition"></a></dt>
+<dd><p>Run a single diffusion trial.</p>
+<p>Subclasses must override this method to implement custom diffusion logic.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>seeds</strong> (<em>List</em><em>[</em><em>int</em><em>]</em>) – List of initial seed nodes.</p></li>
+<li><p><strong>random_seed</strong> (<em>int</em>) – Random seed used to make results reproducible.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>A three-element tuple:</dt><dd><ul class="simple">
+<li><p>Total number of activated nodes</p></li>
+<li><p>Set of activated nodes</p></li>
+<li><p>Activation frequency list for each node</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[int, Set[int], List[int]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.BaseMultiprocessDiffusionModel.set_seeds">
+<span class="sig-name descname"><span class="pre">set_seeds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel.set_seeds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.set_seeds" title="Link to this definition"></a></dt>
+<dd><p>Set the seed node set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – New set of seed nodes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.IndependentCascadeModel">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pynetim.diffusion_model.</span></span><span class="sig-name descname"><span class="pre">IndependentCascadeModel</span></span><a class="headerlink" href="#pynetim.diffusion_model.IndependentCascadeModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.IndependentCascadeModel.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><span class="pre">IMGraph</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_activated</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_activation_frequency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.IndependentCascadeModel.__init__" title="Link to this definition"></a></dt>
+<dd><p>Construct the Independent Cascade model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> – Graph object.</p></li>
+<li><p><strong>seeds</strong> – Initial seed node set.</p></li>
+<li><p><strong>record_activated</strong> – Whether to record activated nodes, defaults to False.</p></li>
+<li><p><strong>record_activation_frequency</strong> – Whether to record activation frequency, defaults to False.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.IndependentCascadeModel.get_activated_nodes">
+<span class="sig-name descname"><span class="pre">get_activated_nodes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pynetim.diffusion_model.IndependentCascadeModel.get_activated_nodes" title="Link to this definition"></a></dt>
+<dd><p>Get the set of activated nodes from the last simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Set of activated nodes. Only valid when record_activated is True.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Set[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.IndependentCascadeModel.get_activation_frequency">
+<span class="sig-name descname"><span class="pre">get_activation_frequency</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pynetim.diffusion_model.IndependentCascadeModel.get_activation_frequency" title="Link to this definition"></a></dt>
+<dd><p>Get the activation frequency of each node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List of activation frequencies, where index i is the number of times node i was activated.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>List[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.IndependentCascadeModel.run_monte_carlo_diffusion">
+<span class="sig-name descname"><span class="pre">run_monte_carlo_diffusion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mc_rounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_multithread</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_threads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.IndependentCascadeModel.run_monte_carlo_diffusion" title="Link to this definition"></a></dt>
+<dd><p>Run Monte Carlo simulation to compute the average influence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mc_rounds</strong> – Number of Monte Carlo simulation rounds, 1000-10000 is recommended.</p></li>
+<li><p><strong>random_seed</strong> – Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.</p></li>
+<li><p><strong>use_multithread</strong> – Whether to enable multithreading, defaults to False.</p></li>
+<li><p><strong>num_threads</strong> – Number of threads, must be greater than 0 when use_multithread=True.</p></li>
+<li><p><strong>normalize</strong> – Whether to normalize the result (divide by the number of graph nodes), defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average number of activated nodes. If normalize=True, returns the normalized influence ratio.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Raised when use_multithread=True but num_threads &lt;= 0.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.IndependentCascadeModel.run_single_simulation">
+<span class="sig-name descname"><span class="pre">run_single_simulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.IndependentCascadeModel.run_single_simulation" title="Link to this definition"></a></dt>
+<dd><p>Run a single diffusion simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>random_seed</strong> – Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of nodes activated in this simulation.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.IndependentCascadeModel.set_record_activated">
+<span class="sig-name descname"><span class="pre">set_record_activated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.IndependentCascadeModel.set_record_activated" title="Link to this definition"></a></dt>
+<dd><p>Enable or disable recording of activated nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> – Whether to record activated nodes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.IndependentCascadeModel.set_record_activation_frequency">
+<span class="sig-name descname"><span class="pre">set_record_activation_frequency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.IndependentCascadeModel.set_record_activation_frequency" title="Link to this definition"></a></dt>
+<dd><p>Enable or disable recording of activation frequency.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> – Whether to record activation frequency.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.IndependentCascadeModel.set_seeds">
+<span class="sig-name descname"><span class="pre">set_seeds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_seeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.IndependentCascadeModel.set_seeds" title="Link to this definition"></a></dt>
+<dd><p>Update the seed node set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>new_seeds</strong> – New seed node set.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.LinearThresholdModel">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pynetim.diffusion_model.</span></span><span class="sig-name descname"><span class="pre">LinearThresholdModel</span></span><a class="headerlink" href="#pynetim.diffusion_model.LinearThresholdModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.LinearThresholdModel.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><span class="pre">IMGraph</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta_l</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta_h</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_activated</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_activation_frequency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.LinearThresholdModel.__init__" title="Link to this definition"></a></dt>
+<dd><p>Construct the Linear Threshold model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> – Graph object.</p></li>
+<li><p><strong>seeds</strong> – Initial seed node set.</p></li>
+<li><p><strong>theta_l</strong> – Lower bound of the threshold, defaults to 0.0.</p></li>
+<li><p><strong>theta_h</strong> – Upper bound of the threshold, defaults to 1.0.</p></li>
+<li><p><strong>record_activated</strong> – Whether to record activated nodes, defaults to False.</p></li>
+<li><p><strong>record_activation_frequency</strong> – Whether to record activation frequency, defaults to False.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.LinearThresholdModel.get_activated_nodes">
+<span class="sig-name descname"><span class="pre">get_activated_nodes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pynetim.diffusion_model.LinearThresholdModel.get_activated_nodes" title="Link to this definition"></a></dt>
+<dd><p>Get the set of activated nodes from the last simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Set of activated nodes. Only valid when record_activated is True.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Set[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.LinearThresholdModel.get_activation_frequency">
+<span class="sig-name descname"><span class="pre">get_activation_frequency</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pynetim.diffusion_model.LinearThresholdModel.get_activation_frequency" title="Link to this definition"></a></dt>
+<dd><p>Get the activation frequency of each node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List of activation frequencies, where index i is the number of times node i was activated.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>List[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.LinearThresholdModel.run_monte_carlo_diffusion">
+<span class="sig-name descname"><span class="pre">run_monte_carlo_diffusion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mc_rounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_multithread</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_threads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.LinearThresholdModel.run_monte_carlo_diffusion" title="Link to this definition"></a></dt>
+<dd><p>Run Monte Carlo simulation to compute the average influence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mc_rounds</strong> – Number of Monte Carlo simulation rounds, 1000-10000 is recommended.</p></li>
+<li><p><strong>random_seed</strong> – Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.</p></li>
+<li><p><strong>use_multithread</strong> – Whether to enable multithreading, defaults to False.</p></li>
+<li><p><strong>num_threads</strong> – Number of threads, must be greater than 0 when use_multithread=True.</p></li>
+<li><p><strong>normalize</strong> – Whether to normalize the result (divide by the number of graph nodes), defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average number of activated nodes. If normalize=True, returns the normalized influence ratio.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Raised when use_multithread=True but num_threads &lt;= 0.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.LinearThresholdModel.run_single_simulation">
+<span class="sig-name descname"><span class="pre">run_single_simulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.LinearThresholdModel.run_single_simulation" title="Link to this definition"></a></dt>
+<dd><p>Run a single diffusion simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>random_seed</strong> – Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of nodes activated in this simulation.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.LinearThresholdModel.set_record_activated">
+<span class="sig-name descname"><span class="pre">set_record_activated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.LinearThresholdModel.set_record_activated" title="Link to this definition"></a></dt>
+<dd><p>Enable or disable recording of activated nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> – Whether to record activated nodes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.LinearThresholdModel.set_record_activation_frequency">
+<span class="sig-name descname"><span class="pre">set_record_activation_frequency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.LinearThresholdModel.set_record_activation_frequency" title="Link to this definition"></a></dt>
+<dd><p>Enable or disable recording of activation frequency.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> – Whether to record activation frequency.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.LinearThresholdModel.set_seeds">
+<span class="sig-name descname"><span class="pre">set_seeds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_seeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.LinearThresholdModel.set_seeds" title="Link to this definition"></a></dt>
+<dd><p>Update the seed node set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>new_seeds</strong> – New seed node set.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pynetim.diffusion_model.</span></span><span class="sig-name descname"><span class="pre">PyDiffusionModelBase</span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><span class="pre">IMGraph</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">py_override</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_activated</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_activation_frequency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.__init__" title="Link to this definition"></a></dt>
+<dd><p>Construct the Python-compatible diffusion model base class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> – Graph object.</p></li>
+<li><p><strong>seeds</strong> – Initial seed node set.</p></li>
+<li><p><strong>py_override</strong> – Python override object, defaults to None.</p></li>
+<li><p><strong>record_activated</strong> – Whether to record activated nodes, defaults to False.</p></li>
+<li><p><strong>record_activation_frequency</strong> – Whether to record activation frequency, defaults to False.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.get_activated_nodes">
+<span class="sig-name descname"><span class="pre">get_activated_nodes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.get_activated_nodes" title="Link to this definition"></a></dt>
+<dd><p>Get the set of activated nodes from the last simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Set of activated nodes.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Set[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.get_activation_frequency">
+<span class="sig-name descname"><span class="pre">get_activation_frequency</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.get_activation_frequency" title="Link to this definition"></a></dt>
+<dd><p>Get the activation frequency of each node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List of activation frequencies.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>List[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.get_py_override">
+<span class="sig-name descname"><span class="pre">get_py_override</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.get_py_override" title="Link to this definition"></a></dt>
+<dd><p>Get the Python override object.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Python override object.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>object</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.graph">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">graph</span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.graph" title="Link to this definition"></a></dt>
+<dd><p>Get the graph object.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.run_monte_carlo_diffusion">
+<span class="sig-name descname"><span class="pre">run_monte_carlo_diffusion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mc_rounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_multithread</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_threads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.run_monte_carlo_diffusion" title="Link to this definition"></a></dt>
+<dd><p>Run Monte Carlo simulation to compute the average influence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mc_rounds</strong> – Number of Monte Carlo simulation rounds, 1000-10000 is recommended.</p></li>
+<li><p><strong>random_seed</strong> – Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.</p></li>
+<li><p><strong>use_multithread</strong> – Whether to enable multithreading, defaults to False.</p></li>
+<li><p><strong>num_threads</strong> – Number of threads, must be greater than 0 when use_multithread=True.</p></li>
+<li><p><strong>normalize</strong> – Whether to normalize the result (divide by the number of graph nodes), defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average number of activated nodes. If normalize=True, returns the normalized influence ratio.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Raised when use_multithread=True but num_threads &lt;= 0.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>In multithreaded mode, execution is limited by the Python GIL and cannot truly run in parallel.
+Consider using BaseMultiprocessDiffusionModel for true parallel computation.</p>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.run_single_simulation">
+<span class="sig-name descname"><span class="pre">run_single_simulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.run_single_simulation" title="Link to this definition"></a></dt>
+<dd><p>Run a single diffusion simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>random_seed</strong> – Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of nodes activated in this simulation.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.set_py_override">
+<span class="sig-name descname"><span class="pre">set_py_override</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.set_py_override" title="Link to this definition"></a></dt>
+<dd><p>Set the Python override object.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>obj</strong> – Python override object used for custom diffusion logic.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.set_record_activated">
+<span class="sig-name descname"><span class="pre">set_record_activated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.set_record_activated" title="Link to this definition"></a></dt>
+<dd><p>Enable or disable recording of activated nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> – Whether to record activated nodes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.set_record_activation_frequency">
+<span class="sig-name descname"><span class="pre">set_record_activation_frequency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.set_record_activation_frequency" title="Link to this definition"></a></dt>
+<dd><p>Enable or disable recording of activation frequency.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> – Whether to record activation frequency.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.PyDiffusionModelBase.set_seeds">
+<span class="sig-name descname"><span class="pre">set_seeds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_seeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.PyDiffusionModelBase.set_seeds" title="Link to this definition"></a></dt>
+<dd><p>Update the seed node set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>new_seeds</strong> – New seed node set.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pynetim.diffusion_model.</span></span><span class="sig-name descname"><span class="pre">SusceptibleInfectedModel</span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><span class="pre">IMGraph</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_activated</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_activation_frequency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel.__init__" title="Link to this definition"></a></dt>
+<dd><p>Construct the SI model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> – Graph object.</p></li>
+<li><p><strong>seeds</strong> – Initial infected node set.</p></li>
+<li><p><strong>beta</strong> – Infection probability, must be in the range (0, 1].</p></li>
+<li><p><strong>max_steps</strong> – Maximum number of diffusion steps; 0 means unlimited, defaults to 0.</p></li>
+<li><p><strong>record_activated</strong> – Whether to record infected nodes, defaults to False.</p></li>
+<li><p><strong>record_activation_frequency</strong> – Whether to record infection frequency, defaults to False.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel.get_activated_nodes">
+<span class="sig-name descname"><span class="pre">get_activated_nodes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel.get_activated_nodes" title="Link to this definition"></a></dt>
+<dd><p>Get the set of infected nodes from the last simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Set of infected nodes. Only valid when record_activated is True.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Set[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel.get_activation_frequency">
+<span class="sig-name descname"><span class="pre">get_activation_frequency</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel.get_activation_frequency" title="Link to this definition"></a></dt>
+<dd><p>Get the infection frequency of each node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List of infection frequencies, where index i is the number of times node i was infected.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>List[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel.run_monte_carlo_diffusion">
+<span class="sig-name descname"><span class="pre">run_monte_carlo_diffusion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mc_rounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_multithread</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_threads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel.run_monte_carlo_diffusion" title="Link to this definition"></a></dt>
+<dd><p>Run Monte Carlo simulation to compute the average influence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mc_rounds</strong> – Number of Monte Carlo simulation rounds, 1000-10000 is recommended.</p></li>
+<li><p><strong>random_seed</strong> – Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.</p></li>
+<li><p><strong>use_multithread</strong> – Whether to enable multithreading, defaults to False.</p></li>
+<li><p><strong>num_threads</strong> – Number of threads, must be greater than 0 when use_multithread=True.</p></li>
+<li><p><strong>normalize</strong> – Whether to normalize the result (divide by the number of graph nodes), defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average number of infected nodes. If normalize=True, returns the normalized infection ratio.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Raised when use_multithread=True but num_threads &lt;= 0.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel.run_single_simulation">
+<span class="sig-name descname"><span class="pre">run_single_simulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel.run_single_simulation" title="Link to this definition"></a></dt>
+<dd><p>Run a single diffusion simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>random_seed</strong> – Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of nodes infected in this simulation.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel.set_beta">
+<span class="sig-name descname"><span class="pre">set_beta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel.set_beta" title="Link to this definition"></a></dt>
+<dd><p>Set the infection probability.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>beta</strong> – Infection probability, must be in the range (0, 1].</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel.set_max_steps">
+<span class="sig-name descname"><span class="pre">set_max_steps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel.set_max_steps" title="Link to this definition"></a></dt>
+<dd><p>Set the maximum number of diffusion steps.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>max_steps</strong> – Maximum number of diffusion steps.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel.set_record_activated">
+<span class="sig-name descname"><span class="pre">set_record_activated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel.set_record_activated" title="Link to this definition"></a></dt>
+<dd><p>Enable or disable recording of infected nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> – Whether to record infected nodes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel.set_record_activation_frequency">
+<span class="sig-name descname"><span class="pre">set_record_activation_frequency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel.set_record_activation_frequency" title="Link to this definition"></a></dt>
+<dd><p>Enable or disable recording of infection frequency.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> – Whether to record infection frequency.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedModel.set_seeds">
+<span class="sig-name descname"><span class="pre">set_seeds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_seeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedModel.set_seeds" title="Link to this definition"></a></dt>
+<dd><p>Update the seed node set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>new_seeds</strong> – New seed node set.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pynetim.diffusion_model.</span></span><span class="sig-name descname"><span class="pre">SusceptibleInfectedRecoveredModel</span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><span class="pre">IMGraph</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_activated</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_activation_frequency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.__init__" title="Link to this definition"></a></dt>
+<dd><p>Construct the SIR model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> – Graph object.</p></li>
+<li><p><strong>seeds</strong> – Initial infected node set.</p></li>
+<li><p><strong>beta</strong> – Infection probability, must be in the range (0, 1].</p></li>
+<li><p><strong>gamma</strong> – Recovery probability, must be in the range (0, 1].</p></li>
+<li><p><strong>record_activated</strong> – Whether to record infected/recovered nodes, defaults to False.</p></li>
+<li><p><strong>record_activation_frequency</strong> – Whether to record infection/recovery frequency, defaults to False.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.get_activated_nodes">
+<span class="sig-name descname"><span class="pre">get_activated_nodes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.get_activated_nodes" title="Link to this definition"></a></dt>
+<dd><p>Get the set of infected nodes from the last simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Set of infected nodes. Only valid when record_activated is True.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Set[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.get_activation_frequency">
+<span class="sig-name descname"><span class="pre">get_activation_frequency</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.get_activation_frequency" title="Link to this definition"></a></dt>
+<dd><p>Get the infection frequency of each node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List of infection frequencies, where index i is the number of times node i was infected.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>List[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.run_monte_carlo_diffusion">
+<span class="sig-name descname"><span class="pre">run_monte_carlo_diffusion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mc_rounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_multithread</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_threads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.run_monte_carlo_diffusion" title="Link to this definition"></a></dt>
+<dd><p>Run Monte Carlo simulation to compute the average influence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mc_rounds</strong> – Number of Monte Carlo simulation rounds, 1000-10000 is recommended.</p></li>
+<li><p><strong>random_seed</strong> – Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.</p></li>
+<li><p><strong>use_multithread</strong> – Whether to enable multithreading, defaults to False.</p></li>
+<li><p><strong>num_threads</strong> – Number of threads, must be greater than 0 when use_multithread=True.</p></li>
+<li><p><strong>normalize</strong> – Whether to normalize the result (divide by the number of graph nodes), defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average number of infected nodes. If normalize=True, returns the normalized infection ratio.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Raised when use_multithread=True but num_threads &lt;= 0.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.run_single_simulation">
+<span class="sig-name descname"><span class="pre">run_single_simulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.run_single_simulation" title="Link to this definition"></a></dt>
+<dd><p>Run a single diffusion simulation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>random_seed</strong> – Random seed for reproducible results. If None, uses the global seed (if set) or a true random seed.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of nodes infected in this simulation.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_beta">
+<span class="sig-name descname"><span class="pre">set_beta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_beta" title="Link to this definition"></a></dt>
+<dd><p>Set the infection probability.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>beta</strong> – Infection probability, must be in the range (0, 1].</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_gamma">
+<span class="sig-name descname"><span class="pre">set_gamma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gamma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_gamma" title="Link to this definition"></a></dt>
+<dd><p>Set the recovery probability.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>gamma</strong> – Recovery probability, must be in the range (0, 1].</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_record_activated">
+<span class="sig-name descname"><span class="pre">set_record_activated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_record_activated" title="Link to this definition"></a></dt>
+<dd><p>Enable or disable recording of infected/recovered nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> – Whether to record infected/recovered nodes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_record_activation_frequency">
+<span class="sig-name descname"><span class="pre">set_record_activation_frequency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_record_activation_frequency" title="Link to this definition"></a></dt>
+<dd><p>Enable or disable recording of infection/recovery frequency.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> – Whether to record infection/recovery frequency.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_seeds">
+<span class="sig-name descname"><span class="pre">set_seeds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_seeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pynetim.diffusion_model.SusceptibleInfectedRecoveredModel.set_seeds" title="Link to this definition"></a></dt>
+<dd><p>Update the seed node set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>new_seeds</strong> – New seed node set.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<section id="module-pynetim.diffusion_model.base_callback_diffusion_model">
+<span id="custom-diffusion-models"></span><h2>Custom Diffusion Models<a class="headerlink" href="#module-pynetim.diffusion_model.base_callback_diffusion_model" title="Link to this heading"></a></h2>
+<p>Base class for custom diffusion models that support activation callbacks.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pynetim.diffusion_model.base_callback_diffusion_model.</span></span><span class="sig-name descname"><span class="pre">BaseCallbackDiffusionModel</span></span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_callback_diffusion_model.html#BaseCallbackDiffusionModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#pynetim.diffusion_model.PyDiffusionModelBase" title="pynetim.diffusion_model.py_diffusion_model_base.PyDiffusionModelBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">PyDiffusionModelBase</span></code></a></p>
+<p>Base class for custom diffusion models with C++ callbacks.</p>
+<p>Inherits from the C++ PyDiffusionModelBase and implements custom diffusion logic
+via callbacks. Works in single-threaded mode and is faster than a pure Python
+implementation. Multithreaded mode is limited by the Python GIL and cannot truly
+run in parallel.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel.graph">
+<span class="sig-name descname"><span class="pre">graph</span></span><a class="headerlink" href="#pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel.graph" title="Link to this definition"></a></dt>
+<dd><p>Graph object.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel.seeds">
+<span class="sig-name descname"><span class="pre">seeds</span></span><a class="headerlink" href="#pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel.seeds" title="Link to this definition"></a></dt>
+<dd><p>Set of seed nodes.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel.num_nodes">
+<span class="sig-name descname"><span class="pre">num_nodes</span></span><a class="headerlink" href="#pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel.num_nodes" title="Link to this definition"></a></dt>
+<dd><p>Number of nodes.</p>
+</dd></dl>
+
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.diffusion_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseCallbackDiffusionModel</span>
+<span class="gp">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">MyICModel</span><span class="p">(</span><span class="n">BaseCallbackDiffusionModel</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">run_single_trial</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="gp">... </span>        <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">random_seed</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">activated</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">current</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">frequency</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span>
+<span class="gp">...</span>
+<span class="gp">... </span>        <span class="k">while</span> <span class="n">current</span><span class="p">:</span>
+<span class="gp">... </span>            <span class="n">new_active</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="gp">... </span>            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">current</span><span class="p">:</span>
+<span class="gp">... </span>                <span class="k">for</span> <span class="n">neighbor</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">out_neighbors</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<span class="gp">... </span>                    <span class="k">if</span> <span class="n">neighbor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">activated</span> <span class="ow">and</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">weight</span><span class="p">:</span>
+<span class="gp">... </span>                        <span class="n">activated</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+<span class="gp">... </span>                        <span class="n">new_active</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+<span class="gp">... </span>                        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="gp">... </span>                        <span class="n">frequency</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="gp">... </span>            <span class="n">current</span> <span class="o">=</span> <span class="n">new_active</span>
+<span class="gp">...</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">count</span><span class="p">,</span> <span class="n">activated</span><span class="p">,</span> <span class="n">frequency</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">MyICModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">avg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span><span class="n">mc_rounds</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel.run_single_trial">
+<span class="sig-name descname"><span class="pre">run_single_trial</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_callback_diffusion_model.html#BaseCallbackDiffusionModel.run_single_trial"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.base_callback_diffusion_model.BaseCallbackDiffusionModel.run_single_trial" title="Link to this definition"></a></dt>
+<dd><p>Run a single diffusion trial.</p>
+<p>Subclasses must override this method to implement custom diffusion logic.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>seeds</strong> (<em>List</em><em>[</em><em>int</em><em>]</em>) – List of initial seed nodes.</p></li>
+<li><p><strong>random_seed</strong> (<em>int</em>) – Random seed used to make results reproducible.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>A three-element tuple:</dt><dd><ul class="simple">
+<li><p>Total number of activated nodes</p></li>
+<li><p>Set of activated nodes</p></li>
+<li><p>Activation frequency list for each node</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[int, Set[int], List[int]]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>NotImplementedError</strong> – Raised when a subclass does not implement this method.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This method is called back from the C++ layer, so its signature must stay consistent.</p>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-pynetim.diffusion_model.base_multiprocess_diffusion_model">Base class for multiprocess custom diffusion models.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pynetim.diffusion_model.base_multiprocess_diffusion_model.</span></span><span class="sig-name descname"><span class="pre">BaseMultiprocessDiffusionModel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></p>
+<p>Base class for multiprocess custom diffusion models.</p>
+<p>A pure Python implementation that uses multiprocessing for true parallel
+computation. Not limited by the Python GIL, so multiple processes can
+genuinely speed up execution. Suitable for large-scale simulations and
+custom models that need parallel acceleration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>)</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.graph">
+<span class="sig-name descname"><span class="pre">graph</span></span><a class="headerlink" href="#pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.graph" title="Link to this definition"></a></dt>
+<dd><p>Graph object.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.seeds">
+<span class="sig-name descname"><span class="pre">seeds</span></span><a class="headerlink" href="#pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.seeds" title="Link to this definition"></a></dt>
+<dd><p>Set of seed nodes.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.num_nodes">
+<span class="sig-name descname"><span class="pre">num_nodes</span></span><a class="headerlink" href="#pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.num_nodes" title="Link to this definition"></a></dt>
+<dd><p>Number of nodes.</p>
+</dd></dl>
+
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.diffusion_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMultiprocessDiffusionModel</span>
+<span class="gp">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">MyICModel</span><span class="p">(</span><span class="n">BaseMultiprocessDiffusionModel</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">run_single_trial</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="gp">... </span>        <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">random_seed</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">activated</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">current</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">frequency</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span>
+<span class="gp">...</span>
+<span class="gp">... </span>        <span class="k">while</span> <span class="n">current</span><span class="p">:</span>
+<span class="gp">... </span>            <span class="n">new_active</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="gp">... </span>            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">current</span><span class="p">:</span>
+<span class="gp">... </span>                <span class="k">for</span> <span class="n">neighbor</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">out_neighbors_with_weights</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<span class="gp">... </span>                    <span class="k">if</span> <span class="n">neighbor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">activated</span> <span class="ow">and</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">weight</span><span class="p">:</span>
+<span class="gp">... </span>                        <span class="n">activated</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+<span class="gp">... </span>                        <span class="n">new_active</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+<span class="gp">... </span>                        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="gp">... </span>                        <span class="n">frequency</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="gp">... </span>            <span class="n">current</span> <span class="o">=</span> <span class="n">new_active</span>
+<span class="gp">...</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">count</span><span class="p">,</span> <span class="n">activated</span><span class="p">,</span> <span class="n">frequency</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">MyICModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">avg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span><span class="n">mc_rounds</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">num_processes</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.__init__" title="Link to this definition"></a></dt>
+<dd><p>Initialize the diffusion model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_diffusion">
+<span class="sig-name descname"><span class="pre">run_monte_carlo_diffusion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mc_rounds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_processes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_progress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel.run_monte_carlo_diffusion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_diffusion" title="Link to this definition"></a></dt>
+<dd><p>Run Monte Carlo simulation and compute average influence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mc_rounds</strong> (<em>int</em>) – Number of Monte Carlo rounds; 1000-10000 is recommended.</p></li>
+<li><p><strong>num_processes</strong> (<em>int</em><em> | </em><em>None</em>) – Number of processes. Defaults to the number of CPU cores.</p></li>
+<li><p><strong>show_progress</strong> (<em>bool</em>) – Whether to show a progress bar (not implemented yet).</p></li>
+<li><p><strong>random_seed</strong> (<em>int</em><em> | </em><em>None</em>) – Random seed. Defaults to None (different results each run).</p></li>
+<li><p><strong>normalize</strong> (<em>bool</em>) – Whether to normalize the result (divide by the number of nodes). Defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average number of activated nodes. If normalize=True, returns the normalized influence ratio.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When the number of rounds is large (&gt;= num_processes * 10), multiprocess parallelism is enabled automatically.</p>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_with_frequency">
+<span class="sig-name descname"><span class="pre">run_monte_carlo_with_frequency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mc_rounds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_processes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel.run_monte_carlo_with_frequency"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_with_frequency" title="Link to this definition"></a></dt>
+<dd><p>Run Monte Carlo simulation and return average influence and activation frequencies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mc_rounds</strong> (<em>int</em>) – Number of Monte Carlo rounds; 1000-10000 is recommended.</p></li>
+<li><p><strong>num_processes</strong> (<em>int</em><em> | </em><em>None</em>) – Number of processes. Defaults to the number of CPU cores.</p></li>
+<li><p><strong>random_seed</strong> (<em>int</em><em> | </em><em>None</em>) – Random seed. Defaults to None (different results each run).</p></li>
+<li><p><strong>normalize</strong> (<em>bool</em>) – Whether to normalize the result (divide by the number of nodes). Defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>A two-element tuple:</dt><dd><ul class="simple">
+<li><p>Average number of activated nodes. If normalize=True, returns the normalized influence ratio.</p></li>
+<li><p>Activation frequency list for each node</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[float, List[int]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.run_single_trial">
+<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">run_single_trial</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel.run_single_trial"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.run_single_trial" title="Link to this definition"></a></dt>
+<dd><p>Run a single diffusion trial.</p>
+<p>Subclasses must override this method to implement custom diffusion logic.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>seeds</strong> (<em>List</em><em>[</em><em>int</em><em>]</em>) – List of initial seed nodes.</p></li>
+<li><p><strong>random_seed</strong> (<em>int</em>) – Random seed used to make results reproducible.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>A three-element tuple:</dt><dd><ul class="simple">
+<li><p>Total number of activated nodes</p></li>
+<li><p>Set of activated nodes</p></li>
+<li><p>Activation frequency list for each node</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[int, Set[int], List[int]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.set_seeds">
+<span class="sig-name descname"><span class="pre">set_seeds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/diffusion_model/base_multiprocess_diffusion_model.html#BaseMultiprocessDiffusionModel.set_seeds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.diffusion_model.base_multiprocess_diffusion_model.BaseMultiprocessDiffusionModel.set_seeds" title="Link to this definition"></a></dt>
+<dd><p>Set the seed node set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – New set of seed nodes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="graph.html" class="btn btn-neutral float-left" title="Graph Module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="algorithms.html" class="btn btn-neutral float-right" title="Algorithms Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhang Kaijing.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

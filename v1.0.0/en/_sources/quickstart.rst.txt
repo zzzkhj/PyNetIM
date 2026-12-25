@@ -1,0 +1,128 @@
+Quick Start
+===========
+
+Basic Usage
+-----------
+
+Create a Graph
+~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim import IMGraph
+
+    # Create from an edge list (uniform weight)
+    edges = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)]
+    graph = IMGraph(edges, weights=0.3)
+
+    # Specify a weight for each edge
+    weights = [0.1, 0.2, 0.15, 0.25, 0.3]
+    graph = IMGraph(edges, weights=weights)
+
+    # Query neighbors
+    for neighbor, weight in graph.out_neighbors_with_weights(0):
+        print(f"Neighbor: {neighbor}, Weight: {weight}")
+
+Select Seed Nodes
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim import IMGraph, IMMAlgorithm
+
+    # Create a graph
+    graph = IMGraph(edges, weights=0.3)
+
+    # Use the IMM algorithm
+    imm = IMMAlgorithm(graph, model='IC', epsilon=0.5)
+    seeds = imm.run(k=10)
+    print(f"Seed nodes: {seeds}")
+
+Evaluate Influence
+~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim import IndependentCascadeModel
+
+    # Create a diffusion model
+    model = IndependentCascadeModel(graph, seeds)
+
+    # Single simulation
+    count = model.run_single_simulation()
+
+    # Monte Carlo simulation (multithreaded)
+    avg_influence = model.run_monte_carlo_diffusion(
+        1000, use_multithread=True, num_threads=4
+    )
+    print(f"Average influence: {avg_influence:.2f}")
+
+Algorithm Selection Guide
+-------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Scenario
+     - Recommended Algorithm
+     - Reason
+   * - Large-scale graphs
+     - IMMAlgorithm
+     - Low time complexity, high accuracy
+   * - Needs accuracy guarantees
+     - OPIMCAlgorithm
+     - Provable approximation guarantee
+   * - Fast prototyping
+     - DegreeDiscountAlgorithm
+     - Fastest
+   * - Deep learning research
+     - SIMBAAlgorithm / IMInfectorAlgorithm / GATSHAlgorithm
+     - Learning-based influence estimation and seed selection
+   * - Deep reinforcement learning
+     - ToupleGDDAlgorithm / BiGDNAlgorithm / CoreQAlgorithm / TCQAlgorithm
+     - Graph neural networks + reinforcement learning
+
+Diffusion Model Selection
+-------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Model
+     - Description
+     - Use Case
+   * - IndependentCascadeModel
+     - Independent Cascade model
+     - Social network diffusion
+   * - LinearThresholdModel
+     - Linear Threshold model
+     - Opinion diffusion
+   * - SusceptibleInfectedModel
+     - SI model
+     - Epidemic diffusion
+   * - SusceptibleInfectedRecoveredModel
+     - SIR model
+     - Epidemic diffusion (with recovery)
+
+Complete Example
+----------------
+
+.. code-block:: python
+
+    from pynetim import IMGraph, IndependentCascadeModel, IMMAlgorithm
+
+    # 1. Create a graph
+    edges = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)]
+    graph = IMGraph(edges, weights=0.3)
+
+    # 2. Select seed nodes
+    imm = IMMAlgorithm(graph, model='IC', epsilon=0.5)
+    seeds = imm.run(k=2)
+    print(f"Seed nodes: {seeds}")
+
+    # 3. Evaluate influence
+    model = IndependentCascadeModel(graph, set(seeds))
+    avg_influence = model.run_monte_carlo_diffusion(
+        1000, use_multithread=True, num_threads=4
+    )
+    print(f"Average influence: {avg_influence:.2f}")

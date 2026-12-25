@@ -1,0 +1,358 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visualization Module &mdash; PyNetIM 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon_32.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Timing" href="timing.html" />
+    <link rel="prev" title="Evaluation Metrics" href="evaluation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyNetIM
+              <img src="../_static/icon.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<div class="version-selector" style="padding: 12px 15px; margin-top: -10px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Version</label>
+    <select id="version-select" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; cursor: pointer; color: #24292e; font-weight: 500;">
+<option value="v0.5.3">v0.5.3</option><option value="v0.5.4">v0.5.4</option><option value="v0.5.5">v0.5.5</option><option value="v1.0.0">v1.0.0 (latest)</option>
+    </select>
+</div>
+<div class="language-selector" style="padding: 0 15px 12px; margin-top: -4px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Language</label>
+    <a id="language-switch" href="#" style="display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; font-weight: 600; color: #2980b9; text-decoration: none; cursor: pointer;">中文</a>
+</div>
+<script>
+(function() {
+    var select = document.getElementById('version-select');
+    
+    // 获取当前版本并设置选中状态
+    var currentPath = window.location.pathname;
+    var versionMatch = currentPath.match(/\/v([\d.]+)\//);
+    if (versionMatch) {
+        var currentVersion = 'v' + versionMatch[1];
+        for (var i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === currentVersion) {
+                select.options[i].selected = true;
+                break;
+            }
+        }
+    }
+    
+    // 版本切换
+    select.addEventListener('change', function() {
+        var targetVersion = this.value;
+        var currentPath = window.location.pathname;
+        
+        // 获取基础路径（去掉版本号部分）
+        var basePath;
+        var match = currentPath.match(/\/v([\d.]+)\//);
+        if (match) {
+            // 如果当前在版本目录中，去掉版本号部分
+            basePath = currentPath.split('/v' + match[1] + '/')[0];
+        } else {
+            // 如果不在版本目录中，使用当前路径
+            basePath = currentPath.substring(0, currentPath.lastIndexOf('/'));
+        }
+        
+        // 构建新路径
+        var newPath = basePath + '/' + targetVersion + '/';
+        
+        console.log('版本切换:', {
+            currentPath: currentPath,
+            targetVersion: targetVersion,
+            basePath: basePath,
+            newPath: newPath
+        });
+        
+        // 跳转到新版本
+        window.location.href = newPath;
+    });
+})();
+</script>
+<script>
+(function() {
+    var link = document.getElementById('language-switch');
+    if (!link) return;
+    var path = window.location.pathname;
+    var versionMatch = path.match(/\/v(\d+)\.(\d+)\.(\d+)\//);
+    if (!versionMatch || parseInt(versionMatch[1], 10) < 1) {
+        link.style.display = 'none';
+        return;
+    }
+    var isEnglish = /\/en(\/|$)/.test(path);
+    link.textContent = isEnglish ? '中文' : 'English';
+    link.addEventListener('click', function(event) {
+        event.preventDefault();
+        var target;
+        if (isEnglish) {
+            target = path.replace(/\/en(\/|$)/, '$1');
+        } else {
+            target = path.replace(/(\/v[\d.]+\/)(.*)$/, '$1en/$2');
+        }
+        window.location.href = target;
+    });
+})();
+</script>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage.html">Usage Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmark.html">Performance and Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Project Structure and Development Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="graph.html">Graph Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="diffusion_model.html">Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithms.html">Algorithms Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="evaluation.html">Evaluation Metrics</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Visualization Module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.visualization.plot_diffusion"><code class="docutils literal notranslate"><span class="pre">plot_diffusion()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.visualization.plot_graph"><code class="docutils literal notranslate"><span class="pre">plot_graph()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="embedding.html">Graph Embedding Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="weights.html">Weight Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="random.html">Random Seed Control</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Other</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyNetIM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Visualization Module</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/zzzkhj/PyNetIM/blob/main/docs/en/api/visualization.rst" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pynetim.visualization">
+<span id="visualization-module"></span><h1>Visualization Module<a class="headerlink" href="#module-pynetim.visualization" title="Link to this heading"></a></h1>
+<p>Visualization utilities for influence maximization graphs and diffusion results.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.visualization.plot_diffusion">
+<span class="sig-prename descclassname"><span class="pre">pynetim.visualization.</span></span><span class="sig-name descname"><span class="pre">plot_diffusion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">activated_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frequencies</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'spring'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout_seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">42</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">80.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#d62728'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">activated_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#f28e2b'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inactive_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#c7c7c7'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edge_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#7f8c8d'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edge_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edge_alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#222222'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label_fontsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">figsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(8.0,</span> <span class="pre">6.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">150</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/visualization/plotting.html#plot_diffusion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.visualization.plot_diffusion" title="Link to this definition"></a></dt>
+<dd><p>Plot seed, activated, and inactive nodes of a diffusion result.</p>
+<p>Seed nodes are drawn with <code class="docutils literal notranslate"><span class="pre">seed_color</span></code>, activated non-seed nodes with
+<code class="docutils literal notranslate"><span class="pre">activated_color</span></code>, and remaining nodes with <code class="docutils literal notranslate"><span class="pre">inactive_color</span></code>. Optional
+per-node activation frequencies can be supplied to scale node sizes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object to plot.</p></li>
+<li><p><strong>seeds</strong> (<em>Iterable</em><em>[</em><em>int</em><em>]</em>) – Seed node IDs used in the diffusion.</p></li>
+<li><p><strong>activated_nodes</strong> (<em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>) – Activated node IDs from a diffusion run. Nodes in both
+<code class="docutils literal notranslate"><span class="pre">seeds</span></code> and <code class="docutils literal notranslate"><span class="pre">activated_nodes</span></code> are treated as seeds. Defaults to None.</p></li>
+<li><p><strong>frequencies</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>None</em>) – Optional per-node activation frequencies used to scale node
+sizes. Must contain non-negative finite values. Defaults to None.</p></li>
+<li><p><strong>pos</strong> (<em>Mapping</em><em>[</em><em>int</em><em>, </em><em>Tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>]</em><em>] </em><em>| </em><em>None</em>) – Optional mapping from node IDs to <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code> coordinates. Defaults to None.</p></li>
+<li><p><strong>layout</strong> (<em>str</em>) – Layout name used when <code class="docutils literal notranslate"><span class="pre">pos</span></code> is None. Defaults to <code class="docutils literal notranslate"><span class="pre">'spring'</span></code>.</p></li>
+<li><p><strong>layout_seed</strong> (<em>int</em><em> | </em><em>None</em>) – Random seed for stochastic layouts. Defaults to 42.</p></li>
+<li><p><strong>node_size</strong> (<em>float</em><em> | </em><em>Sequence</em><em>[</em><em>float</em><em>]</em>) – Scalar node size or a sequence of per-node sizes. Defaults to 80.0.</p></li>
+<li><p><strong>seed_color</strong> (<em>str</em>) – Color used for seed nodes. Defaults to <code class="docutils literal notranslate"><span class="pre">'#d62728'</span></code>.</p></li>
+<li><p><strong>activated_color</strong> (<em>str</em>) – Color used for activated non-seed nodes. Defaults to
+<code class="docutils literal notranslate"><span class="pre">'#f28e2b'</span></code>.</p></li>
+<li><p><strong>inactive_color</strong> (<em>str</em>) – Color used for inactive nodes. Defaults to <code class="docutils literal notranslate"><span class="pre">'#c7c7c7'</span></code>.</p></li>
+<li><p><strong>seed_scale</strong> (<em>float</em>) – Size multiplier applied to seed nodes. Defaults to 1.8.</p></li>
+<li><p><strong>edge_color</strong> (<em>str</em>) – Edge color. Defaults to <code class="docutils literal notranslate"><span class="pre">'#7f8c8d'</span></code>.</p></li>
+<li><p><strong>edge_width</strong> (<em>float</em>) – Edge line width. Defaults to 0.8.</p></li>
+<li><p><strong>edge_alpha</strong> (<em>float</em>) – Edge transparency in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>. Defaults to 0.4.</p></li>
+<li><p><strong>labels</strong> (<em>bool</em><em> | </em><em>Iterable</em><em>[</em><em>int</em><em>]</em>) – Whether to show node labels. Defaults to False.</p></li>
+<li><p><strong>label_color</strong> (<em>str</em>) – Node label color. Defaults to <code class="docutils literal notranslate"><span class="pre">'#222222'</span></code>.</p></li>
+<li><p><strong>label_fontsize</strong> (<em>float</em>) – Node label font size. Defaults to 8.0.</p></li>
+<li><p><strong>legend</strong> (<em>bool</em>) – Whether to show a legend for the three node categories. Defaults
+to True.</p></li>
+<li><p><strong>title</strong> (<em>str</em><em> | </em><em>None</em>) – Optional axes title. Defaults to None.</p></li>
+<li><p><strong>ax</strong> (<em>Axes</em><em> | </em><em>None</em>) – Optional existing matplotlib axes to draw on. Defaults to None.</p></li>
+<li><p><strong>figsize</strong> (<em>Tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>]</em>) – Figure size in inches when creating a new figure. Defaults to
+<code class="docutils literal notranslate"><span class="pre">(8.0,</span> <span class="pre">6.0)</span></code>.</p></li>
+<li><p><strong>dpi</strong> (<em>int</em>) – Resolution used when saving the figure. Defaults to 150.</p></li>
+<li><p><strong>save_path</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em>) – Optional file path where the figure is saved. Defaults to None.</p></li>
+<li><p><strong>show</strong> (<em>bool</em>) – Whether to call <code class="docutils literal notranslate"><span class="pre">matplotlib.pyplot.show()</span></code>. Defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The matplotlib figure and axes containing the plot.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[Figure, Axes]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ImportError</strong> – If matplotlib is not installed.</p></li>
+<li><p><strong>TypeError</strong> – If any argument has an invalid type.</p></li>
+<li><p><strong>ValueError</strong> – If the graph is empty or any argument value is invalid.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span><span class="p">,</span> <span class="n">IndependentCascadeModel</span><span class="p">,</span> <span class="n">plot_diffusion</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">g</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)],</span> <span class="n">directed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">IndependentCascadeModel</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="p">{</span><span class="mi">0</span><span class="p">},</span> <span class="n">record_activated</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot_diffusion</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="p">{</span><span class="mi">0</span><span class="p">},</span> <span class="n">model</span><span class="o">.</span><span class="n">get_activated_nodes</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">&#39;diffusion.png&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.visualization.plot_graph">
+<span class="sig-prename descclassname"><span class="pre">pynetim.visualization.</span></span><span class="sig-name descname"><span class="pre">plot_graph</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_values</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'spring'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout_seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">42</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">80.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#4c72b0'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#d62728'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cmap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'viridis'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edge_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#7f8c8d'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edge_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edge_alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#222222'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label_fontsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colorbar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colorbar_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">figsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(8.0,</span> <span class="pre">6.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">150</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/visualization/plotting.html#plot_graph"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.visualization.plot_graph" title="Link to this definition"></a></dt>
+<dd><p>Plot an IMGraph, optionally highlighting seed nodes and node values.</p>
+<p>Nodes can be colored by a scalar value (for example, activation frequency,
+degree, or centrality) using <code class="docutils literal notranslate"><span class="pre">node_values</span></code>. Seed nodes are overlaid with
+<code class="docutils literal notranslate"><span class="pre">seed_color</span></code> and scaled by <code class="docutils literal notranslate"><span class="pre">seed_scale</span></code>. The function returns the
+matplotlib figure and axes for further customization.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object to plot.</p></li>
+<li><p><strong>seeds</strong> (<em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>) – Optional seed node IDs to highlight. Defaults to None.</p></li>
+<li><p><strong>node_values</strong> (<em>Sequence</em><em>[</em><em>float</em><em>] </em><em>| </em><em>Mapping</em><em>[</em><em>int</em><em>, </em><em>float</em><em>] </em><em>| </em><em>None</em>) – Optional per-node numeric values used for coloring. Accepts
+a sequence of length <code class="docutils literal notranslate"><span class="pre">graph.num_nodes</span></code> or a mapping from node IDs to
+values. Defaults to None.</p></li>
+<li><p><strong>pos</strong> (<em>Mapping</em><em>[</em><em>int</em><em>, </em><em>Tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>]</em><em>] </em><em>| </em><em>None</em>) – Optional mapping from node IDs to <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code> coordinates. If omitted,
+coordinates are computed with <code class="docutils literal notranslate"><span class="pre">layout</span></code>. Defaults to None.</p></li>
+<li><p><strong>layout</strong> (<em>str</em>) – Layout name used when <code class="docutils literal notranslate"><span class="pre">pos</span></code> is None. Supports <code class="docutils literal notranslate"><span class="pre">'spring'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'circular'</span></code>, <code class="docutils literal notranslate"><span class="pre">'kamada_kawai'</span></code>, <code class="docutils literal notranslate"><span class="pre">'shell'</span></code>, <code class="docutils literal notranslate"><span class="pre">'spectral'</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">'random'</span></code>. Defaults to <code class="docutils literal notranslate"><span class="pre">'spring'</span></code>.</p></li>
+<li><p><strong>layout_seed</strong> (<em>int</em><em> | </em><em>None</em>) – Random seed for stochastic layouts. Defaults to 42.</p></li>
+<li><p><strong>node_size</strong> (<em>float</em><em> | </em><em>Sequence</em><em>[</em><em>float</em><em>]</em>) – Scalar node size or a sequence of per-node sizes. Defaults to 80.0.</p></li>
+<li><p><strong>node_color</strong> (<em>Any</em>) – Color for non-seed nodes when <code class="docutils literal notranslate"><span class="pre">node_values</span></code> is None. Defaults
+to <code class="docutils literal notranslate"><span class="pre">'#4c72b0'</span></code>.</p></li>
+<li><p><strong>seed_color</strong> (<em>str</em>) – Color used for seed nodes. Defaults to <code class="docutils literal notranslate"><span class="pre">'#d62728'</span></code>.</p></li>
+<li><p><strong>seed_scale</strong> (<em>float</em>) – Size multiplier applied to seed nodes. Defaults to 1.8.</p></li>
+<li><p><strong>cmap</strong> (<em>str</em>) – Matplotlib colormap name used for <code class="docutils literal notranslate"><span class="pre">node_values</span></code>. Defaults to
+<code class="docutils literal notranslate"><span class="pre">'viridis'</span></code>.</p></li>
+<li><p><strong>edge_color</strong> (<em>str</em>) – Edge color. Defaults to <code class="docutils literal notranslate"><span class="pre">'#7f8c8d'</span></code>.</p></li>
+<li><p><strong>edge_width</strong> (<em>float</em>) – Edge line width. Defaults to 0.8.</p></li>
+<li><p><strong>edge_alpha</strong> (<em>float</em>) – Edge transparency in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>. Defaults to 0.4.</p></li>
+<li><p><strong>labels</strong> (<em>bool</em><em> | </em><em>Iterable</em><em>[</em><em>int</em><em>]</em>) – Whether to show node labels. <code class="docutils literal notranslate"><span class="pre">True</span></code> shows all nodes, an iterable
+shows selected nodes, and <code class="docutils literal notranslate"><span class="pre">False</span></code> hides labels. Defaults to False.</p></li>
+<li><p><strong>label_color</strong> (<em>str</em>) – Node label color. Defaults to <code class="docutils literal notranslate"><span class="pre">'#222222'</span></code>.</p></li>
+<li><p><strong>label_fontsize</strong> (<em>float</em>) – Node label font size. Defaults to 8.0.</p></li>
+<li><p><strong>title</strong> (<em>str</em><em> | </em><em>None</em>) – Optional axes title. Defaults to None.</p></li>
+<li><p><strong>colorbar</strong> (<em>bool</em>) – Whether to show a colorbar for <code class="docutils literal notranslate"><span class="pre">node_values</span></code>. Defaults to True.</p></li>
+<li><p><strong>colorbar_label</strong> (<em>str</em><em> | </em><em>None</em>) – Optional colorbar label. Defaults to <code class="docutils literal notranslate"><span class="pre">'Node</span> <span class="pre">value'</span></code>.</p></li>
+<li><p><strong>ax</strong> (<em>Axes</em><em> | </em><em>None</em>) – Optional existing matplotlib axes to draw on. Defaults to None.</p></li>
+<li><p><strong>figsize</strong> (<em>Tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>]</em>) – Figure size in inches when creating a new figure. Defaults to
+<code class="docutils literal notranslate"><span class="pre">(8.0,</span> <span class="pre">6.0)</span></code>.</p></li>
+<li><p><strong>dpi</strong> (<em>int</em>) – Resolution used when saving the figure. Defaults to 150.</p></li>
+<li><p><strong>save_path</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em>) – Optional file path where the figure is saved. Defaults to None.</p></li>
+<li><p><strong>show</strong> (<em>bool</em>) – Whether to call <code class="docutils literal notranslate"><span class="pre">matplotlib.pyplot.show()</span></code>. Defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The matplotlib figure and axes containing the plot.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[Figure, Axes]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ImportError</strong> – If matplotlib is not installed.</p></li>
+<li><p><strong>TypeError</strong> – If any argument has an invalid type.</p></li>
+<li><p><strong>ValueError</strong> – If the graph is empty or any argument value is invalid.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span><span class="p">,</span> <span class="n">plot_graph</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">g</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)],</span> <span class="n">directed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot_graph</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">},</span> <span class="n">node_size</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">&#39;Seeds&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">&#39;graph.png&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="evaluation.html" class="btn btn-neutral float-left" title="Evaluation Metrics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="timing.html" class="btn btn-neutral float-right" title="Timing" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhang Kaijing.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

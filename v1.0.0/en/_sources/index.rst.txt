@@ -1,0 +1,125 @@
+PyNetIM
+=======
+
+|GitHubStars| |PyPIVersion| |Python| |License| |DownloadsTotal| |DownloadsDaily| |DownloadsWeekly| |DownloadsMonthly|
+
+.. |GitHubStars| image:: https://img.shields.io/static/v1?label=stars&message=5&color=blue&style=flat&logo=github
+   :target: https://github.com/zzzkhj/PyNetIM
+
+.. |PyPIVersion| image:: https://badge.fury.io/py/pynetim.svg
+   :target: https://pypi.org/project/pynetim/
+   :alt: PyPI Version
+
+.. |Python| image:: https://img.shields.io/badge/python-3.8+-blue.svg
+   :target: https://www.python.org/downloads/
+
+.. |License| image:: https://img.shields.io/badge/license-MIT-green.svg
+   :target: LICENSE
+
+.. |DownloadsTotal| image:: https://static.pepy.tech/personalized-badge/pynetim?period=total&units=international_system&left_color=grey&right_color=blue&left_text=downloads
+   :target: https://pepy.tech/project/pynetim
+   :alt: Total Downloads
+
+.. .. |DownloadsDaily| image:: https://static.pepy.tech/personalized-badge/pynetim?period=day&units=international_system&left_color=grey&right_color=blue&left_text=downloads/day
+..    :target: https://pepy.tech/project/pynetim
+..    :alt: Daily Downloads
+.. |DownloadsDaily| image:: https://img.shields.io/pypi/dm/pynetim
+   :target: https://pypistats.org/packages/pynetim
+   :alt: PyPI Downloads
+
+.. |DownloadsWeekly| image:: https://img.shields.io/pypi/dw/pynetim
+   :target: https://pypistats.org/packages/pynetim
+   :alt: PyPI Downloads
+
+.. |DownloadsMonthly| image:: https://img.shields.io/pypi/dd/pynetim
+   :target: https://pypistats.org/packages/pynetim
+   :alt: PyPI Downloads
+
+.. .. |DownloadsWeekly| image:: https://static.pepy.tech/personalized-badge/pynetim?period=week&units=international_system&left_color=grey&right_color=blue&left_text=downloads/week
+..    :target: https://pepy.tech/project/pynetim
+..    :alt: Weekly Downloads
+
+.. .. |DownloadsMonthly| image:: https://static.pepy.tech/personalized-badge/pynetim?period=month&units=international_system&left_color=grey&right_color=blue&left_text=downloads/month
+..    :target: https://pepy.tech/project/pynetim
+..    :alt: Monthly Downloads
+
+`PyNetIM <https://zzzkhj.github.io/PyNetIM/>`_ is a Python library for the **Influence Maximization (IM) problem** on social networks. It integrates a variety of classic algorithms and diffusion models, provides a **high-performance C++ backend**, and is suitable for algorithm research, performance comparison, and scientific experiments.
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Guide
+
+   installation
+   quickstart
+   usage
+   benchmark
+   development
+
+.. toctree::
+   :maxdepth: 2
+   :caption: API Reference
+
+   api/graph
+   api/diffusion_model
+   api/algorithms
+   api/evaluation
+   api/visualization
+   api/timing
+   api/utils
+   api/embedding
+   api/weights
+   api/random
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Other
+
+   changelog
+
+Features
+--------
+
+- **Multiple diffusion models** - IC, LT, SI, SIR
+- **Multiple IM algorithms** - heuristic, simulation-based, RIS-based, deep learning, deep reinforcement learning, population optimization
+- **Deep learning algorithms** - SIMBA (lightweight GNN surrogate + discrete simulated annealing), HIM (hyperbolic influence representation learning), HyRES (hyperspherical representation equilibrium shift), IMInfector, GATSH
+- **Deep reinforcement learning algorithms** - ToupleGDD (PDW initial embedding), S2V-DQN, BiGDN, BiGDNS, CoreQ, TCQ
+- **Population optimization algorithms** - SADPEA, RLSetGWO
+- **Evaluation metrics** - ranking metrics, influence metrics, seed quality metrics, network metrics
+- **Visualization** - graph structure, seed nodes, and diffusion process highlighting (matplotlib)
+- **Timing measurement** - decorator, AlgorithmTimer, multi-run statistics
+- **High-performance C++ backend** - 20-30x faster than pure Python
+- **Custom model support** - user-defined diffusion models
+- **Weight management** - automatic download and local caching of pretrained weights
+- **Concise API** - complex tasks in a single line of code
+
+Quick Example
+-------------
+
+.. code-block:: python
+
+    from pynetim import IMGraph, IndependentCascadeModel, IMMAlgorithm
+
+    # Create a graph
+    graph = IMGraph([(0, 1), (1, 2), (2, 3)], weights=0.3)
+
+    # Select seed nodes
+    imm = IMMAlgorithm(graph, model='IC', epsilon=0.5)
+    seeds = imm.run(k=2)
+
+    # Evaluate influence
+    model = IndependentCascadeModel(graph, set(seeds))
+    avg = model.run_monte_carlo_diffusion(1000, use_multithread=True, num_threads=4)
+
+Related Links
+-------------
+
+- `GitHub Repository <https://github.com/zzzkhj/PyNetIM>`_
+- `PyPI Package <https://pypi.org/project/pynetim/>`_
+- `Issue Tracker <https://github.com/zzzkhj/PyNetIM/issues>`_
+
+Index
+-----
+
+* :ref:`genindex`
+* :ref:`modindex`
+* :ref:`search`

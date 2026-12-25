@@ -1,0 +1,7 @@
+Random Seed Control
+===================
+
+.. automodule:: pynetim.random
+   :members:
+   :undoc-members:
+   :show-inheritance:

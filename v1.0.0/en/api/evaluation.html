@@ -1,0 +1,904 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluation Metrics &mdash; PyNetIM 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon_32.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Visualization Module" href="visualization.html" />
+    <link rel="prev" title="Algorithms Module" href="algorithms.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyNetIM
+              <img src="../_static/icon.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<div class="version-selector" style="padding: 12px 15px; margin-top: -10px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Version</label>
+    <select id="version-select" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; cursor: pointer; color: #24292e; font-weight: 500;">
+<option value="v0.5.3">v0.5.3</option><option value="v0.5.4">v0.5.4</option><option value="v0.5.5">v0.5.5</option><option value="v1.0.0">v1.0.0 (latest)</option>
+    </select>
+</div>
+<div class="language-selector" style="padding: 0 15px 12px; margin-top: -4px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Language</label>
+    <a id="language-switch" href="#" style="display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; font-weight: 600; color: #2980b9; text-decoration: none; cursor: pointer;">中文</a>
+</div>
+<script>
+(function() {
+    var select = document.getElementById('version-select');
+    
+    // 获取当前版本并设置选中状态
+    var currentPath = window.location.pathname;
+    var versionMatch = currentPath.match(/\/v([\d.]+)\//);
+    if (versionMatch) {
+        var currentVersion = 'v' + versionMatch[1];
+        for (var i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === currentVersion) {
+                select.options[i].selected = true;
+                break;
+            }
+        }
+    }
+    
+    // 版本切换
+    select.addEventListener('change', function() {
+        var targetVersion = this.value;
+        var currentPath = window.location.pathname;
+        
+        // 获取基础路径（去掉版本号部分）
+        var basePath;
+        var match = currentPath.match(/\/v([\d.]+)\//);
+        if (match) {
+            // 如果当前在版本目录中，去掉版本号部分
+            basePath = currentPath.split('/v' + match[1] + '/')[0];
+        } else {
+            // 如果不在版本目录中，使用当前路径
+            basePath = currentPath.substring(0, currentPath.lastIndexOf('/'));
+        }
+        
+        // 构建新路径
+        var newPath = basePath + '/' + targetVersion + '/';
+        
+        console.log('版本切换:', {
+            currentPath: currentPath,
+            targetVersion: targetVersion,
+            basePath: basePath,
+            newPath: newPath
+        });
+        
+        // 跳转到新版本
+        window.location.href = newPath;
+    });
+})();
+</script>
+<script>
+(function() {
+    var link = document.getElementById('language-switch');
+    if (!link) return;
+    var path = window.location.pathname;
+    var versionMatch = path.match(/\/v(\d+)\.(\d+)\.(\d+)\//);
+    if (!versionMatch || parseInt(versionMatch[1], 10) < 1) {
+        link.style.display = 'none';
+        return;
+    }
+    var isEnglish = /\/en(\/|$)/.test(path);
+    link.textContent = isEnglish ? '中文' : 'English';
+    link.addEventListener('click', function(event) {
+        event.preventDefault();
+        var target;
+        if (isEnglish) {
+            target = path.replace(/\/en(\/|$)/, '$1');
+        } else {
+            target = path.replace(/(\/v[\d.]+\/)(.*)$/, '$1en/$2');
+        }
+        window.location.href = target;
+    });
+})();
+</script>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage.html">Usage Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmark.html">Performance and Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Project Structure and Development Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="graph.html">Graph Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="diffusion_model.html">Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="algorithms.html">Algorithms Module</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Evaluation Metrics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.average_shortest_distance"><code class="docutils literal notranslate"><span class="pre">average_shortest_distance()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.clustering_coefficient"><code class="docutils literal notranslate"><span class="pre">clustering_coefficient()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.degree_distribution"><code class="docutils literal notranslate"><span class="pre">degree_distribution()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.degree_statistics"><code class="docutils literal notranslate"><span class="pre">degree_statistics()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.distribution_entropy"><code class="docutils literal notranslate"><span class="pre">distribution_entropy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.kendall_tau"><code class="docutils literal notranslate"><span class="pre">kendall_tau()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.local_clustering"><code class="docutils literal notranslate"><span class="pre">local_clustering()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.mean_centrality"><code class="docutils literal notranslate"><span class="pre">mean_centrality()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.monotonicity_score"><code class="docutils literal notranslate"><span class="pre">monotonicity_score()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.neighbor_coverage"><code class="docutils literal notranslate"><span class="pre">neighbor_coverage()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.ranking_distance"><code class="docutils literal notranslate"><span class="pre">ranking_distance()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.ranking_stability"><code class="docutils literal notranslate"><span class="pre">ranking_stability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.reachability"><code class="docutils literal notranslate"><span class="pre">reachability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.seed_diversity"><code class="docutils literal notranslate"><span class="pre">seed_diversity()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.seed_overlap"><code class="docutils literal notranslate"><span class="pre">seed_overlap()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.spearman_correlation"><code class="docutils literal notranslate"><span class="pre">spearman_correlation()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.top_k_accuracy"><code class="docutils literal notranslate"><span class="pre">top_k_accuracy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.top_k_overlap"><code class="docutils literal notranslate"><span class="pre">top_k_overlap()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pynetim.evaluation.weight_statistics"><code class="docutils literal notranslate"><span class="pre">weight_statistics()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="visualization.html">Visualization Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="embedding.html">Graph Embedding Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="weights.html">Weight Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="random.html">Random Seed Control</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Other</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyNetIM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Evaluation Metrics</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/zzzkhj/PyNetIM/blob/main/docs/en/api/evaluation.rst" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pynetim.evaluation">
+<span id="evaluation-metrics"></span><h1>Evaluation Metrics<a class="headerlink" href="#module-pynetim.evaluation" title="Link to this heading"></a></h1>
+<p>Evaluation metrics module.</p>
+<p>Provides various evaluation metric functions for influence maximization algorithms.</p>
+<p>Modules:
+- ranking_metrics: ranking stability metrics
+- influence_metrics: influence diffusion metrics
+- seed_quality_metrics: seed node quality metrics
+- network_metrics: network structure metrics</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.average_shortest_distance">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">average_shortest_distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/influence_metrics.html#average_shortest_distance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.average_shortest_distance" title="Link to this definition"></a></dt>
+<dd><p>Compute the average shortest distance between seed nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+<li><p><strong>use_weight</strong> (<em>bool</em>) – Whether to use edge weights for distance. Defaults to False (hop count).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average shortest distance. Returns -1 if any pair of seed nodes is unreachable.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For directed graphs, the shorter reachable distance of the two directions is used
+for each pair of seed nodes, so the result does not depend on set iteration order.</p>
+</div>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">average_shortest_distance</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Hop-based</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">avg_dist</span> <span class="o">=</span> <span class="n">average_shortest_distance</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Weight-based</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">avg_dist</span> <span class="o">=</span> <span class="n">average_shortest_distance</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">use_weight</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.clustering_coefficient">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">clustering_coefficient</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/seed_quality_metrics.html#clustering_coefficient"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.clustering_coefficient" title="Link to this definition"></a></dt>
+<dd><p>Compute the average clustering coefficient of seed nodes.</p>
+<p>The clustering coefficient measures how densely a node’s neighbors are connected.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average clustering coefficient in [0, 1].</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">clustering_coefficient</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cc</span> <span class="o">=</span> <span class="n">clustering_coefficient</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Clustering coefficient: </span><span class="si">{</span><span class="n">cc</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.degree_distribution">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">degree_distribution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/seed_quality_metrics.html#degree_distribution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.degree_distribution" title="Link to this definition"></a></dt>
+<dd><p>Compute the degree distribution of seed nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Mapping from degree value to node count.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dict[int, int]</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">degree_distribution</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span> <span class="o">=</span> <span class="n">degree_distribution</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Degree 5: </span><span class="si">{</span><span class="n">dist</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2"> nodes&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.degree_statistics">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">degree_statistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/seed_quality_metrics.html#degree_statistics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.degree_statistics" title="Link to this definition"></a></dt>
+<dd><p>Compute degree statistics of seed nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Statistics including:</dt><dd><ul class="simple">
+<li><p>mean_degree: mean degree</p></li>
+<li><p>max_degree: maximum degree</p></li>
+<li><p>min_degree: minimum degree</p></li>
+<li><p>std_degree: standard deviation of degrees</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dict[str, float]</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">degree_statistics</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stats</span> <span class="o">=</span> <span class="n">degree_statistics</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Mean degree: </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s1">&#39;mean_degree&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.distribution_entropy">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">distribution_entropy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/network_metrics.html#distribution_entropy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.distribution_entropy" title="Link to this definition"></a></dt>
+<dd><p>Compute the entropy of the seed nodes’ degree distribution.</p>
+<p>Higher entropy indicates a more even distribution of seed nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Distribution entropy in [0, 1].</dt><dd><ul class="simple">
+<li><p>1.0 means completely uniform distribution</p></li>
+<li><p>0.0 means completely concentrated distribution</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">distribution_entropy</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">entropy</span> <span class="o">=</span> <span class="n">distribution_entropy</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Distribution entropy: </span><span class="si">{</span><span class="n">entropy</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.kendall_tau">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">kendall_tau</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ranking1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ranking2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variant</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'b'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/ranking_metrics.html#kendall_tau"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.kendall_tau" title="Link to this definition"></a></dt>
+<dd><p>Compute Kendall’s Tau between two rankings.</p>
+<p>Kendall’s Tau measures the correlation between two ranking sequences and is
+suitable for evaluating the consistency of seed node rankings produced by
+different algorithms.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ranking1</strong> (<em>List</em><em>[</em><em>int</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>ndarray</em></a>) – First ranking sequence (list of node IDs).</p></li>
+<li><p><strong>ranking2</strong> (<em>List</em><em>[</em><em>int</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>ndarray</em></a>) – Second ranking sequence (list of node IDs).</p></li>
+<li><p><strong>variant</strong> (<em>str</em>) – Kendall’s Tau variant, either ‘b’ or ‘c’.
+Defaults to ‘b’, which handles tied ranks.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>(tau coefficient, p-value)</dt><dd><ul class="simple">
+<li><p>tau coefficient in [-1, 1]; 1 means identical, -1 means completely opposite</p></li>
+<li><p>p-value indicates statistical significance</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[float, float]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ImportError</strong> – Raised if scipy is not installed.</p></li>
+<li><p><strong>ValueError</strong> – Raised if input lengths do not match.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">kendall_tau</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">seeds_algo1</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">seeds_algo2</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tau</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">kendall_tau</span><span class="p">(</span><span class="n">seeds_algo1</span><span class="p">,</span> <span class="n">seeds_algo2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Kendall&#39;s Tau: </span><span class="si">{</span><span class="n">tau</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, p-value: </span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="rubric">References</p>
+<p>Kendall, M. G. (1938). A new measure of rank correlation.
+Biometrika, 30(1/2), 81-93.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.local_clustering">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">local_clustering</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/network_metrics.html#local_clustering"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.local_clustering" title="Link to this definition"></a></dt>
+<dd><p>Compute the local clustering coefficient of seed nodes.</p>
+<p>Evaluates how tightly connected the neighborhoods around seed nodes are.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average local clustering coefficient in [0, 1].</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_clustering</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">clustering</span> <span class="o">=</span> <span class="n">local_clustering</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Local clustering: </span><span class="si">{</span><span class="n">clustering</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.mean_centrality">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">mean_centrality</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">centrality_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'degree'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/seed_quality_metrics.html#mean_centrality"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.mean_centrality" title="Link to this definition"></a></dt>
+<dd><p>Compute the average centrality of seed nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+<li><p><strong>centrality_type</strong> (<em>str</em>) – Centrality type, one of:
+- ‘degree’: degree centrality
+- ‘in_degree’: in-degree centrality
+- ‘out_degree’: out-degree centrality</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average centrality value.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean_centrality</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">centrality</span> <span class="o">=</span> <span class="n">mean_centrality</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">centrality_type</span><span class="o">=</span><span class="s1">&#39;degree&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.monotonicity_score">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">monotonicity_score</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/ranking_metrics.html#monotonicity_score"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.monotonicity_score" title="Link to this definition"></a></dt>
+<dd><p>Compute the monotonicity score of a node importance ranking.</p>
+<p>The monotonicity metric measures whether a ranking algorithm can effectively
+distinguish the importance of different nodes. If the algorithm assigns a
+unique importance value to every node, monotonicity is close to 1; if many
+nodes share the same importance value, monotonicity decreases.</p>
+<dl class="simple">
+<dt>Formula:</dt><dd><p>M = (N_unique - 1) / (N_total - 1)</p>
+</dd>
+<dt>where:</dt><dd><ul class="simple">
+<li><p>N_unique: number of distinct importance values</p></li>
+<li><p>N_total: total number of nodes</p></li>
+<li><p>M lies in [0, 1]</p></li>
+<li><p>M → 1 means the ranking algorithm has good discrimination</p></li>
+<li><p>M → 0 means all nodes have the same importance value</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>values</strong> (<em>List</em><em>[</em><em>float</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>ndarray</em></a>) – Sequence of node importance scores.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Monotonicity score in [0, 1].</dt><dd><ul class="simple">
+<li><p>1.0 means all nodes have unique importance values (perfect discrimination)</p></li>
+<li><p>0.0 means all nodes have the same importance value (no discrimination)</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">monotonicity_score</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># All values are distinct, so monotonicity is high</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">values1</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">score1</span> <span class="o">=</span> <span class="n">monotonicity_score</span><span class="p">(</span><span class="n">values1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Monotonicity: </span><span class="si">{</span><span class="n">score1</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># 1.0</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Duplicate values reduce monotonicity</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">values2</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">score2</span> <span class="o">=</span> <span class="n">monotonicity_score</span><span class="p">(</span><span class="n">values2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Monotonicity: </span><span class="si">{</span><span class="n">score2</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># 0.75</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># All values are equal, so monotonicity is 0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">values3</span> <span class="o">=</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">score3</span> <span class="o">=</span> <span class="n">monotonicity_score</span><span class="p">(</span><span class="n">values3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Monotonicity: </span><span class="si">{</span><span class="n">score3</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># 0.0</span>
+</pre></div>
+</div>
+<p class="rubric">References</p>
+<ul class="simple">
+<li><p>A novel voting measure for identifying influential nodes in complex
+networks based on local structure. Scientific Reports, 2025.</p></li>
+<li><p>Monotonicity evaluation of node importance ranking algorithms in complex networks.</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.neighbor_coverage">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">neighbor_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/seed_quality_metrics.html#neighbor_coverage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.neighbor_coverage" title="Link to this definition"></a></dt>
+<dd><p>Compute the neighbor coverage of seed nodes.</p>
+<p>Neighbor coverage = number of unique neighbors of seed nodes / total number of nodes</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Neighbor coverage in [0, 1].</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">neighbor_coverage</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">coverage</span> <span class="o">=</span> <span class="n">neighbor_coverage</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Neighbor coverage: </span><span class="si">{</span><span class="n">coverage</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.ranking_distance">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">ranking_distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ranking1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ranking2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'kendall'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/ranking_metrics.html#ranking_distance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.ranking_distance" title="Link to this definition"></a></dt>
+<dd><p>Compute the distance between two rankings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ranking1</strong> (<em>List</em><em>[</em><em>int</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>ndarray</em></a>) – First ranking sequence.</p></li>
+<li><p><strong>ranking2</strong> (<em>List</em><em>[</em><em>int</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>ndarray</em></a>) – Second ranking sequence.</p></li>
+<li><p><strong>metric</strong> (<em>str</em>) – Distance metric, one of:
+- ‘kendall’: normalized Kendall distance (number of discordant pairs / total pairs, in [0, 1])
+- ‘spearman’: Spearman distance (sum of squared rank differences)
+- ‘hamming’: Hamming distance (fraction of differing positions, in [0, 1])</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ranking distance; smaller means more similar rankings.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Raised if the metric is unsupported.</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">ranking_distance</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ranking1</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ranking2</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">distance</span> <span class="o">=</span> <span class="n">ranking_distance</span><span class="p">(</span><span class="n">ranking1</span><span class="p">,</span> <span class="n">ranking2</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s1">&#39;kendall&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.ranking_stability">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">ranking_stability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rankings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'kendall'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/ranking_metrics.html#ranking_stability"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.ranking_stability" title="Link to this definition"></a></dt>
+<dd><p>Compute the average stability across multiple rankings.</p>
+<p>Evaluates the consistency of rankings produced by multiple runs of an algorithm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rankings</strong> (<em>List</em><em>[</em><em>List</em><em>[</em><em>int</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>ndarray</em></a><em>]</em>) – List of multiple ranking sequences.</p></li>
+<li><p><strong>method</strong> (<em>str</em>) – Stability calculation method, one of:
+- ‘kendall’: use Kendall’s coefficient
+- ‘spearman’: use Spearman’s coefficient
+- ‘overlap’: use Top-K overlap ratio</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Average stability score in [0, 1].</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">ranking_stability</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rankings</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="gp">... </span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stability</span> <span class="o">=</span> <span class="n">ranking_stability</span><span class="p">(</span><span class="n">rankings</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.reachability">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">reachability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/network_metrics.html#reachability"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.reachability" title="Link to this definition"></a></dt>
+<dd><p>Compute the reachability of seed nodes.</p>
+<p>Reachability = number of nodes reachable from seed nodes / total number of nodes</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Reachability in [0, 1].</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">reachability</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">reach</span> <span class="o">=</span> <span class="n">reachability</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Reachability: </span><span class="si">{</span><span class="n">reach</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.seed_diversity">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">seed_diversity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/seed_quality_metrics.html#seed_diversity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.seed_diversity" title="Link to this definition"></a></dt>
+<dd><p>Compute the diversity of seed nodes.</p>
+<p>Diversity is evaluated based on the average distance between seed nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Diversity score in [0, 1].</dt><dd><ul class="simple">
+<li><p>1.0 means seed nodes are widely spread</p></li>
+<li><p>0.0 means seed nodes are tightly clustered</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">seed_diversity</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">diversity</span> <span class="o">=</span> <span class="n">seed_diversity</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.seed_overlap">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">seed_overlap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seeds1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/seed_quality_metrics.html#seed_overlap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.seed_overlap" title="Link to this definition"></a></dt>
+<dd><p>Compute the overlap ratio between two seed node sets.</p>
+<p>Jaccard similarity = <code class="docutils literal notranslate"><span class="pre">|S1</span> <span class="pre">∩</span> <span class="pre">S2|</span> <span class="pre">/</span> <span class="pre">|S1</span> <span class="pre">∪</span> <span class="pre">S2|</span></code></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>seeds1</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – First set of seed nodes.</p></li>
+<li><p><strong>seeds2</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Second set of seed nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Overlap ratio in [0, 1].</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">seed_overlap</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">overlap</span> <span class="o">=</span> <span class="n">seed_overlap</span><span class="p">(</span><span class="n">seeds1</span><span class="p">,</span> <span class="n">seeds2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Overlap: </span><span class="si">{</span><span class="n">overlap</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.spearman_correlation">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">spearman_correlation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ranking1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ranking2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/ranking_metrics.html#spearman_correlation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.spearman_correlation" title="Link to this definition"></a></dt>
+<dd><p>Compute Spearman’s rank correlation coefficient between two rankings.</p>
+<p>Spearman’s correlation evaluates the monotonic relationship between two rankings
+and is suitable for assessing the correlation of seed node rankings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ranking1</strong> (<em>List</em><em>[</em><em>int</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>ndarray</em></a>) – First ranking sequence.</p></li>
+<li><p><strong>ranking2</strong> (<em>List</em><em>[</em><em>int</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>ndarray</em></a>) – Second ranking sequence.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>(correlation coefficient, p-value)</dt><dd><ul class="simple">
+<li><p>correlation coefficient in [-1, 1]</p></li>
+<li><p>p-value indicates statistical significance</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[float, float]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ImportError</strong> – Raised if scipy is not installed.</p></li>
+<li><p><strong>ValueError</strong> – Raised if input lengths do not match.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">spearman_correlation</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ranking1</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ranking2</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rho</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">spearman_correlation</span><span class="p">(</span><span class="n">ranking1</span><span class="p">,</span> <span class="n">ranking2</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.top_k_accuracy">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">top_k_accuracy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">predicted_seeds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ground_truth_seeds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/influence_metrics.html#top_k_accuracy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.top_k_accuracy" title="Link to this definition"></a></dt>
+<dd><p>Compute Top-K accuracy.</p>
+<p>Evaluates how much the predicted seed nodes overlap with the ground-truth seed nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>predicted_seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>] </em><em>| </em><em>List</em><em>[</em><em>int</em><em>]</em>) – Predicted seed nodes (ordered by importance).</p></li>
+<li><p><strong>ground_truth_seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>] </em><em>| </em><em>List</em><em>[</em><em>int</em><em>]</em>) – Ground-truth seed nodes.</p></li>
+<li><p><strong>k</strong> (<em>int</em><em> | </em><em>None</em>) – The K value for Top-K. Defaults to min(len(predicted), len(ground_truth)).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Top-K accuracy in [0, 1].</dt><dd><ul class="simple">
+<li><p>1.0 means complete overlap</p></li>
+<li><p>0.0 means no overlap</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">top_k_accuracy</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">predicted</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ground_truth</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">acc</span> <span class="o">=</span> <span class="n">top_k_accuracy</span><span class="p">(</span><span class="n">predicted</span><span class="p">,</span> <span class="n">ground_truth</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Top-3 accuracy: </span><span class="si">{</span><span class="n">acc</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.top_k_overlap">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">top_k_overlap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ranking1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ranking2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/influence_metrics.html#top_k_overlap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.top_k_overlap" title="Link to this definition"></a></dt>
+<dd><p>Compute the overlap ratio of two rankings at the Top-K positions.</p>
+<p>Evaluates how much the seed node sets selected by different algorithms overlap.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ranking1</strong> (<em>List</em><em>[</em><em>int</em><em>] </em><em>| </em><em>Set</em><em>[</em><em>int</em><em>]</em>) – First ranking sequence (list of node IDs).</p></li>
+<li><p><strong>ranking2</strong> (<em>List</em><em>[</em><em>int</em><em>] </em><em>| </em><em>Set</em><em>[</em><em>int</em><em>]</em>) – Second ranking sequence (list of node IDs).</p></li>
+<li><p><strong>k</strong> (<em>int</em>) – The K value for Top-K.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Overlap ratio in [0, 1].</dt><dd><ul class="simple">
+<li><p>1.0 means complete overlap</p></li>
+<li><p>0.0 means no overlap</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">top_k_overlap</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ranking1</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ranking2</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">overlap</span> <span class="o">=</span> <span class="n">top_k_overlap</span><span class="p">(</span><span class="n">ranking1</span><span class="p">,</span> <span class="n">ranking2</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Top-3 overlap: </span><span class="si">{</span><span class="n">overlap</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pynetim.evaluation.weight_statistics">
+<span class="sig-prename descclassname"><span class="pre">pynetim.evaluation.</span></span><span class="sig-name descname"><span class="pre">weight_statistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pynetim/evaluation/seed_quality_metrics.html#weight_statistics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynetim.evaluation.weight_statistics" title="Link to this definition"></a></dt>
+<dd><p>Compute weight statistics of edges related to seed nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<a class="reference internal" href="graph.html#pynetim.graph.IMGraph" title="pynetim.graph.IMGraph"><em>IMGraph</em></a>) – Graph object.</p></li>
+<li><p><strong>seeds</strong> (<em>Set</em><em>[</em><em>int</em><em>]</em>) – Set of seed nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Statistics including:</dt><dd><ul class="simple">
+<li><p>mean_weight: mean weight</p></li>
+<li><p>max_weight: maximum weight</p></li>
+<li><p>min_weight: minimum weight</p></li>
+<li><p>total_weight: total weight</p></li>
+</ul>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dict[str, float]</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">weight_statistics</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stats</span> <span class="o">=</span> <span class="n">weight_statistics</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Mean weight: </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s1">&#39;mean_weight&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="algorithms.html" class="btn btn-neutral float-left" title="Algorithms Module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="visualization.html" class="btn btn-neutral float-right" title="Visualization Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhang Kaijing.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

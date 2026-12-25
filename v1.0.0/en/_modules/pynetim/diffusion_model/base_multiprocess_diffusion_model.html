@@ -1,0 +1,502 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pynetim.diffusion_model.base_multiprocess_diffusion_model &mdash; PyNetIM 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon_32.png"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            PyNetIM
+              <img src="../../../_static/icon.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<div class="version-selector" style="padding: 12px 15px; margin-top: -10px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Version</label>
+    <select id="version-select" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; cursor: pointer; color: #24292e; font-weight: 500;">
+<option value="v0.5.3">v0.5.3</option><option value="v0.5.4">v0.5.4</option><option value="v0.5.5">v0.5.5</option><option value="v1.0.0">v1.0.0 (latest)</option>
+    </select>
+</div>
+<div class="language-selector" style="padding: 0 15px 12px; margin-top: -4px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Language</label>
+    <a id="language-switch" href="#" style="display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; font-weight: 600; color: #2980b9; text-decoration: none; cursor: pointer;">中文</a>
+</div>
+<script>
+(function() {
+    var select = document.getElementById('version-select');
+    
+    // 获取当前版本并设置选中状态
+    var currentPath = window.location.pathname;
+    var versionMatch = currentPath.match(/\/v([\d.]+)\//);
+    if (versionMatch) {
+        var currentVersion = 'v' + versionMatch[1];
+        for (var i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === currentVersion) {
+                select.options[i].selected = true;
+                break;
+            }
+        }
+    }
+    
+    // 版本切换
+    select.addEventListener('change', function() {
+        var targetVersion = this.value;
+        var currentPath = window.location.pathname;
+        
+        // 获取基础路径（去掉版本号部分）
+        var basePath;
+        var match = currentPath.match(/\/v([\d.]+)\//);
+        if (match) {
+            // 如果当前在版本目录中，去掉版本号部分
+            basePath = currentPath.split('/v' + match[1] + '/')[0];
+        } else {
+            // 如果不在版本目录中，使用当前路径
+            basePath = currentPath.substring(0, currentPath.lastIndexOf('/'));
+        }
+        
+        // 构建新路径
+        var newPath = basePath + '/' + targetVersion + '/';
+        
+        console.log('版本切换:', {
+            currentPath: currentPath,
+            targetVersion: targetVersion,
+            basePath: basePath,
+            newPath: newPath
+        });
+        
+        // 跳转到新版本
+        window.location.href = newPath;
+    });
+})();
+</script>
+<script>
+(function() {
+    var link = document.getElementById('language-switch');
+    if (!link) return;
+    var path = window.location.pathname;
+    var versionMatch = path.match(/\/v(\d+)\.(\d+)\.(\d+)\//);
+    if (!versionMatch || parseInt(versionMatch[1], 10) < 1) {
+        link.style.display = 'none';
+        return;
+    }
+    var isEnglish = /\/en(\/|$)/.test(path);
+    link.textContent = isEnglish ? '中文' : 'English';
+    link.addEventListener('click', function(event) {
+        event.preventDefault();
+        var target;
+        if (isEnglish) {
+            target = path.replace(/\/en(\/|$)/, '$1');
+        } else {
+            target = path.replace(/(\/v[\d.]+\/)(.*)$/, '$1en/$2');
+        }
+        window.location.href = target;
+    });
+})();
+</script>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../usage.html">Usage Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../benchmark.html">Performance and Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../development.html">Project Structure and Development Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/graph.html">Graph Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/diffusion_model.html">Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/algorithms.html">Algorithms Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/evaluation.html">Evaluation Metrics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/visualization.html">Visualization Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/timing.html">Timing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/utils.html">Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/embedding.html">Graph Embedding Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/weights.html">Weight Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/random.html">Random Seed Control</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Other</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">PyNetIM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pynetim.diffusion_model.base_multiprocess_diffusion_model</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pynetim.diffusion_model.base_multiprocess_diffusion_model</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;Base class for multiprocess custom diffusion models.&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Set</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">TYPE_CHECKING</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span>
+
+<span class="n">_global_graph</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">_global_model_class</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_init_worker</span><span class="p">(</span><span class="n">graph_data</span><span class="p">,</span> <span class="n">model_class</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Initialize a worker process.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        graph_data: Graph data dictionary containing edges, weights, directed, and num_nodes.</span>
+<span class="sd">        model_class: Model class.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">global</span> <span class="n">_global_graph</span><span class="p">,</span> <span class="n">_global_model_class</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span>
+    <span class="n">_global_graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span>
+        <span class="n">graph_data</span><span class="p">[</span><span class="s1">&#39;edges&#39;</span><span class="p">],</span>
+        <span class="n">graph_data</span><span class="p">[</span><span class="s1">&#39;weights&#39;</span><span class="p">],</span>
+        <span class="n">graph_data</span><span class="p">[</span><span class="s1">&#39;directed&#39;</span><span class="p">],</span>
+        <span class="n">graph_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;renumber&#39;</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+        <span class="n">graph_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;num_nodes&#39;</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">_global_model_class</span> <span class="o">=</span> <span class="n">model_class</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_run_trial_worker</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Worker function that runs a single trial.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        args: Tuple containing (seeds, random_seed).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple: Result tuple of a single trial.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">seeds</span><span class="p">,</span> <span class="n">random_seed</span> <span class="o">=</span> <span class="n">args</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">_global_model_class</span><span class="p">(</span><span class="n">_global_graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">model</span><span class="o">.</span><span class="n">run_single_trial</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">seeds</span><span class="p">),</span> <span class="n">random_seed</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="BaseMultiprocessDiffusionModel">
+<a class="viewcode-back" href="../../../api/diffusion_model.html#pynetim.diffusion_model.BaseMultiprocessDiffusionModel">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">BaseMultiprocessDiffusionModel</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Base class for multiprocess custom diffusion models.</span>
+
+<span class="sd">    A pure Python implementation that uses multiprocessing for true parallel</span>
+<span class="sd">    computation. Not limited by the Python GIL, so multiple processes can</span>
+<span class="sd">    genuinely speed up execution. Suitable for large-scale simulations and</span>
+<span class="sd">    custom models that need parallel acceleration.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        graph: Graph object.</span>
+<span class="sd">        seeds: Set of seed nodes.</span>
+<span class="sd">        num_nodes: Number of nodes.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim.diffusion_model import BaseMultiprocessDiffusionModel</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; class MyICModel(BaseMultiprocessDiffusionModel):</span>
+<span class="sd">        ...     def run_single_trial(self, seeds, random_seed):</span>
+<span class="sd">        ...         import random</span>
+<span class="sd">        ...         random.seed(random_seed)</span>
+<span class="sd">        ...         activated = set(seeds)</span>
+<span class="sd">        ...         current = list(seeds)</span>
+<span class="sd">        ...         count = len(seeds)</span>
+<span class="sd">        ...         frequency = [0] * self.graph.num_nodes</span>
+<span class="sd">        ...</span>
+<span class="sd">        ...         while current:</span>
+<span class="sd">        ...             new_active = []</span>
+<span class="sd">        ...             for node in current:</span>
+<span class="sd">        ...                 for neighbor, weight in self.graph.out_neighbors_with_weights(node):</span>
+<span class="sd">        ...                     if neighbor not in activated and random.random() &lt; weight:</span>
+<span class="sd">        ...                         activated.add(neighbor)</span>
+<span class="sd">        ...                         new_active.append(neighbor)</span>
+<span class="sd">        ...                         count += 1</span>
+<span class="sd">        ...                         frequency[neighbor] += 1</span>
+<span class="sd">        ...             current = new_active</span>
+<span class="sd">        ...</span>
+<span class="sd">        ...         return count, activated, frequency</span>
+<span class="sd">        ...</span>
+<span class="sd">        &gt;&gt;&gt; model = MyICModel(graph, {0, 1})</span>
+<span class="sd">        &gt;&gt;&gt; avg = model.run_monte_carlo_diffusion(mc_rounds=1000, num_processes=4, random_seed=42)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+<div class="viewcode-block" id="BaseMultiprocessDiffusionModel.__init__">
+<a class="viewcode-back" href="../../../api/diffusion_model.html#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">:</span> <span class="s1">&#39;IMGraph&#39;</span><span class="p">,</span> <span class="n">seeds</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the diffusion model.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            graph: Graph object.</span>
+<span class="sd">            seeds: Set of seed nodes.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span> <span class="o">=</span> <span class="n">graph</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_nodes</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seeds</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_validate_seeds</span><span class="p">(</span><span class="n">seeds</span><span class="p">))</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_seeds</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seeds</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+        <span class="n">validated</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="n">validated</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">seed</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">seed</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_nodes</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;Seed node </span><span class="si">{</span><span class="n">seed</span><span class="si">!r}</span><span class="s2"> is out of range [0, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">num_nodes</span><span class="si">}</span><span class="s2">)&quot;</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="n">validated</span>
+
+<div class="viewcode-block" id="BaseMultiprocessDiffusionModel.set_seeds">
+<a class="viewcode-back" href="../../../api/diffusion_model.html#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.set_seeds">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_seeds</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seeds</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set the seed node set.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            seeds: New set of seed nodes.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seeds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_validate_seeds</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="BaseMultiprocessDiffusionModel.run_single_trial">
+<a class="viewcode-back" href="../../../api/diffusion_model.html#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_single_trial">[docs]</a>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_single_trial</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seeds</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">random_seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Run a single diffusion trial.</span>
+
+<span class="sd">        Subclasses must override this method to implement custom diffusion logic.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            seeds: List of initial seed nodes.</span>
+<span class="sd">            random_seed: Random seed used to make results reproducible.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Tuple[int, Set[int], List[int]]: A three-element tuple:</span>
+<span class="sd">                - Total number of activated nodes</span>
+<span class="sd">                - Set of activated nodes</span>
+<span class="sd">                - Activation frequency list for each node</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_graph_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get graph data for inter-process transfer.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            dict: Dictionary containing edges, weights, and directed.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">sparse_matrix</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">get_adj_matrix_sparse</span><span class="p">()</span>
+        <span class="n">edges</span> <span class="o">=</span> <span class="p">[(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">sparse_matrix</span><span class="p">]</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">sparse_matrix</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">&#39;edges&#39;</span><span class="p">:</span> <span class="n">edges</span><span class="p">,</span>
+            <span class="s1">&#39;weights&#39;</span><span class="p">:</span> <span class="n">weights</span><span class="p">,</span>
+            <span class="s1">&#39;directed&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">directed</span><span class="p">,</span>
+            <span class="s1">&#39;num_nodes&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span><span class="p">,</span>
+            <span class="s1">&#39;renumber&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="p">}</span>
+
+<div class="viewcode-block" id="BaseMultiprocessDiffusionModel.run_monte_carlo_diffusion">
+<a class="viewcode-back" href="../../../api/diffusion_model.html#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_diffusion">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_monte_carlo_diffusion</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">mc_rounds</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">show_progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">random_seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">normalize</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Run Monte Carlo simulation and compute average influence.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            mc_rounds: Number of Monte Carlo rounds; 1000-10000 is recommended.</span>
+<span class="sd">            num_processes: Number of processes. Defaults to the number of CPU cores.</span>
+<span class="sd">            show_progress: Whether to show a progress bar (not implemented yet).</span>
+<span class="sd">            random_seed: Random seed. Defaults to None (different results each run).</span>
+<span class="sd">            normalize: Whether to normalize the result (divide by the number of nodes). Defaults to False.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            float: Average number of activated nodes. If normalize=True, returns the normalized influence ratio.</span>
+
+<span class="sd">        Note:</span>
+<span class="sd">            When the number of rounds is large (&gt;= num_processes * 10), multiprocess parallelism is enabled automatically.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">mc_rounds</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mc_rounds must be greater than 0&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">num_processes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">num_processes</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">num_processes</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;num_processes must be greater than 0&quot;</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">random_seed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">base_seed</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="o">**</span><span class="mi">31</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">random_seed</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">random_seed</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;random_seed must be a non-negative integer or None&quot;</span><span class="p">)</span>
+            <span class="n">base_seed</span> <span class="o">=</span> <span class="n">random_seed</span>
+        <span class="n">rng_seeds</span> <span class="o">=</span> <span class="p">[</span><span class="n">base_seed</span> <span class="o">+</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">mc_rounds</span><span class="p">)]</span>
+
+        <span class="k">if</span> <span class="n">num_processes</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">mc_rounds</span> <span class="o">&gt;=</span> <span class="n">num_processes</span> <span class="o">*</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="n">graph_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_graph_data</span><span class="p">()</span>
+            <span class="n">args_list</span> <span class="o">=</span> <span class="p">[(</span><span class="bp">self</span><span class="o">.</span><span class="n">seeds</span><span class="p">,</span> <span class="n">rng_seeds</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">mc_rounds</span><span class="p">)]</span>
+
+            <span class="n">ctx</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">get_context</span><span class="p">(</span><span class="s1">&#39;fork&#39;</span> <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">!=</span> <span class="s1">&#39;win32&#39;</span> <span class="k">else</span> <span class="s1">&#39;spawn&#39;</span><span class="p">)</span>
+            <span class="k">with</span> <span class="n">ctx</span><span class="o">.</span><span class="n">Pool</span><span class="p">(</span>
+                <span class="n">processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+                <span class="n">initializer</span><span class="o">=</span><span class="n">_init_worker</span><span class="p">,</span>
+                <span class="n">initargs</span><span class="o">=</span><span class="p">(</span><span class="n">graph_data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="p">)</span>
+            <span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+                <span class="n">results</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">_run_trial_worker</span><span class="p">,</span> <span class="n">args_list</span><span class="p">)</span>
+
+            <span class="n">total_activated</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">total_activated</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">mc_rounds</span><span class="p">):</span>
+                <span class="n">count</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_single_trial</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seeds</span><span class="p">),</span> <span class="n">rng_seeds</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+                <span class="n">total_activated</span> <span class="o">+=</span> <span class="n">count</span>
+
+        <span class="n">avg</span> <span class="o">=</span> <span class="n">total_activated</span> <span class="o">/</span> <span class="n">mc_rounds</span>
+        <span class="k">return</span> <span class="n">avg</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_nodes</span> <span class="k">if</span> <span class="n">normalize</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_nodes</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">avg</span></div>
+
+
+<div class="viewcode-block" id="BaseMultiprocessDiffusionModel.run_monte_carlo_with_frequency">
+<a class="viewcode-back" href="../../../api/diffusion_model.html#pynetim.diffusion_model.BaseMultiprocessDiffusionModel.run_monte_carlo_with_frequency">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_monte_carlo_with_frequency</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">mc_rounds</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">random_seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">normalize</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Run Monte Carlo simulation and return average influence and activation frequencies.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            mc_rounds: Number of Monte Carlo rounds; 1000-10000 is recommended.</span>
+<span class="sd">            num_processes: Number of processes. Defaults to the number of CPU cores.</span>
+<span class="sd">            random_seed: Random seed. Defaults to None (different results each run).</span>
+<span class="sd">            normalize: Whether to normalize the result (divide by the number of nodes). Defaults to False.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Tuple[float, List[int]]: A two-element tuple:</span>
+<span class="sd">                - Average number of activated nodes. If normalize=True, returns the normalized influence ratio.</span>
+<span class="sd">                - Activation frequency list for each node</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">mc_rounds</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mc_rounds must be greater than 0&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">num_processes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">num_processes</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">num_processes</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;num_processes must be greater than 0&quot;</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">random_seed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">base_seed</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="o">**</span><span class="mi">31</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">random_seed</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">random_seed</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;random_seed must be a non-negative integer or None&quot;</span><span class="p">)</span>
+            <span class="n">base_seed</span> <span class="o">=</span> <span class="n">random_seed</span>
+        <span class="n">rng_seeds</span> <span class="o">=</span> <span class="p">[</span><span class="n">base_seed</span> <span class="o">+</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">mc_rounds</span><span class="p">)]</span>
+
+        <span class="k">if</span> <span class="n">num_processes</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">mc_rounds</span> <span class="o">&gt;=</span> <span class="n">num_processes</span> <span class="o">*</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="n">graph_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_graph_data</span><span class="p">()</span>
+            <span class="n">args_list</span> <span class="o">=</span> <span class="p">[(</span><span class="bp">self</span><span class="o">.</span><span class="n">seeds</span><span class="p">,</span> <span class="n">rng_seeds</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">mc_rounds</span><span class="p">)]</span>
+
+            <span class="n">ctx</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">get_context</span><span class="p">(</span><span class="s1">&#39;fork&#39;</span> <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">!=</span> <span class="s1">&#39;win32&#39;</span> <span class="k">else</span> <span class="s1">&#39;spawn&#39;</span><span class="p">)</span>
+            <span class="k">with</span> <span class="n">ctx</span><span class="o">.</span><span class="n">Pool</span><span class="p">(</span>
+                <span class="n">processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+                <span class="n">initializer</span><span class="o">=</span><span class="n">_init_worker</span><span class="p">,</span>
+                <span class="n">initargs</span><span class="o">=</span><span class="p">(</span><span class="n">graph_data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="p">)</span>
+            <span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+                <span class="n">results</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">_run_trial_worker</span><span class="p">,</span> <span class="n">args_list</span><span class="p">)</span>
+
+            <span class="n">total_activated</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">)</span>
+            <span class="n">total_frequency</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_nodes</span>
+            <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">freq</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">freq</span><span class="p">):</span>
+                    <span class="n">total_frequency</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">f</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">total_activated</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">total_frequency</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_nodes</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">mc_rounds</span><span class="p">):</span>
+                <span class="n">count</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">freq</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_single_trial</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seeds</span><span class="p">),</span> <span class="n">rng_seeds</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+                <span class="n">total_activated</span> <span class="o">+=</span> <span class="n">count</span>
+                <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">freq</span><span class="p">):</span>
+                    <span class="n">total_frequency</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">f</span>
+
+        <span class="n">avg</span> <span class="o">=</span> <span class="n">total_activated</span> <span class="o">/</span> <span class="n">mc_rounds</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">avg</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_nodes</span> <span class="k">if</span> <span class="n">normalize</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_nodes</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">avg</span><span class="p">),</span> <span class="n">total_frequency</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhang Kaijing.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

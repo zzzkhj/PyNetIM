@@ -1,0 +1,7 @@
+Evaluation Metrics
+==================
+
+.. automodule:: pynetim.evaluation
+   :members:
+   :undoc-members:
+   :show-inheritance:

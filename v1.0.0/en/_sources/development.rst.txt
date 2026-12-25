@@ -1,0 +1,97 @@
+Project Structure and Development Guide
+=======================================
+
+This page describes the source layout, testing commands, and contribution workflow.
+
+.. code-block:: text
+
+    src/pynetim/
+    ├── __init__.py
+    ├── graph/                    # Graph structure
+    │   ├── IMGraph               # Graph class
+    │   ├── generators.py         # Random graph generation
+    │   ├── weights.py            # Edge weight setting
+    │   └── decomposition.py      # Graph decomposition (K-shell)
+    ├── diffusion_model/          # Propagation models
+    │   ├── IndependentCascadeModel
+    │   ├── LinearThresholdModel
+    │   ├── SusceptibleInfectedModel
+    │   ├── SusceptibleInfectedRecoveredModel
+    │   ├── BaseCallbackDiffusionModel      # C++ callback version
+    │   └── BaseMultiprocessDiffusionModel  # Multiprocess version
+    ├── algorithms/               # IM algorithms
+    │   ├── BaseAlgorithm         # Algorithm base class
+    │   ├── simulation/           # Simulation-based algorithms
+    │   │   ├── GreedyAlgorithm
+    │   │   ├── CELFAlgorithm
+    │   │   └── CELFPlusAlgorithm
+    │   ├── heuristic/            # Heuristic algorithms
+    │   │   ├── DegreeCentralityAlgorithm
+    │   │   ├── PageRankAlgorithm
+    │   │   ├── VoteRankAlgorithm
+    │   │   ├── KShellDecompositionAlgorithm
+    │   │   ├── BetweennessCentralityAlgorithm
+    │   │   ├── ClosenessCentralityAlgorithm
+    │   │   ├── EigenvectorCentralityAlgorithm
+    │   │   ├── SingleDiscountAlgorithm
+    │   │   └── DegreeDiscountAlgorithm
+    │   ├── ris/                  # RIS-based algorithms
+    │   │   ├── BaseRISAlgorithm
+    │   │   ├── IMMAlgorithm
+    │   │   ├── TIMAlgorithm
+    │   │   ├── TIMPlusAlgorithm
+    │   │   ├── OPIMAlgorithm
+    │   │   └── OPIMCAlgorithm
+    │   ├── reinforcement_learning/  # Reinforcement learning algorithms
+    │   │   ├── BaseRLAlgorithm
+    │   │   ├── CoreQAlgorithm
+    │   │   ├── TCQAlgorithm
+    │   │   └── deep/             # Deep reinforcement learning
+    │   │       ├── BaseDRLAlgorithm
+    │   │       ├── ToupleGDDAlgorithm
+    │   │       ├── S2VDQNAlgorithm
+    │   │       ├── BiGDNAlgorithm
+    │   │       └── BiGDNSAlgorithm
+    │   ├── population/           # Evolutionary algorithms
+    │   │   ├── BasePopulationAlgorithm
+    │   │   ├── RLSetGWOAlgorithm
+    │   │   └── SADPEAAlgorithm
+    │   └── deep_learning/        # Deep learning (IMInfector / SIMBA / HIM / HyRES)
+    ├── evaluation/               # Evaluation metrics
+    │   ├── ranking_metrics       # Ranking metrics
+    │   ├── influence_metrics     # Influence metrics
+    │   ├── seed_quality_metrics  # Seed quality metrics
+    │   └── network_metrics       # Network metrics
+    ├── visualization/            # Visualization (matplotlib)
+    │   └── plotting.py           # plot_graph / plot_diffusion
+    ├── timing/                   # Timing measurement
+    │   ├── measure_time          # Decorator
+    │   └── AlgorithmTimer        # Timer class
+    ├── weights/                  # Weight management
+    │   └── WeightManager         # Pretrained weight download and caching
+    └── utils/                    # Utility functions
+
+Development Guide
+------------------------------------------------------------
+
+Running Tests
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: bash
+
+    # Run all tests (GPU cases are skipped automatically in environments without CUDA)
+    python -m pytest tests/ -q
+
+    # Run specific tests
+    python -m pytest tests/test_core_fixes.py -q
+
+Contributing
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Please read the `Project Standards and Workflow <CONTRIBUTING.en.md>`_ first for language, documentation, Git release, C++ optimization, algorithm integration, and testing conventions.
+
+1. Fork this repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request

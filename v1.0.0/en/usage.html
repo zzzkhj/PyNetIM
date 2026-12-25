@@ -1,0 +1,943 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Usage Guide &mdash; PyNetIM 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon_32.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Performance and Benchmarks" href="benchmark.html" />
+    <link rel="prev" title="Quick Start" href="quickstart.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            PyNetIM
+              <img src="_static/icon.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<div class="version-selector" style="padding: 12px 15px; margin-top: -10px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Version</label>
+    <select id="version-select" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; cursor: pointer; color: #24292e; font-weight: 500;">
+<option value="v0.5.3">v0.5.3</option><option value="v0.5.4">v0.5.4</option><option value="v0.5.5">v0.5.5</option><option value="v1.0.0">v1.0.0 (latest)</option>
+    </select>
+</div>
+<div class="language-selector" style="padding: 0 15px 12px; margin-top: -4px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Language</label>
+    <a id="language-switch" href="#" style="display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; font-weight: 600; color: #2980b9; text-decoration: none; cursor: pointer;">中文</a>
+</div>
+<script>
+(function() {
+    var select = document.getElementById('version-select');
+    
+    // 获取当前版本并设置选中状态
+    var currentPath = window.location.pathname;
+    var versionMatch = currentPath.match(/\/v([\d.]+)\//);
+    if (versionMatch) {
+        var currentVersion = 'v' + versionMatch[1];
+        for (var i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === currentVersion) {
+                select.options[i].selected = true;
+                break;
+            }
+        }
+    }
+    
+    // 版本切换
+    select.addEventListener('change', function() {
+        var targetVersion = this.value;
+        var currentPath = window.location.pathname;
+        
+        // 获取基础路径（去掉版本号部分）
+        var basePath;
+        var match = currentPath.match(/\/v([\d.]+)\//);
+        if (match) {
+            // 如果当前在版本目录中，去掉版本号部分
+            basePath = currentPath.split('/v' + match[1] + '/')[0];
+        } else {
+            // 如果不在版本目录中，使用当前路径
+            basePath = currentPath.substring(0, currentPath.lastIndexOf('/'));
+        }
+        
+        // 构建新路径
+        var newPath = basePath + '/' + targetVersion + '/';
+        
+        console.log('版本切换:', {
+            currentPath: currentPath,
+            targetVersion: targetVersion,
+            basePath: basePath,
+            newPath: newPath
+        });
+        
+        // 跳转到新版本
+        window.location.href = newPath;
+    });
+})();
+</script>
+<script>
+(function() {
+    var link = document.getElementById('language-switch');
+    if (!link) return;
+    var path = window.location.pathname;
+    var versionMatch = path.match(/\/v(\d+)\.(\d+)\.(\d+)\//);
+    if (!versionMatch || parseInt(versionMatch[1], 10) < 1) {
+        link.style.display = 'none';
+        return;
+    }
+    var isEnglish = /\/en(\/|$)/.test(path);
+    link.textContent = isEnglish ? '中文' : 'English';
+    link.addEventListener('click', function(event) {
+        event.preventDefault();
+        var target;
+        if (isEnglish) {
+            target = path.replace(/\/en(\/|$)/, '$1');
+        } else {
+            target = path.replace(/(\/v[\d.]+\/)(.*)$/, '$1en/$2');
+        }
+        window.location.href = target;
+    });
+})();
+</script>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quick Start</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Usage Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#graph-structure">Graph Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#random-graph-generation">Random Graph Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#edge-weight-settings">Edge Weight Settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#propagation-models">Propagation Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#influence-maximization-algorithms">Influence Maximization Algorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#deep-reinforcement-learning-algorithms">Deep Reinforcement Learning Algorithms</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#training-deep-reinforcement-learning-models">Training Deep Reinforcement Learning Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#deep-learning-algorithms-simba-him-hyres">Deep Learning Algorithms (SIMBA / HIM / HyRES)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#custom-propagation-models">Custom Propagation Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#graph-embedding">Graph Embedding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#evaluation-metrics">Evaluation Metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#visualization">Visualization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#timing-measurement">Timing Measurement</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="benchmark.html">Performance and Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Project Structure and Development Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/graph.html">Graph Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/diffusion_model.html">Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/algorithms.html">Algorithms Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/evaluation.html">Evaluation Metrics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/visualization.html">Visualization Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/timing.html">Timing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/utils.html">Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/embedding.html">Graph Embedding Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/weights.html">Weight Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/random.html">Random Seed Control</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Other</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">PyNetIM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Usage Guide</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/zzzkhj/PyNetIM/blob/main/docs/en/usage.rst" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="usage-guide">
+<h1>Usage Guide<a class="headerlink" href="#usage-guide" title="Link to this heading"></a></h1>
+<p>This page consolidates the detailed examples previously kept in the README, covering graphs, random graphs, weights, diffusion models, influence maximization algorithms, custom diffusion models, embeddings, evaluation metrics, visualization, and timing.</p>
+<section id="graph-structure">
+<h2>Graph Structure<a class="headerlink" href="#graph-structure" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span>
+
+<span class="c1"># Create from an edge list</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="c1"># Uniform weights</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="c1"># Per-edge weights</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span>
+
+<span class="c1"># Query neighbors (node IDs only)</span>
+<span class="k">for</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">out_neighbors</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Neighbor: </span><span class="si">{</span><span class="n">neighbor</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Query neighbors (with weights)</span>
+<span class="k">for</span> <span class="n">neighbor</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">out_neighbors_with_weights</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Neighbor: </span><span class="si">{</span><span class="n">neighbor</span><span class="si">}</span><span class="s2">, Weight: </span><span class="si">{</span><span class="n">weight</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="random-graph-generation">
+<h2>Random Graph Generation<a class="headerlink" href="#random-graph-generation" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_er_graph</span><span class="p">,</span> <span class="n">generate_ba_graph</span><span class="p">,</span> <span class="n">generate_ws_graph</span>
+
+<span class="c1"># ER random graph (G(n, p) model)</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">generate_er_graph</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="c1"># BA scale-free network (preferential attachment mechanism)</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">generate_ba_graph</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">m</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="c1"># WS small-world network (rewiring mechanism)</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">generate_ws_graph</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="edge-weight-settings">
+<h2>Edge Weight Settings<a class="headerlink" href="#edge-weight-settings" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_edge_weights</span><span class="p">,</span> <span class="n">set_wc_weights</span><span class="p">,</span> <span class="n">set_edge_weights_dict</span>
+
+<span class="c1"># Set weights with the generic function</span>
+<span class="n">set_edge_weights</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="s2">&quot;const&quot;</span><span class="p">,</span> <span class="n">const_value</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">set_edge_weights</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="s2">&quot;wc&quot;</span><span class="p">)</span>
+
+<span class="c1"># Call a specific function directly</span>
+<span class="n">set_wc_weights</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+
+<span class="c1"># Set weights via a dictionary</span>
+<span class="n">weights</span> <span class="o">=</span> <span class="p">{(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="mf">0.2</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span> <span class="mf">0.3</span><span class="p">}</span>
+<span class="n">set_edge_weights_dict</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Function</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>set_edge_weights</cite></p></td>
+<td><p>Generic edge weight setting function</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>set_const_weights</cite></p></td>
+<td><p>Set constant edge weights</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>set_tv_weights</cite></p></td>
+<td><p>Randomly select edge weights from a list</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>set_uniform_weights</cite></p></td>
+<td><p>Set uniformly distributed edge weights</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>set_wc_weights</cite></p></td>
+<td><p>Set WC model edge weights (weight = 1/in-degree)</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>set_edge_weights_dict</cite></p></td>
+<td><p>Set edge weights via a dictionary</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="propagation-models">
+<h2>Propagation Models<a class="headerlink" href="#propagation-models" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Model</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Use Case</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>IndependentCascadeModel</cite></p></td>
+<td><p>Independent Cascade model</p></td>
+<td><p>Social network propagation</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>LinearThresholdModel</cite></p></td>
+<td><p>Linear Threshold model</p></td>
+<td><p>Opinion propagation</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>SusceptibleInfectedModel</cite></p></td>
+<td><p>SI model</p></td>
+<td><p>Epidemic propagation</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>SusceptibleInfectedRecoveredModel</cite></p></td>
+<td><p>SIR model</p></td>
+<td><p>Epidemic propagation (with recovery)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IndependentCascadeModel</span><span class="p">,</span> <span class="n">LinearThresholdModel</span><span class="p">,</span> <span class="n">SusceptibleInfectedModel</span><span class="p">,</span> <span class="n">SusceptibleInfectedRecoveredModel</span>
+
+<span class="c1"># IC model</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">IndependentCascadeModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">})</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+
+<span class="c1"># LT model</span>
+<span class="n">lt_model</span> <span class="o">=</span> <span class="n">LinearThresholdModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">})</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">lt_model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+
+<span class="c1"># SI model (beta and max_steps must be provided explicitly)</span>
+<span class="n">si_model</span> <span class="o">=</span> <span class="n">SusceptibleInfectedModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">},</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">si_model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+
+<span class="c1"># SIR model (beta and gamma must be provided explicitly)</span>
+<span class="n">sir_model</span> <span class="o">=</span> <span class="n">SusceptibleInfectedRecoveredModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">},</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">sir_model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+
+<span class="c1"># Monte Carlo simulation (multi-threaded)</span>
+<span class="n">avg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">use_multithread</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">num_threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># Record activated nodes</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">IndependentCascadeModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">record_activated</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+<span class="n">activated</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">get_activated_nodes</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="influence-maximization-algorithms">
+<h2>Influence Maximization Algorithms<a class="headerlink" href="#influence-maximization-algorithms" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Algorithm</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Features</p></th>
+<th class="head"><p>Reference</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>RLSetGWOAlgorithm</cite></p></td>
+<td><p>Evolutionary algorithm</p></td>
+<td><p>Grey wolf optimization + reinforcement learning</p></td>
+<td><p>Roayaei, SN Comput. Sci., 2026</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>CoreQAlgorithm</cite></p></td>
+<td><p>Reinforcement learning</p></td>
+<td><p>K-core + Q-learning</p></td>
+<td><p>Ahmad &amp; Wang, Expert Syst. Appl., 2025</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>TCQAlgorithm</cite></p></td>
+<td><p>Reinforcement learning</p></td>
+<td><p>Target node influence maximization</p></td>
+<td><p>Ahmad &amp; Wang, Neurocomputing, 2025</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>SIMBAAlgorithm</cite></p></td>
+<td><p>Deep learning</p></td>
+<td><p>Lightweight GNN surrogate + discrete simulated annealing</p></td>
+<td><p>Liao &amp; Naghizadeh, arXiv, 2026</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>HIMAlgorithm</cite></p></td>
+<td><p>Deep learning</p></td>
+<td><p>Hyperbolic influence representation + adaptive sliding-window selection</p></td>
+<td><p>Qiao et al., IEEE TKDE, 2026</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>HyRESAlgorithm</cite></p></td>
+<td><p>Deep learning</p></td>
+<td><p>Hyperspherical representation equilibrium shift + linear response</p></td>
+<td><p>Xian et al., ACM KDD, 2026</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>BiGDNAlgorithm</cite></p></td>
+<td><p>Deep reinforcement learning</p></td>
+<td><p>End-to-end graph neural network + DQN</p></td>
+<td><p>Zhu et al., Expert Syst. Appl., 2025</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>BiGDNSAlgorithm</cite></p></td>
+<td><p>Deep reinforcement learning</p></td>
+<td><p>BiGDN student model, knowledge distillation</p></td>
+<td><p>Zhu et al., Expert Syst. Appl., 2025</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>SADPEAAlgorithm</cite></p></td>
+<td><p>Evolutionary algorithm</p></td>
+<td><p>Dual-probability evolutionary algorithm</p></td>
+<td><p>Li et al., Inf. Sci., 2025</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>ToupleGDDAlgorithm</cite></p></td>
+<td><p>Deep reinforcement learning</p></td>
+<td><p>Triple gated graph neural network + DQN</p></td>
+<td><p>Chen et al., IEEE TCSS, 2024</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>OPIMAlgorithm</cite></p></td>
+<td><p>OPIM-based</p></td>
+<td><p>Provable approximation guarantee</p></td>
+<td><p>Tang et al., SIGMOD, 2018</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>OPIMCAlgorithm</cite></p></td>
+<td><p>OPIM-based</p></td>
+<td><p>Adaptive sampling version</p></td>
+<td><p>Tang et al., SIGMOD, 2018</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>S2VDQNAlgorithm</cite></p></td>
+<td><p>Deep reinforcement learning</p></td>
+<td><p>Structure2Vec + DQN</p></td>
+<td><p>Dai et al., NeurIPS, 2017</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>GATSHAlgorithm</cite></p></td>
+<td><p>Heuristic</p></td>
+<td><p>Graph attention network + structural holes</p></td>
+<td><p>ICETIS, 2024</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>VoteRankAlgorithm</cite></p></td>
+<td><p>Heuristic</p></td>
+<td><p>Voting mechanism, avoids clustering</p></td>
+<td><p>Zhang et al., Sci. Rep., 2016</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>IMMAlgorithm</cite></p></td>
+<td><p>RIS-based</p></td>
+<td><p>Preferred for large-scale graphs</p></td>
+<td><p>Tang et al., SIGMOD, 2015</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>TIMAlgorithm</cite></p></td>
+<td><p>RIS-based</p></td>
+<td><p>Two-phase influence estimation</p></td>
+<td><p>Tang et al., SIGMOD, 2014</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>TIMPlusAlgorithm</cite></p></td>
+<td><p>RIS-based</p></td>
+<td><p>Optimized version of TIM</p></td>
+<td><p>Tang et al., SIGMOD, 2014</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>BaseRISAlgorithm</cite></p></td>
+<td><p>RIS-based</p></td>
+<td><p>Basic reverse influence sampling</p></td>
+<td><p>Borgs et al., Data Min. Knowl. Discov., 2012</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>CELFPlusAlgorithm</cite></p></td>
+<td><p>Simulation-based</p></td>
+<td><p>Optimized version of CELF</p></td>
+<td><p>Goyal et al., WWW, 2011</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>KShellDecompositionAlgorithm</cite></p></td>
+<td><p>Heuristic</p></td>
+<td><p>K-shell decomposition</p></td>
+<td><p>Kitsak et al., Nat. Phys., 2010</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>SingleDiscountAlgorithm</cite></p></td>
+<td><p>Heuristic</p></td>
+<td><p>Fast</p></td>
+<td><p>Chen et al., KDD, 2009</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>DegreeDiscountAlgorithm</cite></p></td>
+<td><p>Heuristic</p></td>
+<td><p>Fast with good results</p></td>
+<td><p>Chen et al., KDD, 2009</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>CELFAlgorithm</cite></p></td>
+<td><p>Simulation-based</p></td>
+<td><p>High accuracy, faster than Greedy</p></td>
+<td><p>Leskovec et al., KDD, 2007</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>GreedyAlgorithm</cite></p></td>
+<td><p>Simulation-based</p></td>
+<td><p>High accuracy, slow</p></td>
+<td><p>Kempe et al., KDD, 2003</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>PageRankAlgorithm</cite></p></td>
+<td><p>Heuristic</p></td>
+<td><p>Classic PageRank</p></td>
+<td><p>Brin &amp; Page, Comput. Netw., 1998</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>BetweennessCentralityAlgorithm</cite></p></td>
+<td><p>Heuristic</p></td>
+<td><p>Betweenness centrality</p></td>
+<td><p>Freeman, Sociometry, 1977</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>EigenvectorCentralityAlgorithm</cite></p></td>
+<td><p>Heuristic</p></td>
+<td><p>Eigenvector centrality</p></td>
+<td><p>Bonacich, J. Math. Sociol., 1972</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>ClosenessCentralityAlgorithm</cite></p></td>
+<td><p>Heuristic</p></td>
+<td><p>Closeness centrality</p></td>
+<td><p>Sabidussi, Psychometrika, 1966</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>DegreeCentralityAlgorithm</cite></p></td>
+<td><p>Heuristic</p></td>
+<td><p>Degree centrality, fastest</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">DegreeDiscountAlgorithm</span><span class="p">,</span> <span class="n">GreedyAlgorithm</span><span class="p">,</span> <span class="n">IMMAlgorithm</span><span class="p">,</span> <span class="n">OPIMCAlgorithm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">PageRankAlgorithm</span><span class="p">,</span> <span class="n">VoteRankAlgorithm</span><span class="p">,</span>
+    <span class="n">CoreQAlgorithm</span><span class="p">,</span> <span class="n">TCQAlgorithm</span><span class="p">,</span>
+    <span class="n">RLSetGWOAlgorithm</span><span class="p">,</span> <span class="n">SADPEAAlgorithm</span>
+<span class="p">)</span>
+
+<span class="c1"># Heuristic algorithm (fast)</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">DegreeDiscountAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># PageRank algorithm</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">PageRankAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">damping</span><span class="o">=</span><span class="mf">0.85</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># VoteRank algorithm (avoids seed clustering)</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">VoteRankAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># Simulation-based algorithm (accurate)</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">GreedyAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">mc_rounds</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+
+<span class="c1"># RIS algorithm (large-scale graphs)</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">IMMAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># OPIM-C algorithm (adaptive sampling, provable approximation guarantee)</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">OPIMCAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="c1"># Reinforcement learning algorithm</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">CoreQAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">n_candidates</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">episodes</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># Target node influence maximization (target_labels and node_labels must be used together)</span>
+<span class="n">node_labels</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="s1">&#39;target&#39;</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span> <span class="s1">&#39;target&#39;</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span> <span class="s1">&#39;target&#39;</span><span class="p">}</span>
+<span class="n">target_labels</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;target&#39;</span><span class="p">}</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">TCQAlgorithm</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">target_labels</span><span class="o">=</span><span class="n">target_labels</span><span class="p">,</span>
+    <span class="n">node_labels</span><span class="o">=</span><span class="n">node_labels</span><span class="p">,</span>
+    <span class="n">n_candidates</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
+    <span class="n">episodes</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># Evolutionary algorithm</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">RLSetGWOAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pop_size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="n">algo</span> <span class="o">=</span> <span class="n">SADPEAAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pop_size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="deep-reinforcement-learning-algorithms">
+<h2>Deep Reinforcement Learning Algorithms<a class="headerlink" href="#deep-reinforcement-learning-algorithms" title="Link to this heading"></a></h2>
+<p>PyNetIM integrates influence maximization algorithms based on deep reinforcement learning:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Algorithm</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Features</p></th>
+<th class="head"><p>Reference</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>ToupleGDDAlgorithm</cite></p></td>
+<td><p>Deep reinforcement learning</p></td>
+<td><p>Triple gated graph neural network + DQN</p></td>
+<td><p>Chen et al., IEEE TCSS 2024</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>S2VDQNAlgorithm</cite></p></td>
+<td><p>Deep reinforcement learning</p></td>
+<td><p>Structure2Vec + DQN</p></td>
+<td><p>Dai et al., NeurIPS 2017</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>BiGDNAlgorithm</cite></p></td>
+<td><p>Deep reinforcement learning</p></td>
+<td><p>End-to-end graph neural network + DQN (teacher model)</p></td>
+<td><p>Zhu et al., Expert Syst. Appl. 2025</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>BiGDNSAlgorithm</cite></p></td>
+<td><p>Deep reinforcement learning</p></td>
+<td><p>BiGDN student model, supports knowledge distillation</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pretrained weights</strong>: The library includes pretrained weights released by the paper authors. Setting <cite>pretrained=True</cite> loads them automatically. Users can also specify their own weight files via the <cite>weights_path</cite> parameter.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ToupleGDDAlgorithm</span><span class="p">,</span> <span class="n">S2VDQNAlgorithm</span><span class="p">,</span>
+    <span class="n">BiGDNAlgorithm</span><span class="p">,</span> <span class="n">BiGDNSAlgorithm</span>
+<span class="p">)</span>
+
+<span class="c1"># Create a graph</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="c1"># ToupleGDD</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">ToupleGDDAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pretrained</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">&#39;cpu&#39;</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># S2V-DQN</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">S2VDQNAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pretrained</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># BiGDN</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">BiGDNAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pretrained</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># BiGDNS (student model)</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">BiGDNSAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pretrained</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="training-deep-reinforcement-learning-models">
+<h3>Training Deep Reinforcement Learning Models<a class="headerlink" href="#training-deep-reinforcement-learning-models" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ToupleGDDTrainer</span><span class="p">,</span> <span class="n">S2VDQNTrainer</span><span class="p">,</span>
+    <span class="n">BiGDNTrainer</span><span class="p">,</span> <span class="n">BiGDNNodeEncoderTrainer</span>
+<span class="p">)</span>
+
+<span class="c1"># ToupleGDD training</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">ToupleGDDTrainer</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="p">[</span><span class="n">graph</span><span class="p">],</span> <span class="n">budget</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">num_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;model.ckpt&#39;</span><span class="p">)</span>
+
+<span class="c1"># S2V-DQN training</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">S2VDQNTrainer</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="p">[</span><span class="n">graph</span><span class="p">],</span> <span class="n">budget</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">num_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;model.ckpt&#39;</span><span class="p">)</span>
+
+<span class="c1"># BiGDN training (requires pretraining NodeEncoder first)</span>
+<span class="n">ne_trainer</span> <span class="o">=</span> <span class="n">BiGDNNodeEncoderTrainer</span><span class="p">(</span><span class="n">num_features</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">)</span>
+<span class="n">ne_trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="n">train_graphs</span><span class="p">,</span> <span class="n">num_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;encoder.pth&#39;</span><span class="p">)</span>
+
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">BiGDNTrainer</span><span class="p">(</span><span class="n">num_features</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">,</span> <span class="n">encoder_path</span><span class="o">=</span><span class="s1">&#39;encoder.pth&#39;</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="p">[</span><span class="n">graph</span><span class="p">],</span> <span class="n">budget</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">num_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;model.pth&#39;</span><span class="p">)</span>
+
+<span class="c1"># BiGDNS training (requires teacher model weights for knowledge distillation)</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">BiGDNTrainer</span><span class="p">(</span><span class="n">num_features</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">,</span>
+                       <span class="n">teacher_path</span><span class="o">=</span><span class="s1">&#39;bigdn_weights.pth&#39;</span><span class="p">,</span> <span class="n">is_student</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="p">[</span><span class="n">graph</span><span class="p">],</span> <span class="n">budget</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">num_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;bigdns_weights.pth&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Note</strong>: Deep reinforcement learning algorithms require additional dependencies:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>pynetim<span class="o">[</span>rl<span class="o">]</span>
+</pre></div>
+</div>
+<p>SIMBA / HIM / HyRES / GATSH / RLSetGWO only require <cite>pip install pynetim[deep-learning]</cite>. <cite>torch-scatter</cite> must match your PyTorch/CUDA version, for example torch 2.1.x + cu118:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch-scatter<span class="w"> </span>-f<span class="w"> </span>https://data.pyg.org/whl/torch-2.1.0+cu118.html
+</pre></div>
+</div>
+</section>
+</section>
+<section id="deep-learning-algorithms-simba-him-hyres">
+<h2>Deep Learning Algorithms (SIMBA / HIM / HyRES)<a class="headerlink" href="#deep-learning-algorithms-simba-him-hyres" title="Link to this heading"></a></h2>
+<p>SIMBA predicts node infection states using a lightweight GraphSAGE surrogate model and searches the discrete seed space with batch multi-swap simulated annealing; HIM learns node influence representations in Lorentz hyperbolic space and selects seeds with adaptive sliding-window scoring; HyRES pretrains a GNN on the hypersphere with alignment/uniformity energy and estimates node influence via linear-response equilibrium shifts. SIMBA/HIM training samples are generated by PyNetIM’s own <cite>IC</cite>/<cite>LT</cite> diffusion models, <strong>without depending on `ndlib`</strong>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Algorithm</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Features</p></th>
+<th class="head"><p>Reference</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>SIMBAAlgorithm</cite></p></td>
+<td><p>Deep learning</p></td>
+<td><p>Lightweight GNN surrogate + discrete simulated annealing</p></td>
+<td><p>Liao &amp; Naghizadeh, arXiv 2608.08406, 2026</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>HIMAlgorithm</cite></p></td>
+<td><p>Deep learning</p></td>
+<td><p>Hyperbolic influence representation + adaptive sliding-window selection</p></td>
+<td><p>Qiao et al., IEEE TKDE, 2026, DOI: 10.1109/TKDE.2026.3683562</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>HyRESAlgorithm</cite></p></td>
+<td><p>Deep learning</p></td>
+<td><p>Hyperspherical representation equilibrium shift + linear response</p></td>
+<td><p>Xian et al., ACM KDD, 2026, DOI: 10.1145/3770855.3818047</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">SIMBAAlgorithm</span>
+
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="c1"># The first run uses PyNetIM diffusion models to generate training samples and train the surrogate model</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">SIMBAAlgorithm</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">diffusion_model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span>
+    <span class="n">num_samples</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+    <span class="n">mc_rounds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># You can also train explicitly and save/load weights</span>
+<span class="n">algo</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">num_seeds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;simba.pt&#39;</span><span class="p">)</span>
+<span class="n">loaded</span> <span class="o">=</span> <span class="n">SIMBAAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span> <span class="n">weights_path</span><span class="o">=</span><span class="s1">&#39;simba.pt&#39;</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">loaded</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><cite>SIMBAAlgorithm</cite> has no built-in pretrained weights. When <cite>pretrained=True</cite>, <cite>weights_path</cite> must be provided explicitly; by default <cite>pretrained=False</cite>, and training happens automatically on the first <cite>run()</cite> or <cite>train()</cite>.</p>
+</div>
+<p>HIM learns Lorentz hyperbolic node representations from social edges and sampled propagation cascades. It uses <cite>ASW</cite> adaptive sliding-window seed selection by default and also supports <cite>HBO</cite> (the paper’s <cite>HIM_MD</cite> variant).</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">HIMAlgorithm</span>
+
+<span class="n">algo</span> <span class="o">=</span> <span class="n">HIMAlgorithm</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">diffusion_model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span>
+    <span class="n">selection_method</span><span class="o">=</span><span class="s1">&#39;ASW&#39;</span><span class="p">,</span>
+    <span class="n">epochs</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+    <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># You can also train explicitly and save/load weights</span>
+<span class="n">algo</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">num_seeds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;him.pt&#39;</span><span class="p">)</span>
+<span class="n">loaded</span> <span class="o">=</span> <span class="n">HIMAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span> <span class="n">weights_path</span><span class="o">=</span><span class="s1">&#39;him.pt&#39;</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">loaded</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><cite>HIMAlgorithm</cite> also has no built-in pretrained weights. When <cite>pretrained=True</cite>, <cite>weights_path</cite> must be provided explicitly; by default training happens automatically on the first <cite>run()</cite> or <cite>train()</cite>.</p>
+</div>
+<p>HyRES supports <cite>GAT</cite>/<cite>GCN</cite>/<cite>SAGE</cite>/<cite>Transformer</cite>/<cite>GIN</cite> encoders. By default it constructs degree/weighted-strength structural node features from the graph, or accepts custom features via <cite>node_features</cite>. Inference mode <cite>full</cite> solves the linear response with conjugate gradients (HyRES), while <cite>fast</cite> uses only the residual force (HyRES-F).</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">HyRESAlgorithm</span>
+
+<span class="n">algo</span> <span class="o">=</span> <span class="n">HyRESAlgorithm</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">gnn_variant</span><span class="o">=</span><span class="s1">&#39;GAT&#39;</span><span class="p">,</span>
+    <span class="n">hidden_dim</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
+    <span class="n">epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+    <span class="n">inference_mode</span><span class="o">=</span><span class="s1">&#39;full&#39;</span><span class="p">,</span>
+    <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><cite>HyRESAlgorithm</cite> has no built-in pretrained weights. When <cite>pretrained=True</cite>, <cite>weights_path</cite> must be provided explicitly; by default pretraining happens automatically on the first <cite>run()</cite> or <cite>train()</cite>.</p>
+</div>
+</section>
+<section id="custom-propagation-models">
+<h2>Custom Propagation Models<a class="headerlink" href="#custom-propagation-models" title="Link to this heading"></a></h2>
+<p>PyNetIM provides two base classes for custom models:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Base Class</p></th>
+<th class="head"><p>Features</p></th>
+<th class="head"><p>Use Case</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>BaseCallbackDiffusionModel</cite></p></td>
+<td><p>C++ callback, single-threaded</p></td>
+<td><p>Simple models</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>BaseMultiprocessDiffusionModel</cite></p></td>
+<td><p>Multiprocess parallel</p></td>
+<td><p>Complex models that need speedup</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.diffusion_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMultiprocessDiffusionModel</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MyICModel</span><span class="p">(</span><span class="n">BaseMultiprocessDiffusionModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Custom IC model.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_single_trial</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">):</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+        <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">random_seed</span><span class="p">)</span>
+
+        <span class="n">activated</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+
+        <span class="k">while</span> <span class="n">current</span><span class="p">:</span>
+            <span class="n">new_active</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">current</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">neighbor</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">out_neighbors_with_weights</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+                    <span class="k">if</span> <span class="n">neighbor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">activated</span> <span class="ow">and</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">weight</span><span class="p">:</span>
+                        <span class="n">activated</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+                        <span class="n">new_active</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+            <span class="n">current</span> <span class="o">=</span> <span class="n">new_active</span>
+
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">activated</span><span class="p">),</span> <span class="n">activated</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span>
+
+<span class="c1"># Use the custom model</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">MyICModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">})</span>
+<span class="n">avg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">num_processes</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="graph-embedding">
+<h2>Graph Embedding<a class="headerlink" href="#graph-embedding" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeepWalk</span><span class="p">,</span> <span class="n">Node2Vec</span>
+
+<span class="c1"># DeepWalk / Node2Vec / Struc2Vec / Inf2Vec</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">Node2Vec</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">dimensions</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+    <span class="n">walk_length</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
+    <span class="n">num_walks</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="n">p</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">q</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">epochs</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">)</span>
+
+<span class="n">node_embedding</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">get_embedding</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">similar_nodes</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">most_similar</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">topn</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Graph embedding training requires <cite>torch</cite> (PyTorch backend) or <cite>gensim</cite>; install with <cite>pip install pynetim[embedding]</cite>.</p>
+</div>
+</section>
+<section id="evaluation-metrics">
+<h2>Evaluation Metrics<a class="headerlink" href="#evaluation-metrics" title="Link to this heading"></a></h2>
+<p>PyNetIM provides a complete evaluation metrics module for assessing the performance of influence maximization algorithms:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">kendall_tau</span><span class="p">,</span>
+    <span class="n">monotonicity_score</span><span class="p">,</span>
+    <span class="n">top_k_accuracy</span><span class="p">,</span>
+    <span class="n">average_shortest_distance</span><span class="p">,</span>
+    <span class="n">degree_statistics</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># Ranking correlation evaluation</span>
+<span class="n">tau</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">kendall_tau</span><span class="p">(</span><span class="n">ranking1</span><span class="p">,</span> <span class="n">ranking2</span><span class="p">)</span>
+
+<span class="c1"># Monotonicity evaluation (ability to distinguish node importance)</span>
+<span class="n">mono</span> <span class="o">=</span> <span class="n">monotonicity_score</span><span class="p">(</span><span class="n">importance_scores</span><span class="p">)</span>
+
+<span class="c1"># Top-K accuracy</span>
+<span class="n">acc</span> <span class="o">=</span> <span class="n">top_k_accuracy</span><span class="p">(</span><span class="n">predicted_seeds</span><span class="p">,</span> <span class="n">ground_truth_seeds</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># Seed node distribution evaluation</span>
+<span class="n">avg_dist</span> <span class="o">=</span> <span class="n">average_shortest_distance</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">degree_statistics</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="visualization">
+<h2>Visualization<a class="headerlink" href="#visualization" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span><span class="p">,</span> <span class="n">IndependentCascadeModel</span><span class="p">,</span> <span class="n">plot_graph</span><span class="p">,</span> <span class="n">plot_diffusion</span>
+
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)],</span> <span class="n">directed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">}</span>
+
+<span class="c1"># Plot the graph and highlight seed nodes (use node_values for degree/activation values)</span>
+<span class="n">plot_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="n">seeds</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">&#39;Seeds&#39;</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;seeds.png&#39;</span><span class="p">)</span>
+
+<span class="c1"># Run one diffusion simulation and highlight seeds, activated, and inactive nodes</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">IndependentCascadeModel</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">record_activated</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">record_activation_frequency</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">(</span><span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">plot_diffusion</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">seeds</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">get_activated_nodes</span><span class="p">(),</span>
+    <span class="n">frequencies</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">get_activation_frequency</span><span class="p">(),</span>
+    <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;diffusion.png&#39;</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Visualization requires <cite>matplotlib</cite>: <cite>pip install pynetim[visualization]</cite>.</p>
+</div>
+</section>
+<section id="timing-measurement">
+<h2>Timing Measurement<a class="headerlink" href="#timing-measurement" title="Link to this heading"></a></h2>
+<p>Multiple timing measurement methods are supported:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.timing</span><span class="w"> </span><span class="kn">import</span> <span class="n">measure_time</span><span class="p">,</span> <span class="n">AlgorithmTimer</span>
+
+<span class="c1"># Decorator approach</span>
+<span class="nd">@measure_time</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">my_algorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">seeds</span>
+
+<span class="n">seeds</span><span class="p">,</span> <span class="n">runtime</span> <span class="o">=</span> <span class="n">my_algorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># AlgorithmTimer class</span>
+<span class="n">timer</span> <span class="o">=</span> <span class="n">AlgorithmTimer</span><span class="p">(</span><span class="n">algorithm</span><span class="p">)</span>
+<span class="n">seeds</span><span class="p">,</span> <span class="n">runtime</span> <span class="o">=</span> <span class="n">timer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">mc_rounds</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="c1"># Multi-run statistics</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">timer</span><span class="o">.</span><span class="n">run_multiple</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">num_runs</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Mean: </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s1">&#39;mean&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">s, Std: </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s1">&#39;std&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="quickstart.html" class="btn btn-neutral float-left" title="Quick Start" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="benchmark.html" class="btn btn-neutral float-right" title="Performance and Benchmarks" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhang Kaijing.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

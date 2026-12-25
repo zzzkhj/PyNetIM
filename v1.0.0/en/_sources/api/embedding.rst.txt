@@ -1,0 +1,9 @@
+Graph Embedding Module
+======================
+
+.. automodule:: pynetim.embedding
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __init__

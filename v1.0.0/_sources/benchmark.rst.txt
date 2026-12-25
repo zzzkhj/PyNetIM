@@ -1,0 +1,326 @@
+性能对比与基准
+===============
+
+本页汇总性能优化结果以及 25 个算法在统一实验设置下的对比数据。
+
+测试环境：Intel Xeon Platinum 8255C @ 2.50GHz, 3.6GB RAM, Ubuntu 24.04 LTS, Python 3.10.20
+
+.. list-table::
+   :header-rows: 1
+
+   * - 模型
+     - 并行度
+     - 耗时
+     - 说明
+
+   * - C++ IC
+     - 1 线程
+     - 0.30s
+     - 基准（最快）
+
+   * - C++ IC
+     - 4 线程
+     - 0.38s
+     - 多线程加速
+
+   * - BaseCallbackDiffusionModel
+     - 1 线程
+     - 6.6s
+     - 单线程可用
+
+   * - BaseCallbackDiffusionModel
+     - 4 线程
+     - 6.9s
+     - ⚠️ GIL 限制
+
+   * - BaseMultiprocessDiffusionModel
+     - 1 进程
+     - 6.2s
+     - 单进程
+
+   * - BaseMultiprocessDiffusionModel
+     - 4 进程
+     - 3.7s
+     - ✅ 真正并行
+
+算法对比
+------------------------------------------------------------
+
+我们对比了 PyNetIM 中 25 种影响力最大化算法的性能。
+
+实验环境
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+
+   * - 项目
+     - 配置
+
+   * - **CPU**
+     - Intel Xeon Platinum 8255C @ 2.50GHz
+
+   * - **内存**
+     - 3.6GB RAM
+
+   * - **操作系统**
+     - Ubuntu 24.04 LTS
+
+   * - **Python**
+     - 3.10.20
+
+   * - **设备**
+     - CPU only（无 GPU）
+
+参数设置
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+
+   * - 参数
+     - 值
+     - 说明
+
+   * - **网络类型**
+     - Erdős-Rényi (ER) 随机图
+     - 度分布均匀，适合公平对比
+
+   * - **节点数**
+     - 200
+     - 中等规模网络
+
+   * - **边概率**
+     - 0.02
+     - 稀疏网络
+
+   * - **边权重**
+     - WC 模型
+     - p(u,v) = 1/in\_degree(v)
+
+   * - **种子数 k**
+     - 10
+     - 选择 10 个种子节点
+
+   * - **MC 轮数**
+     - 1000
+     - 蒙特卡洛模拟次数
+
+   * - **RIS epsilon**
+     - 0.1
+     - RIS 算法精度参数
+
+   * - **深度强化学习设备**
+     - CPU
+     - 无 GPU 加速
+
+对比算法
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+
+   * - 类型
+     - 算法
+     - 数量
+
+   * - **模拟类**
+     - Greedy, CELF, CELF++
+     - 3
+
+   * - **RIS 类**
+     - IMM, TIM, TIM+, OPIM-C
+     - 4
+
+   * - **启发式**
+     - Degree, PageRank, VoteRank, KShell, Betweenness, Closeness, EigenVector, SingleDiscount, DegreeDiscount
+     - 9
+
+   * - **强化学习**
+     - CoreQ, TCQ
+     - 2
+
+   * - **进化算法**
+     - RLSetGWO, SADPEA
+     - 2
+
+   * - **深度强化学习**
+     - BiGDN, BiGDNS, ToupleGDD, S2VDQN
+     - 4
+
+   * - **基准**
+     - Random
+     - 1
+
+   * - **总计**
+     - -
+     - **25**
+
+实验结果
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. image:: https://raw.githubusercontent.com/zzzkhj/PyNetIM/main/tests/fig_influence_comparison.png
+   :alt: Algorithm Comparison
+   :align: center
+
+结果分析
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+
+   * - 排名
+     - 算法
+     - 影响力
+     - 运行时间
+     - 类型
+
+   * - 1
+     - TIM
+     - 58.10
+     - 0.03s
+     - RIS
+
+   * - 2
+     - TIM+
+     - 57.93
+     - 0.03s
+     - RIS
+
+   * - 3
+     - IMM
+     - 57.18
+     - 0.03s
+     - RIS
+
+   * - 4
+     - CELF
+     - 57.09
+     - 0.64s
+     - 模拟
+
+   * - 5
+     - BiGDN
+     - 56.94
+     - 0.20s
+     - 深度强化学习
+
+   * - 6
+     - VoteRank
+     - 56.91
+     - 0.00s
+     - 启发式
+
+   * - 7
+     - BiGDNS
+     - 56.88
+     - 0.18s
+     - 深度强化学习
+
+   * - 8
+     - S2VDQN
+     - 56.67
+     - 0.55s
+     - 深度强化学习
+
+   * - 9
+     - KShell
+     - 56.15
+     - 0.00s
+     - 启发式
+
+   * - 10
+     - PageRank
+     - 55.87
+     - 0.01s
+     - 启发式
+
+   * - 11
+     - CELF++
+     - 55.86
+     - 1.21s
+     - 模拟
+
+   * - 12
+     - SingleDiscount
+     - 55.69
+     - 0.00s
+     - 启发式
+
+   * - 13
+     - Greedy
+     - 55.65
+     - 7.10s
+     - 模拟
+
+   * - 14
+     - DegreeDiscount
+     - 55.58
+     - 0.00s
+     - 启发式
+
+   * - 15
+     - CoreQ
+     - 55.41
+     - 0.07s
+     - 强化学习
+
+   * - 16
+     - ToupleGDD
+     - 55.38
+     - 0.82s
+     - 深度强化学习
+
+   * - 17
+     - Degree
+     - 55.13
+     - 0.00s
+     - 启发式
+
+   * - 18
+     - TCQ
+     - 54.82
+     - 0.12s
+     - 强化学习
+
+   * - 19
+     - Betweenness
+     - 53.47
+     - 0.06s
+     - 启发式
+
+   * - 20
+     - SADPEA
+     - 51.95
+     - 0.48s
+     - 进化算法
+
+   * - 21
+     - OPIM-C
+     - 51.07
+     - 0.00s
+     - RIS
+
+   * - 22
+     - RLSetGWO
+     - 44.11
+     - 0.40s
+     - 进化算法
+
+   * - 23
+     - EigenVector
+     - 40.21
+     - 0.01s
+     - 启发式
+
+   * - 24
+     - Random
+     - 39.42
+     - 0.00s
+     - 基准
+
+   * - 25
+     - Closeness
+     - 37.50
+     - 0.05s
+     - 启发式

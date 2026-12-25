@@ -1,0 +1,560 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pynetim.timing &mdash; PyNetIM 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon_32.png"/>
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyNetIM
+              <img src="../../_static/icon.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<div class="version-selector" style="padding: 12px 15px; margin-top: -10px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Version</label>
+    <select id="version-select" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; cursor: pointer; color: #24292e; font-weight: 500;">
+<option value="v0.5.3">v0.5.3</option><option value="v0.5.4">v0.5.4</option><option value="v0.5.5">v0.5.5</option><option value="v1.0.0">v1.0.0 (latest)</option>
+    </select>
+</div>
+<div class="language-selector" style="padding: 0 15px 12px; margin-top: -4px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Language</label>
+    <a id="language-switch" href="#" style="display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; font-weight: 600; color: #2980b9; text-decoration: none; cursor: pointer;">English</a>
+</div>
+<script>
+(function() {
+    var select = document.getElementById('version-select');
+    
+    // 获取当前版本并设置选中状态
+    var currentPath = window.location.pathname;
+    var versionMatch = currentPath.match(/\/v([\d.]+)\//);
+    if (versionMatch) {
+        var currentVersion = 'v' + versionMatch[1];
+        for (var i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === currentVersion) {
+                select.options[i].selected = true;
+                break;
+            }
+        }
+    }
+    
+    // 版本切换
+    select.addEventListener('change', function() {
+        var targetVersion = this.value;
+        var currentPath = window.location.pathname;
+        
+        // 获取基础路径（去掉版本号部分）
+        var basePath;
+        var match = currentPath.match(/\/v([\d.]+)\//);
+        if (match) {
+            // 如果当前在版本目录中，去掉版本号部分
+            basePath = currentPath.split('/v' + match[1] + '/')[0];
+        } else {
+            // 如果不在版本目录中，使用当前路径
+            basePath = currentPath.substring(0, currentPath.lastIndexOf('/'));
+        }
+        
+        // 构建新路径
+        var newPath = basePath + '/' + targetVersion + '/';
+        
+        console.log('版本切换:', {
+            currentPath: currentPath,
+            targetVersion: targetVersion,
+            basePath: basePath,
+            newPath: newPath
+        });
+        
+        // 跳转到新版本
+        window.location.href = newPath;
+    });
+})();
+</script>
+<script>
+(function() {
+    var link = document.getElementById('language-switch');
+    if (!link) return;
+    var path = window.location.pathname;
+    var versionMatch = path.match(/\/v(\d+)\.(\d+)\.(\d+)\//);
+    if (!versionMatch || parseInt(versionMatch[1], 10) < 1) {
+        link.style.display = 'none';
+        return;
+    }
+    var isEnglish = /\/en(\/|$)/.test(path);
+    link.textContent = isEnglish ? '中文' : 'English';
+    link.addEventListener('click', function(event) {
+        event.preventDefault();
+        var target;
+        if (isEnglish) {
+            target = path.replace(/\/en(\/|$)/, '$1');
+        } else {
+            target = path.replace(/(\/v[\d.]+\/)(.*)$/, '$1en/$2');
+        }
+        window.location.href = target;
+    });
+})();
+</script>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">指南</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">安装指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">快速开始</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../usage.html">详细使用指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../benchmark.html">性能对比与基准</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../development.html">项目结构与开发指南</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API 参考</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../api/graph.html">图模块</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/diffusion_model.html">扩散模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/algorithms.html">算法模块</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/evaluation.html">评估指标</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/visualization.html">可视化模块</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/timing.html">时间测量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/utils.html">工具函数</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/embedding.html">图嵌入模块</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/weights.html">权重管理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/random.html">随机种子控制</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">其他</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">更新日志</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html#id67">版本说明</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html#id75">贡献指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html#id76">许可证</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html#id77">联系方式</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyNetIM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pynetim.timing</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pynetim.timing</h1><div class="highlight"><pre>
+<span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;Timing utilities module.</span>
+
+<span class="sd">Provides multiple ways to measure algorithm runtime.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Set</span><span class="p">,</span> <span class="n">TYPE_CHECKING</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span>
+
+
+<div class="viewcode-block" id="measure_time">
+<a class="viewcode-back" href="../../api/timing.html#pynetim.timing.measure_time">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">measure_time</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Decorator: measure the runtime of a function or method.</span>
+
+<span class="sd">    Works with class methods or plain functions, including C++ bound methods.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        func: Function or method to measure.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Callable: Wrapped function.</span>
+
+<span class="sd">    Note:</span>
+<span class="sd">        The decorator changes the function&#39;s return value, returning a tuple of</span>
+<span class="sd">        (original return value, runtime).</span>
+<span class="sd">        For class methods, the decorator handles the self argument automatically.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim.timing import measure_time</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; @measure_time</span>
+<span class="sd">        &gt;&gt;&gt; def my_algorithm(graph, k):</span>
+<span class="sd">        ...     # Algorithm implementation</span>
+<span class="sd">        ...     return seeds</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; seeds, runtime = my_algorithm(graph, k=10)</span>
+<span class="sd">        &gt;&gt;&gt; print(f&quot;Runtime: {runtime:.4f}s&quot;)</span>
+
+<span class="sd">        Or for class methods:</span>
+<span class="sd">        &gt;&gt;&gt; class MyAlgorithm:</span>
+<span class="sd">        ...     @measure_time</span>
+<span class="sd">        ...     def run(self, k):</span>
+<span class="sd">        ...         return self._find_seeds(k)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="nd">@wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Decorator wrapper returning the original result and runtime.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            *args: Positional arguments of the original function.</span>
+<span class="sd">            **kwargs: Keyword arguments of the original function.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            tuple: (original return value, runtime in seconds).</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">end_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
+        <span class="n">runtime</span> <span class="o">=</span> <span class="n">end_time</span> <span class="o">-</span> <span class="n">start_time</span>
+
+        <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">runtime</span>
+
+    <span class="k">return</span> <span class="n">wrapper</span></div>
+
+
+
+<div class="viewcode-block" id="measure_runtime">
+<a class="viewcode-back" href="../../api/timing.html#pynetim.timing.measure_runtime">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">measure_runtime</span><span class="p">(</span>
+    <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
+    <span class="o">*</span><span class="n">args</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Measure the runtime of a function.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        func: Function to measure.</span>
+<span class="sd">        *args: Positional arguments of the function.</span>
+<span class="sd">        **kwargs: Keyword arguments of the function.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        tuple: (function return value, runtime in seconds)</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim.timing import measure_runtime</span>
+<span class="sd">        &gt;&gt;&gt; result, runtime = measure_runtime(algorithm.run, k=10)</span>
+<span class="sd">        &gt;&gt;&gt; print(f&quot;Runtime: {runtime:.4f}s&quot;)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="n">end_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">end_time</span> <span class="o">-</span> <span class="n">start_time</span></div>
+
+
+
+<div class="viewcode-block" id="measure_runtime_multiple_runs">
+<a class="viewcode-back" href="../../api/timing.html#pynetim.timing.measure_runtime_multiple_runs">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">measure_runtime_multiple_runs</span><span class="p">(</span>
+    <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
+    <span class="n">num_runs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="o">*</span><span class="n">args</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run a function multiple times and compute runtime statistics.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        func: Function to measure.</span>
+<span class="sd">        num_runs: Number of runs. Defaults to 10.</span>
+<span class="sd">        *args: Positional arguments of the function.</span>
+<span class="sd">        **kwargs: Keyword arguments of the function.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Dict[str, float]: Statistics including:</span>
+<span class="sd">            - mean: average runtime</span>
+<span class="sd">            - std: standard deviation</span>
+<span class="sd">            - min: minimum runtime</span>
+<span class="sd">            - max: maximum runtime</span>
+<span class="sd">            - median: median runtime</span>
+<span class="sd">            - total: total runtime</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim.timing import measure_runtime_multiple_runs</span>
+<span class="sd">        &gt;&gt;&gt; stats = measure_runtime_multiple_runs(algorithm.run, num_runs=5, k=10)</span>
+<span class="sd">        &gt;&gt;&gt; print(f&quot;Mean runtime: {stats[&#39;mean&#39;]:.4f}s&quot;)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">num_runs</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">num_runs</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">num_runs</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;num_runs must be a positive integer, got: </span><span class="si">{</span><span class="n">num_runs</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="n">runtimes</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_runs</span><span class="p">):</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">runtime</span> <span class="o">=</span> <span class="n">measure_runtime</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">runtimes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">runtime</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">&#39;mean&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">runtimes</span><span class="p">)),</span>
+        <span class="s1">&#39;std&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">runtimes</span><span class="p">)),</span>
+        <span class="s1">&#39;min&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">runtimes</span><span class="p">)),</span>
+        <span class="s1">&#39;max&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">runtimes</span><span class="p">)),</span>
+        <span class="s1">&#39;median&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">runtimes</span><span class="p">)),</span>
+        <span class="s1">&#39;total&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">runtimes</span><span class="p">))</span>
+    <span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="AlgorithmTimer">
+<a class="viewcode-back" href="../../api/timing.html#pynetim.timing.AlgorithmTimer">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AlgorithmTimer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Algorithm runtime timer.</span>
+
+<span class="sd">    Measures the runtime of algorithm instances and supports multi-run statistics.</span>
+
+<span class="sd">    Supported algorithm types:</span>
+<span class="sd">        - Heuristic algorithms (DegreeDiscount, SingleDiscount, etc.): only the k argument is required</span>
+<span class="sd">        - Greedy algorithms (Greedy, CELF): require arguments such as k, mc_rounds</span>
+<span class="sd">        - RIS algorithms (IMM, TIM, OPIM): require k, and some require num_rr_sets</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim.timing import AlgorithmTimer</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim import DegreeDiscountAlgorithm</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; # Create an algorithm instance</span>
+<span class="sd">        &gt;&gt;&gt; algorithm = DegreeDiscountAlgorithm(graph)</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; # Create a timer</span>
+<span class="sd">        &gt;&gt;&gt; timer = AlgorithmTimer(algorithm)</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; # Single run (heuristic algorithm)</span>
+<span class="sd">        &gt;&gt;&gt; seeds, runtime = timer.run(k=10)</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; # Single run (greedy algorithm)</span>
+<span class="sd">        &gt;&gt;&gt; seeds, runtime = timer.run(k=10, mc_rounds=1000, random_seed=42)</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; # Multi-run statistics</span>
+<span class="sd">        &gt;&gt;&gt; stats = timer.run_multiple(k=10, num_runs=5)</span>
+<span class="sd">        &gt;&gt;&gt; print(f&quot;Mean runtime: {stats[&#39;mean&#39;]:.4f}s&quot;)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+<div class="viewcode-block" id="AlgorithmTimer.__init__">
+<a class="viewcode-back" href="../../api/timing.html#pynetim.timing.AlgorithmTimer.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">algorithm_instance</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the timer.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            algorithm_instance: Algorithm instance that must have a run() method.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">=</span> <span class="n">algorithm_instance</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_runtimes</span> <span class="o">=</span> <span class="p">[]</span></div>
+
+
+<div class="viewcode-block" id="AlgorithmTimer.run">
+<a class="viewcode-back" href="../../api/timing.html#pynetim.timing.AlgorithmTimer.run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Run the algorithm and measure its runtime.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            **kwargs: Arguments passed to the algorithm&#39;s run() method.</span>
+<span class="sd">                     Must include k (number of seed nodes).</span>
+
+<span class="sd">                     Common arguments:</span>
+<span class="sd">                     - k: number of seed nodes (required)</span>
+<span class="sd">                     - mc_rounds: number of Monte Carlo rounds (greedy algorithms)</span>
+<span class="sd">                     - random_seed: random seed</span>
+<span class="sd">                     - use_multithread: whether to enable multithreading</span>
+<span class="sd">                     - num_rr_sets: number of RR sets (RIS algorithms)</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            tuple: (seed node set, runtime)</span>
+
+<span class="sd">        Example:</span>
+<span class="sd">            &gt;&gt;&gt; # Heuristic algorithm</span>
+<span class="sd">            &gt;&gt;&gt; seeds, runtime = timer.run(k=10)</span>
+
+<span class="sd">            &gt;&gt;&gt; # Greedy algorithm</span>
+<span class="sd">            &gt;&gt;&gt; seeds, runtime = timer.run(k=10, mc_rounds=1000, random_seed=42)</span>
+
+<span class="sd">            &gt;&gt;&gt; # OPIM algorithm</span>
+<span class="sd">            &gt;&gt;&gt; seeds, runtime = timer.run(k=10, num_rr_sets=1000)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">end_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
+        <span class="n">runtime</span> <span class="o">=</span> <span class="n">end_time</span> <span class="o">-</span> <span class="n">start_time</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_runtimes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">runtime</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">runtime</span></div>
+
+
+<div class="viewcode-block" id="AlgorithmTimer.run_multiple">
+<a class="viewcode-back" href="../../api/timing.html#pynetim.timing.AlgorithmTimer.run_multiple">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_multiple</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num_runs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Run the algorithm multiple times and compute runtime statistics.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            num_runs: Number of runs. Defaults to 10.</span>
+<span class="sd">            **kwargs: Arguments passed to the algorithm&#39;s run() method.</span>
+<span class="sd">                     Must include k (number of seed nodes).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict[str, float]: Statistics including:</span>
+<span class="sd">                - mean: average runtime</span>
+<span class="sd">                - std: standard deviation</span>
+<span class="sd">                - min: minimum runtime</span>
+<span class="sd">                - max: maximum runtime</span>
+<span class="sd">                - median: median runtime</span>
+<span class="sd">                - total: total runtime</span>
+
+<span class="sd">        Example:</span>
+<span class="sd">            &gt;&gt;&gt; stats = timer.run_multiple(k=10, num_runs=5)</span>
+<span class="sd">            &gt;&gt;&gt; print(f&quot;Mean: {stats[&#39;mean&#39;]:.4f}s, Std: {stats[&#39;std&#39;]:.4f}s&quot;)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">num_runs</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">num_runs</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">num_runs</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;num_runs must be a positive integer, got: </span><span class="si">{</span><span class="n">num_runs</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="n">runtimes</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_runs</span><span class="p">):</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">runtime</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+            <span class="n">runtimes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">runtime</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">&#39;mean&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">runtimes</span><span class="p">)),</span>
+            <span class="s1">&#39;std&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">runtimes</span><span class="p">)),</span>
+            <span class="s1">&#39;min&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">runtimes</span><span class="p">)),</span>
+            <span class="s1">&#39;max&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">runtimes</span><span class="p">)),</span>
+            <span class="s1">&#39;median&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">runtimes</span><span class="p">)),</span>
+            <span class="s1">&#39;total&#39;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">runtimes</span><span class="p">))</span>
+        <span class="p">}</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">last_runtime</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the runtime of the most recent run.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Optional[float]: Runtime in seconds, or None if the timer has never run.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_runtimes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_runtimes</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">all_runtimes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get all recorded runtimes.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            List[float]: List of runtimes.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_runtimes</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<div class="viewcode-block" id="AlgorithmTimer.clear">
+<a class="viewcode-back" href="../../api/timing.html#pynetim.timing.AlgorithmTimer.clear">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Clear recorded runtimes.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_runtimes</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="compare_algorithms_runtime">
+<a class="viewcode-back" href="../../api/timing.html#pynetim.timing.compare_algorithms_runtime">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">compare_algorithms_runtime</span><span class="p">(</span>
+    <span class="n">algorithms</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="o">**</span><span class="n">kwargs</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compare the runtime of multiple algorithms.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        algorithms: Mapping from algorithm names to algorithm instances.</span>
+<span class="sd">        **kwargs: Arguments passed to the algorithms&#39; run() method.</span>
+<span class="sd">                 Must include k (number of seed nodes).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Dict[str, Dict[str, Any]]: Results and runtimes for each algorithm.</span>
+<span class="sd">            Format: {algorithm name: {&#39;seeds&#39;: seed set, &#39;runtime&#39;: runtime}}</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim.timing import compare_algorithms_runtime</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim import DegreeDiscountAlgorithm, CELFAlgorithm</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; algorithms = {</span>
+<span class="sd">        ...     &#39;degree_discount&#39;: DegreeDiscountAlgorithm(graph),</span>
+<span class="sd">        ...     &#39;celf&#39;: CELFAlgorithm(graph)</span>
+<span class="sd">        ... }</span>
+<span class="sd">        &gt;&gt;&gt; results = compare_algorithms_runtime(algorithms, k=10)</span>
+<span class="sd">        &gt;&gt;&gt; for name, data in results.items():</span>
+<span class="sd">        ...     print(f&quot;{name}: {data[&#39;runtime&#39;]:.4f}s, {len(data[&#39;seeds&#39;])} seeds&quot;)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">algorithm</span> <span class="ow">in</span> <span class="n">algorithms</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">timer</span> <span class="o">=</span> <span class="n">AlgorithmTimer</span><span class="p">(</span><span class="n">algorithm</span><span class="p">)</span>
+        <span class="n">seeds</span><span class="p">,</span> <span class="n">runtime</span> <span class="o">=</span> <span class="n">timer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="n">results</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;seeds&#39;</span><span class="p">:</span> <span class="n">seeds</span><span class="p">,</span>
+            <span class="s1">&#39;runtime&#39;</span><span class="p">:</span> <span class="n">runtime</span>
+        <span class="p">}</span>
+
+    <span class="k">return</span> <span class="n">results</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhang Kaijing.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

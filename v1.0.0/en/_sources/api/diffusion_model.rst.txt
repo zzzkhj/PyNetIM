@@ -1,0 +1,23 @@
+Diffusion Models
+================
+
+.. automodule:: pynetim.diffusion_model
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :special-members: __init__
+
+Custom Diffusion Models
+-----------------------
+
+.. automodule:: pynetim.diffusion_model.base_callback_diffusion_model
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :special-members: __init__
+
+.. automodule:: pynetim.diffusion_model.base_multiprocess_diffusion_model
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :special-members: __init__

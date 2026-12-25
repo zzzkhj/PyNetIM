@@ -1,0 +1,612 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pynetim.algorithms.simulation.simulation_algorithm &mdash; PyNetIM 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/favicon_32.png"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            PyNetIM
+              <img src="../../../../_static/icon.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<div class="version-selector" style="padding: 12px 15px; margin-top: -10px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Version</label>
+    <select id="version-select" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; cursor: pointer; color: #24292e; font-weight: 500;">
+<option value="v0.5.3">v0.5.3</option><option value="v0.5.4">v0.5.4</option><option value="v0.5.5">v0.5.5</option><option value="v1.0.0">v1.0.0 (latest)</option>
+    </select>
+</div>
+<div class="language-selector" style="padding: 0 15px 12px; margin-top: -4px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Language</label>
+    <a id="language-switch" href="#" style="display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; font-weight: 600; color: #2980b9; text-decoration: none; cursor: pointer;">中文</a>
+</div>
+<script>
+(function() {
+    var select = document.getElementById('version-select');
+    
+    // 获取当前版本并设置选中状态
+    var currentPath = window.location.pathname;
+    var versionMatch = currentPath.match(/\/v([\d.]+)\//);
+    if (versionMatch) {
+        var currentVersion = 'v' + versionMatch[1];
+        for (var i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === currentVersion) {
+                select.options[i].selected = true;
+                break;
+            }
+        }
+    }
+    
+    // 版本切换
+    select.addEventListener('change', function() {
+        var targetVersion = this.value;
+        var currentPath = window.location.pathname;
+        
+        // 获取基础路径（去掉版本号部分）
+        var basePath;
+        var match = currentPath.match(/\/v([\d.]+)\//);
+        if (match) {
+            // 如果当前在版本目录中，去掉版本号部分
+            basePath = currentPath.split('/v' + match[1] + '/')[0];
+        } else {
+            // 如果不在版本目录中，使用当前路径
+            basePath = currentPath.substring(0, currentPath.lastIndexOf('/'));
+        }
+        
+        // 构建新路径
+        var newPath = basePath + '/' + targetVersion + '/';
+        
+        console.log('版本切换:', {
+            currentPath: currentPath,
+            targetVersion: targetVersion,
+            basePath: basePath,
+            newPath: newPath
+        });
+        
+        // 跳转到新版本
+        window.location.href = newPath;
+    });
+})();
+</script>
+<script>
+(function() {
+    var link = document.getElementById('language-switch');
+    if (!link) return;
+    var path = window.location.pathname;
+    var versionMatch = path.match(/\/v(\d+)\.(\d+)\.(\d+)\//);
+    if (!versionMatch || parseInt(versionMatch[1], 10) < 1) {
+        link.style.display = 'none';
+        return;
+    }
+    var isEnglish = /\/en(\/|$)/.test(path);
+    link.textContent = isEnglish ? '中文' : 'English';
+    link.addEventListener('click', function(event) {
+        event.preventDefault();
+        var target;
+        if (isEnglish) {
+            target = path.replace(/\/en(\/|$)/, '$1');
+        } else {
+            target = path.replace(/(\/v[\d.]+\/)(.*)$/, '$1en/$2');
+        }
+        window.location.href = target;
+    });
+})();
+</script>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../installation.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../usage.html">Usage Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../benchmark.html">Performance and Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../development.html">Project Structure and Development Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/graph.html">Graph Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/diffusion_model.html">Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/algorithms.html">Algorithms Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/evaluation.html">Evaluation Metrics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/visualization.html">Visualization Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/timing.html">Timing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/utils.html">Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/embedding.html">Graph Embedding Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/weights.html">Weight Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/random.html">Random Seed Control</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Other</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">PyNetIM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">pynetim.algorithms.simulation.simulation_algorithm</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pynetim.algorithms.simulation.simulation_algorithm</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;Monte Carlo simulation-based greedy influence maximization algorithms.&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Set</span><span class="p">,</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...diffusion_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">IndependentCascadeModel</span><span class="p">,</span> <span class="n">LinearThresholdModel</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..base_algorithm</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseAlgorithm</span>
+
+
+<div class="viewcode-block" id="GreedyAlgorithm">
+<a class="viewcode-back" href="../../../../api/algorithms.html#pynetim.algorithms.simulation.GreedyAlgorithm">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GreedyAlgorithm</span><span class="p">(</span><span class="n">BaseAlgorithm</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Greedy algorithm.</span>
+
+<span class="sd">    Iteratively selects the node with the greatest marginal influence as a seed</span>
+<span class="sd">    node until k seed nodes have been selected. Each selection requires computing</span>
+<span class="sd">    the marginal gain of all candidate nodes.</span>
+
+<span class="sd">    This algorithm has high accuracy but is slow, suitable for small-scale graphs</span>
+<span class="sd">    or scenarios requiring high precision.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        graph: Input graph object.</span>
+<span class="sd">        seeds: Set of seed nodes.</span>
+<span class="sd">        diffusion_model: Diffusion model class.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim import IMGraph</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim.algorithms import GreedyAlgorithm</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; graph = IMGraph(edges, weights=0.3)</span>
+<span class="sd">        &gt;&gt;&gt; algo = GreedyAlgorithm(graph, diffusion_model=&#39;IC&#39;)</span>
+<span class="sd">        &gt;&gt;&gt; seeds = algo.run(k=10, mc_rounds=1000, use_multithread=True, num_threads=4)</span>
+
+<span class="sd">    References:</span>
+<span class="sd">        Kempe, D., Kleinberg, J., &amp; Tardos, É. (2003). Maximizing the spread</span>
+<span class="sd">        of influence through a social network. KDD, 137-146.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+<div class="viewcode-block" id="GreedyAlgorithm.__init__">
+<a class="viewcode-back" href="../../../../api/algorithms.html#pynetim.algorithms.simulation.GreedyAlgorithm.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">:</span> <span class="s1">&#39;IMGraph&#39;</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;IC&#39;</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the greedy algorithm.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            graph: Input graph object.</span>
+<span class="sd">            diffusion_model: Name of the diffusion model, supports &#39;IC&#39; or &#39;LT&#39;, defaults to &#39;IC&#39;.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="GreedyAlgorithm.run">
+<a class="viewcode-back" href="../../../../api/algorithms.html#pynetim.algorithms.simulation.GreedyAlgorithm.run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">mc_rounds</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">use_multithread</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="n">show_progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Run the greedy algorithm to select seed nodes.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            k: Number of seed nodes to select.</span>
+<span class="sd">            mc_rounds: Number of Monte Carlo simulation rounds, defaults to 1000.</span>
+<span class="sd">            use_multithread: Whether to enable multithreading, defaults to False.</span>
+<span class="sd">            num_threads: Number of threads, defaults to 4. Must be greater than 0 when use_multithread=True.</span>
+<span class="sd">            show_progress: Whether to show the progress bar, defaults to True.</span>
+<span class="sd">            random_seed: Random seed, defaults to None (different result each time).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Set[int]: Set of selected seed nodes.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: Raised when use_multithread=True but num_threads &lt;= 0.</span>
+
+<span class="sd">        Note:</span>
+<span class="sd">            Time complexity is O(k * n * mc_rounds), where n is the number of nodes.</span>
+<span class="sd">            For large-scale graphs, CELFAlgorithm or IMMAlgorithm is recommended.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">mc_rounds</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mc_rounds must be greater than 0&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">num_threads</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Number of threads (num_threads) must be greater than 0&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">seeds</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
+
+        <span class="n">k</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span><span class="p">)</span>
+        <span class="n">seeds_set</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">seeds_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">nodes</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span><span class="p">))</span>
+
+        <span class="n">outer_pbar</span> <span class="o">=</span> <span class="n">tqdm</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">desc</span><span class="o">=</span><span class="s2">&quot;Selecting seed nodes&quot;</span><span class="p">,</span> <span class="n">disable</span><span class="o">=</span><span class="ow">not</span> <span class="n">show_progress</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">outer_pbar</span><span class="p">:</span>
+            <span class="n">best_node</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">best_gain</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+
+            <span class="n">node_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">nodes</span> <span class="o">-</span> <span class="n">seeds_set</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">node_list</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">inner_pbar</span> <span class="o">=</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">node_list</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Evaluating candidate nodes (</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">,</span>
+                             <span class="n">leave</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">disable</span><span class="o">=</span><span class="ow">not</span> <span class="n">show_progress</span><span class="p">)</span>
+
+            <span class="n">model_without</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diffusion_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds_set</span><span class="p">)</span>
+            <span class="n">avg_without</span> <span class="o">=</span> <span class="n">model_without</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span>
+                <span class="n">mc_rounds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">,</span> <span class="n">use_multithread</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">inner_pbar</span><span class="p">:</span>
+                <span class="n">model_with</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diffusion_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds_set</span> <span class="o">|</span> <span class="p">{</span><span class="n">node</span><span class="p">})</span>
+                <span class="n">avg_with</span> <span class="o">=</span> <span class="n">model_with</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span>
+                    <span class="n">mc_rounds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">,</span> <span class="n">use_multithread</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">)</span>
+
+                <span class="n">marginal_gain</span> <span class="o">=</span> <span class="n">avg_with</span> <span class="o">-</span> <span class="n">avg_without</span>
+
+                <span class="k">if</span> <span class="n">marginal_gain</span> <span class="o">&gt;</span> <span class="n">best_gain</span><span class="p">:</span>
+                    <span class="n">best_gain</span> <span class="o">=</span> <span class="n">marginal_gain</span>
+                    <span class="n">best_node</span> <span class="o">=</span> <span class="n">node</span>
+
+                <span class="k">if</span> <span class="n">show_progress</span><span class="p">:</span>
+                    <span class="n">inner_pbar</span><span class="o">.</span><span class="n">set_postfix</span><span class="p">({</span><span class="s1">&#39;Current best gain&#39;</span><span class="p">:</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">best_gain</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">})</span>
+
+            <span class="k">if</span> <span class="n">best_node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">seeds_set</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">best_node</span><span class="p">)</span>
+            <span class="n">seeds_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">best_node</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">show_progress</span><span class="p">:</span>
+                <span class="n">outer_pbar</span><span class="o">.</span><span class="n">set_description</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Selected node: </span><span class="si">{</span><span class="n">best_node</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">seeds</span> <span class="o">=</span> <span class="n">seeds_list</span>
+        <span class="k">return</span> <span class="nb">set</span><span class="p">(</span><span class="n">seeds_list</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="CELFPlusAlgorithm">
+<a class="viewcode-back" href="../../../../api/algorithms.html#pynetim.algorithms.simulation.CELFPlusAlgorithm">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CELFPlusAlgorithm</span><span class="p">(</span><span class="n">BaseAlgorithm</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;CELF++ algorithm.</span>
+
+<span class="sd">    CELF++ is an improved version of the CELF algorithm that further exploits</span>
+<span class="sd">    submodularity to reduce computation. When updating a node&#39;s marginal gain, it</span>
+<span class="sd">    also considers the current best candidate node; if that node&#39;s gain is still</span>
+<span class="sd">    the largest, it is selected directly, avoiding extra recomputation.</span>
+
+<span class="sd">    This algorithm has high accuracy and is faster than CELF, suitable for</span>
+<span class="sd">    medium-scale graphs.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        graph: Input graph object.</span>
+<span class="sd">        seeds: Set of seed nodes.</span>
+<span class="sd">        diffusion_model: Diffusion model class.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim import IMGraph</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim.algorithms import CELFPlusAlgorithm</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; graph = IMGraph(edges, weights=0.3)</span>
+<span class="sd">        &gt;&gt;&gt; algo = CELFPlusAlgorithm(graph, diffusion_model=&#39;IC&#39;)</span>
+<span class="sd">        &gt;&gt;&gt; seeds = algo.run(k=10, mc_rounds=1000, use_multithread=True, num_threads=4)</span>
+
+<span class="sd">    References:</span>
+<span class="sd">        Goyal, A., Lu, W., &amp; Lakshmanan, L. V. (2011).</span>
+<span class="sd">        CELF++: Optimizing the greedy algorithm for influence maximization</span>
+<span class="sd">        in social networks. WWW, 47-48.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+<div class="viewcode-block" id="CELFPlusAlgorithm.__init__">
+<a class="viewcode-back" href="../../../../api/algorithms.html#pynetim.algorithms.simulation.CELFPlusAlgorithm.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">:</span> <span class="s1">&#39;IMGraph&#39;</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;IC&#39;</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the CELF++ algorithm.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            graph: Input graph object.</span>
+<span class="sd">            diffusion_model: Name of the diffusion model, supports &#39;IC&#39; or &#39;LT&#39;, defaults to &#39;IC&#39;.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="CELFPlusAlgorithm.run">
+<a class="viewcode-back" href="../../../../api/algorithms.html#pynetim.algorithms.simulation.CELFPlusAlgorithm.run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">mc_rounds</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">use_multithread</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="n">show_progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Run the CELF++ algorithm to select seed nodes.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            k: Number of seed nodes to select.</span>
+<span class="sd">            mc_rounds: Number of Monte Carlo simulation rounds, defaults to 1000.</span>
+<span class="sd">            use_multithread: Whether to enable multithreading, defaults to False.</span>
+<span class="sd">            num_threads: Number of threads, defaults to 4. Must be greater than 0 when use_multithread=True.</span>
+<span class="sd">            show_progress: Whether to show the progress bar, defaults to True.</span>
+<span class="sd">            random_seed: Random seed, defaults to None (different result each time).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Set[int]: Set of selected seed nodes.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: Raised when use_multithread=True but num_threads &lt;= 0.</span>
+
+<span class="sd">        Note:</span>
+<span class="sd">            CELF++ is faster than CELF while guaranteeing the same approximation ratio.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">mc_rounds</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mc_rounds must be greater than 0&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">num_threads</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Number of threads (num_threads) must be greater than 0&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">seeds</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
+
+        <span class="n">k</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span><span class="p">)</span>
+        <span class="n">seeds_set</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">seeds_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">node_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span><span class="p">))</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">seed_set</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">            </span><span class="sd">&quot;&quot;&quot;Estimate the expected influence of a given seed set using the diffusion model.&quot;&quot;&quot;</span>
+            <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diffusion_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="p">,</span> <span class="n">seed_set</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">model</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span>
+                <span class="n">mc_rounds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">,</span> <span class="n">use_multithread</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">)</span>
+
+        <span class="c1"># Initialize mg1(v) = σ({v}) and mg2(v) = σ({v, prev_best}) - σ({prev_best})</span>
+        <span class="n">init_pbar</span> <span class="o">=</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">node_list</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="s2">&quot;Initializing marginal gains&quot;</span><span class="p">,</span> <span class="n">disable</span><span class="o">=</span><span class="ow">not</span> <span class="n">show_progress</span><span class="p">)</span>
+        <span class="n">mg1</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">init_pbar</span><span class="p">:</span>
+            <span class="n">mg1</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">({</span><span class="n">node</span><span class="p">})</span>
+
+        <span class="n">prev_best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">node_list</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">mg1</span><span class="p">[</span><span class="n">v</span><span class="p">])</span>
+        <span class="n">prev_best_avg</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">({</span><span class="n">prev_best</span><span class="p">})</span>
+
+        <span class="n">heap</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">node_list</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">node</span> <span class="o">==</span> <span class="n">prev_best</span><span class="p">:</span>
+                <span class="n">mg2_val</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">mg2_val</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">({</span><span class="n">prev_best</span><span class="p">,</span> <span class="n">node</span><span class="p">})</span> <span class="o">-</span> <span class="n">prev_best_avg</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">heap</span><span class="p">,</span> <span class="p">(</span><span class="o">-</span><span class="n">mg1</span><span class="p">[</span><span class="n">node</span><span class="p">],</span> <span class="n">node</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">prev_best</span><span class="p">,</span> <span class="n">mg2_val</span><span class="p">))</span>
+
+        <span class="n">last_selected</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">main_pbar</span> <span class="o">=</span> <span class="n">tqdm</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">desc</span><span class="o">=</span><span class="s2">&quot;Selecting seed nodes&quot;</span><span class="p">,</span> <span class="n">disable</span><span class="o">=</span><span class="ow">not</span> <span class="n">show_progress</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">main_pbar</span><span class="p">:</span>
+            <span class="n">selected</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">while</span> <span class="n">heap</span><span class="p">:</span>
+                <span class="n">neg_gain</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">last_s_size</span><span class="p">,</span> <span class="n">last_prev</span><span class="p">,</span> <span class="n">mg2_val</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">last_s_size</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds_set</span><span class="p">):</span>
+                    <span class="n">selected</span> <span class="o">=</span> <span class="n">node</span>
+                    <span class="k">break</span>
+
+                <span class="k">if</span> <span class="p">(</span><span class="n">last_s_size</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds_set</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+                        <span class="ow">and</span> <span class="n">last_prev</span> <span class="o">==</span> <span class="n">last_selected</span>
+                        <span class="ow">and</span> <span class="n">mg2_val</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
+                    <span class="c1"># CELF++ fast path: the prev_best from the last mg2 computation has already been added to the current S</span>
+                    <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">heap</span><span class="p">,</span> <span class="p">(</span><span class="o">-</span><span class="n">mg2_val</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds_set</span><span class="p">),</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+                    <span class="k">continue</span>
+
+                <span class="n">base_avg</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">seeds_set</span><span class="p">)</span>
+                <span class="n">new_mg1</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">seeds_set</span> <span class="o">|</span> <span class="p">{</span><span class="n">node</span><span class="p">})</span> <span class="o">-</span> <span class="n">base_avg</span>
+                <span class="n">new_mg2</span> <span class="o">=</span> <span class="kc">None</span>
+                <span class="k">if</span> <span class="n">prev_best</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">prev_best</span> <span class="o">!=</span> <span class="n">node</span> <span class="ow">and</span> <span class="n">prev_best</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seeds_set</span><span class="p">:</span>
+                    <span class="n">with_prev</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">seeds_set</span> <span class="o">|</span> <span class="p">{</span><span class="n">prev_best</span><span class="p">})</span>
+                    <span class="n">new_mg2</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">seeds_set</span> <span class="o">|</span> <span class="p">{</span><span class="n">prev_best</span><span class="p">,</span> <span class="n">node</span><span class="p">})</span> <span class="o">-</span> <span class="n">with_prev</span>
+                <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span>
+                    <span class="n">heap</span><span class="p">,</span>
+                    <span class="p">(</span><span class="o">-</span><span class="n">new_mg1</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds_set</span><span class="p">),</span> <span class="n">prev_best</span><span class="p">,</span> <span class="n">new_mg2</span><span class="p">),</span>
+                <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">selected</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">seeds_set</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
+            <span class="n">seeds_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
+            <span class="n">last_selected</span> <span class="o">=</span> <span class="n">selected</span>
+            <span class="n">prev_best</span> <span class="o">=</span> <span class="n">selected</span>
+            <span class="k">if</span> <span class="n">show_progress</span><span class="p">:</span>
+                <span class="n">main_pbar</span><span class="o">.</span><span class="n">set_description</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Selected node: </span><span class="si">{</span><span class="n">selected</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">seeds</span> <span class="o">=</span> <span class="n">seeds_list</span>
+        <span class="k">return</span> <span class="nb">set</span><span class="p">(</span><span class="n">seeds_list</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="CELFAlgorithm">
+<a class="viewcode-back" href="../../../../api/algorithms.html#pynetim.algorithms.simulation.CELFAlgorithm">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CELFAlgorithm</span><span class="p">(</span><span class="n">BaseAlgorithm</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;CELF algorithm.</span>
+
+<span class="sd">    CELF (Cost-Effective Lazy Forward) is an optimized version of the greedy</span>
+<span class="sd">    algorithm. It exploits the submodularity of marginal gains to reduce</span>
+<span class="sd">    computation, maintaining node marginal gains in a priority queue to avoid</span>
+<span class="sd">    recomputing outdated marginal gains.</span>
+
+<span class="sd">    This algorithm has high accuracy and is 2-7 times faster than the greedy</span>
+<span class="sd">    algorithm, suitable for medium-scale graphs.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        graph: Input graph object.</span>
+<span class="sd">        seeds: Set of seed nodes.</span>
+<span class="sd">        diffusion_model: Diffusion model class.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim import IMGraph</span>
+<span class="sd">        &gt;&gt;&gt; from pynetim.algorithms import CELFAlgorithm</span>
+<span class="sd">        &gt;&gt;&gt;</span>
+<span class="sd">        &gt;&gt;&gt; graph = IMGraph(edges, weights=0.3)</span>
+<span class="sd">        &gt;&gt;&gt; algo = CELFAlgorithm(graph, diffusion_model=&#39;IC&#39;)</span>
+<span class="sd">        &gt;&gt;&gt; seeds = algo.run(k=10, mc_rounds=1000, use_multithread=True, num_threads=4)</span>
+
+<span class="sd">    References:</span>
+<span class="sd">        Leskovec, J., Krause, A., Guestrin, C., Faloutsos, C., VanBriesen, J.,</span>
+<span class="sd">        &amp; Glance, N. (2007). Cost-effective outbreak detection in networks.</span>
+<span class="sd">        KDD, 420-429.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+<div class="viewcode-block" id="CELFAlgorithm.__init__">
+<a class="viewcode-back" href="../../../../api/algorithms.html#pynetim.algorithms.simulation.CELFAlgorithm.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">:</span> <span class="s1">&#39;IMGraph&#39;</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;IC&#39;</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the CELF algorithm.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            graph: Input graph object.</span>
+<span class="sd">            diffusion_model: Name of the diffusion model, supports &#39;IC&#39; or &#39;LT&#39;, defaults to &#39;IC&#39;.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="CELFAlgorithm.run">
+<a class="viewcode-back" href="../../../../api/algorithms.html#pynetim.algorithms.simulation.CELFAlgorithm.run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">mc_rounds</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">use_multithread</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="n">show_progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Run the CELF algorithm to select seed nodes.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            k: Number of seed nodes to select.</span>
+<span class="sd">            mc_rounds: Number of Monte Carlo simulation rounds, defaults to 1000.</span>
+<span class="sd">            use_multithread: Whether to enable multithreading, defaults to False.</span>
+<span class="sd">            num_threads: Number of threads, defaults to 4. Must be greater than 0 when use_multithread=True.</span>
+<span class="sd">            show_progress: Whether to show the progress bar, defaults to True.</span>
+<span class="sd">            random_seed: Random seed, defaults to None (different result each time).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Set[int]: Set of selected seed nodes.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: Raised when use_multithread=True but num_threads &lt;= 0.</span>
+
+<span class="sd">        Note:</span>
+<span class="sd">            By exploiting submodularity, CELF is 2-7 times faster than the greedy algorithm while guaranteeing the same approximation ratio.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">mc_rounds</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;mc_rounds must be greater than 0&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">num_threads</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Number of threads (num_threads) must be greater than 0&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">seeds</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
+
+        <span class="n">k</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span><span class="p">)</span>
+        <span class="n">seeds_set</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">seeds_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">heap</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="n">node_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span><span class="p">))</span>
+        <span class="n">init_pbar</span> <span class="o">=</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">node_list</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="s2">&quot;Initializing marginal gains&quot;</span><span class="p">,</span> <span class="n">disable</span><span class="o">=</span><span class="ow">not</span> <span class="n">show_progress</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">init_pbar</span><span class="p">:</span>
+            <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diffusion_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="p">,</span> <span class="p">{</span><span class="n">node</span><span class="p">})</span>
+            <span class="n">mg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span><span class="n">mc_rounds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">,</span> <span class="n">use_multithread</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">)</span>
+            <span class="n">heap</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="o">-</span><span class="n">mg</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+        <span class="n">heapq</span><span class="o">.</span><span class="n">heapify</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span>
+
+        <span class="n">main_pbar</span> <span class="o">=</span> <span class="n">tqdm</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">desc</span><span class="o">=</span><span class="s2">&quot;Selecting seed nodes&quot;</span><span class="p">,</span> <span class="n">disable</span><span class="o">=</span><span class="ow">not</span> <span class="n">show_progress</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">main_pbar</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">heap</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">model_without</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diffusion_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds_set</span><span class="p">)</span>
+            <span class="n">avg_without</span> <span class="o">=</span> <span class="n">model_without</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span>
+                <span class="n">mc_rounds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">,</span> <span class="n">use_multithread</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">)</span>
+
+            <span class="k">while</span> <span class="n">heap</span><span class="p">:</span>
+                <span class="n">neg_gain</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">last_s_size</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">last_s_size</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds_set</span><span class="p">):</span>
+                    <span class="n">seeds_set</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+                    <span class="n">seeds_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">show_progress</span><span class="p">:</span>
+                        <span class="n">main_pbar</span><span class="o">.</span><span class="n">set_description</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Selected node: </span><span class="si">{</span><span class="n">node</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="k">break</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">model_with</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diffusion_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds_set</span> <span class="o">|</span> <span class="p">{</span><span class="n">node</span><span class="p">})</span>
+                    <span class="n">avg_with</span> <span class="o">=</span> <span class="n">model_with</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span>
+                        <span class="n">mc_rounds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">,</span> <span class="n">use_multithread</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">)</span>
+
+                    <span class="n">marginal_gain</span> <span class="o">=</span> <span class="n">avg_with</span> <span class="o">-</span> <span class="n">avg_without</span>
+                    <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">heap</span><span class="p">,</span> <span class="p">(</span><span class="o">-</span><span class="n">marginal_gain</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds_set</span><span class="p">)))</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">seeds</span> <span class="o">=</span> <span class="n">seeds_list</span>
+        <span class="k">return</span> <span class="nb">set</span><span class="p">(</span><span class="n">seeds_list</span><span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhang Kaijing.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

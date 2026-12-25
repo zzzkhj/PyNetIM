@@ -1,0 +1,716 @@
+详细使用指南
+============
+
+本页整理自原 README 的详细示例，涵盖图结构、随机图、权重、扩散模型、各类影响力最大化算法、自定义传播模型、图嵌入、评估指标、可视化与时间测量。
+
+图结构
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim import IMGraph
+
+    # 从边列表创建
+    graph = IMGraph(edges, weights=0.3)
+
+    # 统一权重
+    graph = IMGraph(edges, weights=0.1)
+
+    # 逐边权重
+    graph = IMGraph(edges, weights=[0.1, 0.2, 0.3, ...])
+
+    # 查询邻居（仅节点ID）
+    for neighbor in graph.out_neighbors(node):
+        print(f"邻居: {neighbor}")
+
+    # 查询邻居（带权重）
+    for neighbor, weight in graph.out_neighbors_with_weights(node):
+        print(f"邻居: {neighbor}, 权重: {weight}")
+
+随机图生成
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim.graph import generate_er_graph, generate_ba_graph, generate_ws_graph
+
+    # ER 随机图 (G(n, p) 模型)
+    graph = generate_er_graph(n=1000, p=0.01, random_seed=42)
+
+    # BA 无标度网络 (优先连接机制)
+    graph = generate_ba_graph(n=1000, m=3, random_seed=42)
+
+    # WS 小世界网络 (重连边机制)
+    graph = generate_ws_graph(n=1000, k=4, beta=0.1, random_seed=42)
+
+边权重设置
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim.graph import set_edge_weights, set_wc_weights, set_edge_weights_dict
+
+    # 通用函数设置权重
+    set_edge_weights(graph, "const", const_value=0.1)
+    set_edge_weights(graph, "wc")
+
+    # 直接调用具体函数
+    set_wc_weights(graph)
+
+    # 通过字典设置
+    weights = {(0, 1): 0.1, (1, 2): 0.2, (2, 3): 0.3}
+    set_edge_weights_dict(graph, weights)
+
+.. list-table::
+   :header-rows: 1
+
+   * - 函数
+     - 说明
+
+   * - `set_edge_weights`
+     - 通用边权重设置函数
+
+   * - `set_const_weights`
+     - 设置常数边权重
+
+   * - `set_tv_weights`
+     - 从列表中随机选择边权重
+
+   * - `set_uniform_weights`
+     - 设置均匀分布边权重
+
+   * - `set_wc_weights`
+     - 设置 WC 模型边权重（权重 = 1/入度）
+
+   * - `set_edge_weights_dict`
+     - 通过字典设置边权重
+
+传播模型
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+
+   * - 模型
+     - 说明
+     - 使用场景
+
+   * - `IndependentCascadeModel`
+     - 独立级联模型
+     - 社交网络传播
+
+   * - `LinearThresholdModel`
+     - 线性阈值模型
+     - 观点传播
+
+   * - `SusceptibleInfectedModel`
+     - SI 模型
+     - 疫情传播
+
+   * - `SusceptibleInfectedRecoveredModel`
+     - SIR 模型
+     - 疫情传播（含恢复）
+
+.. code-block:: python
+
+    from pynetim import IndependentCascadeModel, LinearThresholdModel, SusceptibleInfectedModel, SusceptibleInfectedRecoveredModel
+
+    # IC 模型
+    model = IndependentCascadeModel(graph, seeds={0, 1})
+    count = model.run_single_simulation()
+
+    # LT 模型
+    lt_model = LinearThresholdModel(graph, seeds={0, 1})
+    count = lt_model.run_single_simulation()
+
+    # SI 模型（需要显式提供 beta 和 max_steps）
+    si_model = SusceptibleInfectedModel(graph, seeds={0, 1}, beta=0.1, max_steps=100)
+    count = si_model.run_single_simulation()
+
+    # SIR 模型（需要显式提供 beta 和 gamma）
+    sir_model = SusceptibleInfectedRecoveredModel(graph, seeds={0, 1}, beta=0.1, gamma=0.05)
+    count = sir_model.run_single_simulation()
+
+    # 蒙特卡洛模拟（多线程）
+    avg = model.run_monte_carlo_diffusion(1000, use_multithread=True, num_threads=4)
+
+    # 记录激活节点
+    model = IndependentCascadeModel(graph, seeds, record_activated=True)
+    count = model.run_single_simulation()
+    activated = model.get_activated_nodes()
+
+影响力最大化算法
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+
+   * - 算法
+     - 类型
+     - 特点
+     - 参考文献
+
+   * - `RLSetGWOAlgorithm`
+     - 进化算法
+     - 灰狼优化 + 强化学习
+     - Roayaei, SN Comput. Sci., 2026
+
+   * - `CoreQAlgorithm`
+     - 强化学习
+     - K-core + Q-learning
+     - Ahmad & Wang, Expert Syst. Appl., 2025
+
+   * - `TCQAlgorithm`
+     - 强化学习
+     - 目标节点影响力最大化
+     - Ahmad & Wang, Neurocomputing, 2025
+
+   * - `SIMBAAlgorithm`
+     - 深度学习
+     - 轻量 GNN 代理 + 离散模拟退火
+     - Liao & Naghizadeh, arXiv, 2026
+
+   * - `HIMAlgorithm`
+     - 深度学习
+     - 双曲影响力表示 + 自适应滑窗选择
+     - Qiao et al., IEEE TKDE, 2026
+
+   * - `HyRESAlgorithm`
+     - 深度学习
+     - 球面表示均衡偏移 + 线性响应
+     - Xian et al., ACM KDD, 2026
+
+   * - `BiGDNAlgorithm`
+     - 深度强化学习
+     - 端到端图神经网络 + DQN
+     - Zhu et al., Expert Syst. Appl., 2025
+
+   * - `BiGDNSAlgorithm`
+     - 深度强化学习
+     - BiGDN 学生模型，知识蒸馏
+     - Zhu et al., Expert Syst. Appl., 2025
+
+   * - `SADPEAAlgorithm`
+     - 进化算法
+     - 双概率进化算法
+     - Li et al., Inf. Sci., 2025
+
+   * - `ToupleGDDAlgorithm`
+     - 深度强化学习
+     - 三重门控图神经网络 + DQN
+     - Chen et al., IEEE TCSS, 2024
+
+   * - `OPIMAlgorithm`
+     - OPIM 类
+     - 可证明近似保证
+     - Tang et al., SIGMOD, 2018
+
+   * - `OPIMCAlgorithm`
+     - OPIM 类
+     - 自适应采样版本
+     - Tang et al., SIGMOD, 2018
+
+   * - `S2VDQNAlgorithm`
+     - 深度强化学习
+     - Structure2Vec + DQN
+     - Dai et al., NeurIPS, 2017
+
+   * - `GATSHAlgorithm`
+     - 启发式
+     - 图注意力网络 + 结构洞
+     - ICETIS, 2024
+
+   * - `VoteRankAlgorithm`
+     - 启发式
+     - 投票机制，避免聚集
+     - Zhang et al., Sci. Rep., 2016
+
+   * - `IMMAlgorithm`
+     - RIS 类
+     - 大规模图首选
+     - Tang et al., SIGMOD, 2015
+
+   * - `TIMAlgorithm`
+     - RIS 类
+     - 两阶段影响力估计
+     - Tang et al., SIGMOD, 2014
+
+   * - `TIMPlusAlgorithm`
+     - RIS 类
+     - TIM 优化版
+     - Tang et al., SIGMOD, 2014
+
+   * - `BaseRISAlgorithm`
+     - RIS 类
+     - 基础反向影响采样
+     - Borgs et al., Data Min. Knowl. Discov., 2012
+
+   * - `CELFPlusAlgorithm`
+     - 模拟类
+     - CELF 优化版
+     - Goyal et al., WWW, 2011
+
+   * - `KShellDecompositionAlgorithm`
+     - 启发式
+     - K-shell 分解
+     - Kitsak et al., Nat. Phys., 2010
+
+   * - `SingleDiscountAlgorithm`
+     - 启发式
+     - 速度快
+     - Chen et al., KDD, 2009
+
+   * - `DegreeDiscountAlgorithm`
+     - 启发式
+     - 速度快，效果好
+     - Chen et al., KDD, 2009
+
+   * - `CELFAlgorithm`
+     - 模拟类
+     - 精度高，比贪婪快
+     - Leskovec et al., KDD, 2007
+
+   * - `GreedyAlgorithm`
+     - 模拟类
+     - 精度高，速度慢
+     - Kempe et al., KDD, 2003
+
+   * - `PageRankAlgorithm`
+     - 启发式
+     - 经典 PageRank
+     - Brin & Page, Comput. Netw., 1998
+
+   * - `BetweennessCentralityAlgorithm`
+     - 启发式
+     - 介数中心性
+     - Freeman, Sociometry, 1977
+
+   * - `EigenvectorCentralityAlgorithm`
+     - 启发式
+     - 特征向量中心性
+     - Bonacich, J. Math. Sociol., 1972
+
+   * - `ClosenessCentralityAlgorithm`
+     - 启发式
+     - 接近中心性
+     - Sabidussi, Psychometrika, 1966
+
+   * - `DegreeCentralityAlgorithm`
+     - 启发式
+     - 度中心性，最快
+     - -
+
+.. code-block:: python
+
+    from pynetim import DegreeDiscountAlgorithm, GreedyAlgorithm, IMMAlgorithm, OPIMCAlgorithm
+    from pynetim.algorithms import (
+        PageRankAlgorithm, VoteRankAlgorithm,
+        CoreQAlgorithm, TCQAlgorithm,
+        RLSetGWOAlgorithm, SADPEAAlgorithm
+    )
+
+    # 启发式算法（快）
+    algo = DegreeDiscountAlgorithm(graph)
+    seeds = algo.run(k=10)
+
+    # PageRank 算法
+    algo = PageRankAlgorithm(graph, damping=0.85)
+    seeds = algo.run(k=10)
+
+    # VoteRank 算法（避免种子聚集）
+    algo = VoteRankAlgorithm(graph)
+    seeds = algo.run(k=10)
+
+    # 模拟类算法（精确）
+    algo = GreedyAlgorithm(graph, diffusion_model='IC')
+    seeds = algo.run(k=10, mc_rounds=1000)
+
+    # RIS 算法（大规模图）
+    algo = IMMAlgorithm(graph, model='IC', epsilon=0.5)
+    seeds = algo.run(k=10)
+
+    # OPIM-C 算法（自适应采样，可证明近似保证）
+    algo = OPIMCAlgorithm(graph, model='IC', random_seed=42, verbose=True)
+    seeds = algo.run(k=10, epsilon=0.3)
+
+    # 强化学习算法
+    algo = CoreQAlgorithm(graph, n_candidates=50, episodes=100)
+    seeds = algo.run(k=10)
+
+    # 目标节点影响力最大化（target_labels 与 node_labels 需配合使用）
+    node_labels = {1: 'target', 5: 'target', 10: 'target'}
+    target_labels = {'target'}
+    algo = TCQAlgorithm(
+        graph,
+        target_labels=target_labels,
+        node_labels=node_labels,
+        n_candidates=6,
+        episodes=100,
+    )
+    seeds = algo.run(k=10)
+
+    # 进化算法
+    algo = RLSetGWOAlgorithm(graph, pop_size=20, max_iter=30)
+    seeds = algo.run(k=10)
+
+    algo = SADPEAAlgorithm(graph, pop_size=20, max_iter=30, random_seed=42)
+    seeds = algo.run(k=10)
+
+深度强化学习算法
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+PyNetIM 集成了基于深度强化学习的影响力最大化算法：
+
+.. list-table::
+   :header-rows: 1
+
+   * - 算法
+     - 类型
+     - 特点
+     - 参考文献
+
+   * - `ToupleGDDAlgorithm`
+     - 深度强化学习
+     - 三重门控图神经网络 + DQN
+     - Chen et al., IEEE TCSS 2024
+
+   * - `S2VDQNAlgorithm`
+     - 深度强化学习
+     - Structure2Vec + DQN
+     - Dai et al., NeurIPS 2017
+
+   * - `BiGDNAlgorithm`
+     - 深度强化学习
+     - 端到端图神经网络 + DQN（教师模型）
+     - Zhu et al., Expert Syst. Appl. 2025
+
+   * - `BiGDNSAlgorithm`
+     - 深度强化学习
+     - BiGDN 学生模型，支持知识蒸馏
+     - -
+
+**预训练权重**：库内置了论文作者公开的预训练权重，设置 `pretrained=True` 即可自动加载。用户也可通过 `weights_path` 参数指定自己的权重文件。
+
+.. code-block:: python
+
+    from pynetim import IMGraph
+    from pynetim.algorithms import (
+        ToupleGDDAlgorithm, S2VDQNAlgorithm,
+        BiGDNAlgorithm, BiGDNSAlgorithm
+    )
+
+    # 创建图
+    graph = IMGraph(edges, weights=0.3)
+
+    # ToupleGDD
+    algo = ToupleGDDAlgorithm(graph, pretrained=True, device='cpu')
+    seeds = algo.run(k=10)
+
+    # S2V-DQN
+    algo = S2VDQNAlgorithm(graph, pretrained=True)
+    seeds = algo.run(k=10)
+
+    # BiGDN
+    algo = BiGDNAlgorithm(graph, pretrained=True)
+    seeds = algo.run(k=10)
+
+    # BiGDNS（学生模型）
+    algo = BiGDNSAlgorithm(graph, pretrained=True)
+    seeds = algo.run(k=10)
+
+训练深度强化学习模型
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. code-block:: python
+
+    from pynetim.algorithms import (
+        ToupleGDDTrainer, S2VDQNTrainer,
+        BiGDNTrainer, BiGDNNodeEncoderTrainer
+    )
+
+    # ToupleGDD 训练
+    trainer = ToupleGDDTrainer(device='auto')
+    trainer.train(graphs=[graph], budget=10, num_epochs=100, save_path='model.ckpt')
+
+    # S2V-DQN 训练
+    trainer = S2VDQNTrainer(device='auto')
+    trainer.train(graphs=[graph], budget=10, num_epochs=100, save_path='model.ckpt')
+
+    # BiGDN 训练（需要先预训练 NodeEncoder）
+    ne_trainer = BiGDNNodeEncoderTrainer(num_features=64, device='auto')
+    ne_trainer.train(graphs=train_graphs, num_epochs=100, save_path='encoder.pth')
+
+    trainer = BiGDNTrainer(num_features=64, device='auto', encoder_path='encoder.pth')
+    trainer.train(graphs=[graph], budget=10, num_epochs=100, save_path='model.pth')
+
+    # BiGDNS 训练（需要教师模型权重进行知识蒸馏）
+    trainer = BiGDNTrainer(num_features=64, device='auto',
+                           teacher_path='bigdn_weights.pth', is_student=True)
+    trainer.train(graphs=[graph], budget=10, num_epochs=100, save_path='bigdns_weights.pth')
+
+**注意**：深度强化学习算法需要安装额外依赖：
+
+.. code-block:: bash
+
+    pip install pynetim[rl]
+
+SIMBA / HIM / HyRES / GATSH / RLSetGWO 只需 `pip install pynetim[deep-learning]`。`torch-scatter` 需与 PyTorch/CUDA 版本匹配，例如 torch 2.1.x + cu118：
+
+.. code-block:: bash
+
+    pip install torch-scatter -f https://data.pyg.org/whl/torch-2.1.0+cu118.html
+
+深度学习算法（SIMBA / HIM / HyRES）
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SIMBA 通过轻量 GraphSAGE 代理模型预测节点感染状态，并使用批量多交换模拟退火在离散种子空间中搜索；HIM 在 Lorentz 双曲空间学习节点影响力表示，并通过自适应滑窗选择种子；HyRES 在超球面上以对齐/均匀性能量预训练 GNN，再通过线性响应均衡偏移估计节点影响力。SIMBA/HIM 的训练样本均由 PyNetIM 自身的 `IC`/`LT` 扩散模型生成，**不依赖 `ndlib`**。
+
+.. list-table::
+   :header-rows: 1
+
+   * - 算法
+     - 类型
+     - 特点
+     - 参考文献
+
+   * - `SIMBAAlgorithm`
+     - 深度学习
+     - 轻量 GNN 代理 + 离散模拟退火
+     - Liao & Naghizadeh, arXiv 2608.08406, 2026
+
+   * - `HIMAlgorithm`
+     - 深度学习
+     - 双曲影响力表示 + 自适应滑窗选择
+     - Qiao et al., IEEE TKDE, 2026, DOI: 10.1109/TKDE.2026.3683562
+
+   * - `HyRESAlgorithm`
+     - 深度学习
+     - 球面表示均衡偏移 + 线性响应
+     - Xian et al., ACM KDD, 2026, DOI: 10.1145/3770855.3818047
+
+.. code-block:: python
+
+    from pynetim import IMGraph
+    from pynetim.algorithms import SIMBAAlgorithm
+
+    graph = IMGraph(edges, weights=0.3)
+
+    # 首次 run 会使用 PyNetIM 扩散模型生成训练样本并训练代理模型
+    algo = SIMBAAlgorithm(
+        graph,
+        diffusion_model='IC',
+        num_samples=100,
+        mc_rounds=10,
+        random_seed=42,
+    )
+    seeds = algo.run(k=10)
+
+    # 也可以显式训练并保存/加载权重
+    algo.train(num_seeds=10, save_path='simba.pt')
+    loaded = SIMBAAlgorithm(graph, diffusion_model='IC', weights_path='simba.pt', random_seed=42)
+    seeds = loaded.run(k=10)
+
+.. note::
+
+   `SIMBAAlgorithm` 没有内置预训练权重，`pretrained=True` 时需要显式提供 `weights_path`；默认 `pretrained=False`，会在首次 `run()` 或 `train()` 时自动训练。
+
+HIM 从社交边和采样传播级联中学习 Lorentz 双曲空间节点表示，默认使用 `ASW` 自适应滑窗选择种子，也支持 `HBO`（对应论文 `HIM_MD` 变体）。
+
+.. code-block:: python
+
+    from pynetim.algorithms import HIMAlgorithm
+
+    algo = HIMAlgorithm(
+        graph,
+        diffusion_model='IC',
+        selection_method='ASW',
+        epochs=50,
+        random_seed=42,
+    )
+    seeds = algo.run(k=10)
+
+    # 也可以显式训练并保存/加载权重
+    algo.train(num_seeds=10, save_path='him.pt')
+    loaded = HIMAlgorithm(graph, diffusion_model='IC', weights_path='him.pt', random_seed=42)
+    seeds = loaded.run(k=10)
+
+.. note::
+
+   `HIMAlgorithm` 同样没有内置预训练权重，`pretrained=True` 时需要显式提供 `weights_path`；默认在首次 `run()` 或 `train()` 时自动训练。
+
+HyRES 支持 `GAT`/`GCN`/`SAGE`/`Transformer`/`GIN` 编码器；默认根据图结构自动构造节点度数/加权强度特征，也支持通过 `node_features` 传入自定义特征。推理模式 `full` 使用共轭梯度求解线性响应（HyRES），`fast` 仅使用残差力（HyRES-F）。
+
+.. code-block:: python
+
+    from pynetim.algorithms import HyRESAlgorithm
+
+    algo = HyRESAlgorithm(
+        graph,
+        gnn_variant='GAT',
+        hidden_dim=32,
+        epochs=100,
+        inference_mode='full',
+        random_seed=42,
+    )
+    seeds = algo.run(k=10)
+
+.. note::
+
+   `HyRESAlgorithm` 没有内置预训练权重，`pretrained=True` 时需要显式提供 `weights_path`；默认在首次 `run()` 或 `train()` 时自动预训练。
+
+自定义传播模型
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+PyNetIM 提供两种自定义模型基类：
+
+.. list-table::
+   :header-rows: 1
+
+   * - 基类
+     - 特点
+     - 适用场景
+
+   * - `BaseCallbackDiffusionModel`
+     - C++ 回调，单线程
+     - 简单模型
+
+   * - `BaseMultiprocessDiffusionModel`
+     - 多进程并行
+     - 需要加速的复杂模型
+
+.. code-block:: python
+
+    from pynetim.diffusion_model import BaseMultiprocessDiffusionModel
+
+    class MyICModel(BaseMultiprocessDiffusionModel):
+        """自定义 IC 模型。"""
+
+        def run_single_trial(self, seeds, random_seed):
+            import random
+            random.seed(random_seed)
+
+            activated = set(seeds)
+            current = list(seeds)
+
+            while current:
+                new_active = []
+                for node in current:
+                    for neighbor, weight in self.graph.out_neighbors_with_weights(node):
+                        if neighbor not in activated and random.random() < weight:
+                            activated.add(neighbor)
+                            new_active.append(neighbor)
+                current = new_active
+
+            return len(activated), activated, [0] * self.graph.num_nodes
+
+    # 使用自定义模型
+    model = MyICModel(graph, {0, 1})
+    avg = model.run_monte_carlo_diffusion(1000, num_processes=4)
+
+图嵌入
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim import DeepWalk, Node2Vec
+
+    # DeepWalk / Node2Vec / Struc2Vec / Inf2Vec
+    model = Node2Vec(
+        graph,
+        dimensions=64,
+        walk_length=80,
+        num_walks=10,
+        p=1.0,
+        q=1.0,
+        random_seed=42,
+    )
+    model.train(epochs=5, backend='auto')
+
+    node_embedding = model.get_embedding(0)
+    similar_nodes = model.most_similar(0, topn=5)
+
+.. note::
+
+   图嵌入训练需要 `torch`（PyTorch 后端）或 `gensim`；可使用 `pip install pynetim[embedding]` 安装。
+
+评估指标
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+PyNetIM 提供完整的评估指标模块，用于评估影响力最大化算法的性能：
+
+.. code-block:: python
+
+    from pynetim.evaluation import (
+        kendall_tau,
+        monotonicity_score,
+        top_k_accuracy,
+        average_shortest_distance,
+        degree_statistics,
+    )
+
+    # 排名相关性评估
+    tau, p = kendall_tau(ranking1, ranking2)
+
+    # 单调性评估（区分节点重要性的能力）
+    mono = monotonicity_score(importance_scores)
+
+    # Top-K 准确率
+    acc = top_k_accuracy(predicted_seeds, ground_truth_seeds, k=10)
+
+    # 种子节点分布评估
+    avg_dist = average_shortest_distance(graph, seeds)
+    stats = degree_statistics(graph, seeds)
+
+可视化
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim import IMGraph, IndependentCascadeModel, plot_graph, plot_diffusion
+
+    graph = IMGraph([(0, 1, 0.5), (1, 2, 0.5), (2, 0, 0.5), (0, 3, 0.4)], directed=False)
+    seeds = {0}
+
+    # 绘制网络并高亮种子节点（可用 node_values 按度数/激活频率等数值着色）
+    plot_graph(graph, seeds=seeds, labels=True, title='Seeds', save_path='seeds.png')
+
+    # 运行一次扩散并高亮种子、已激活与未激活节点
+    model = IndependentCascadeModel(
+        graph, seeds, record_activated=True, record_activation_frequency=True
+    )
+    model.run_single_simulation(random_seed=42)
+    plot_diffusion(
+        graph,
+        seeds,
+        model.get_activated_nodes(),
+        frequencies=model.get_activation_frequency(),
+        save_path='diffusion.png',
+    )
+
+.. note::
+
+   可视化需要 `matplotlib`：`pip install pynetim[visualization]`。
+
+时间测量
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+支持多种时间测量方式：
+
+.. code-block:: python
+
+    from pynetim.timing import measure_time, AlgorithmTimer
+
+    # 装饰器方式
+    @measure_time
+    def my_algorithm(graph, k):
+        return seeds
+
+    seeds, runtime = my_algorithm(graph, k=10)
+
+    # AlgorithmTimer 类
+    timer = AlgorithmTimer(algorithm)
+    seeds, runtime = timer.run(k=10, mc_rounds=1000, random_seed=42)
+
+    # 多次运行统计
+    stats = timer.run_multiple(k=10, num_runs=5)
+    print(f"Mean: {stats['mean']:.4f}s, Std: {stats['std']:.4f}s")

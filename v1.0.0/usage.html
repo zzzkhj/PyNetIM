@@ -1,0 +1,947 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>详细使用指南 &mdash; PyNetIM 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon_32.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="性能对比与基准" href="benchmark.html" />
+    <link rel="prev" title="快速开始" href="quickstart.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            PyNetIM
+              <img src="_static/icon.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<div class="version-selector" style="padding: 12px 15px; margin-top: -10px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Version</label>
+    <select id="version-select" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; cursor: pointer; color: #24292e; font-weight: 500;">
+<option value="v0.5.3">v0.5.3</option><option value="v0.5.4">v0.5.4</option><option value="v0.5.5">v0.5.5</option><option value="v1.0.0">v1.0.0 (latest)</option>
+    </select>
+</div>
+<div class="language-selector" style="padding: 0 15px 12px; margin-top: -4px;">
+    <label style="font-weight: 600; font-size: 12px; color: #404040; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Language</label>
+    <a id="language-switch" href="#" style="display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 10px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa; font-size: 13px; font-weight: 600; color: #2980b9; text-decoration: none; cursor: pointer;">English</a>
+</div>
+<script>
+(function() {
+    var select = document.getElementById('version-select');
+    
+    // 获取当前版本并设置选中状态
+    var currentPath = window.location.pathname;
+    var versionMatch = currentPath.match(/\/v([\d.]+)\//);
+    if (versionMatch) {
+        var currentVersion = 'v' + versionMatch[1];
+        for (var i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === currentVersion) {
+                select.options[i].selected = true;
+                break;
+            }
+        }
+    }
+    
+    // 版本切换
+    select.addEventListener('change', function() {
+        var targetVersion = this.value;
+        var currentPath = window.location.pathname;
+        
+        // 获取基础路径（去掉版本号部分）
+        var basePath;
+        var match = currentPath.match(/\/v([\d.]+)\//);
+        if (match) {
+            // 如果当前在版本目录中，去掉版本号部分
+            basePath = currentPath.split('/v' + match[1] + '/')[0];
+        } else {
+            // 如果不在版本目录中，使用当前路径
+            basePath = currentPath.substring(0, currentPath.lastIndexOf('/'));
+        }
+        
+        // 构建新路径
+        var newPath = basePath + '/' + targetVersion + '/';
+        
+        console.log('版本切换:', {
+            currentPath: currentPath,
+            targetVersion: targetVersion,
+            basePath: basePath,
+            newPath: newPath
+        });
+        
+        // 跳转到新版本
+        window.location.href = newPath;
+    });
+})();
+</script>
+<script>
+(function() {
+    var link = document.getElementById('language-switch');
+    if (!link) return;
+    var path = window.location.pathname;
+    var versionMatch = path.match(/\/v(\d+)\.(\d+)\.(\d+)\//);
+    if (!versionMatch || parseInt(versionMatch[1], 10) < 1) {
+        link.style.display = 'none';
+        return;
+    }
+    var isEnglish = /\/en(\/|$)/.test(path);
+    link.textContent = isEnglish ? '中文' : 'English';
+    link.addEventListener('click', function(event) {
+        event.preventDefault();
+        var target;
+        if (isEnglish) {
+            target = path.replace(/\/en(\/|$)/, '$1');
+        } else {
+            target = path.replace(/(\/v[\d.]+\/)(.*)$/, '$1en/$2');
+        }
+        window.location.href = target;
+    });
+})();
+</script>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">指南</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">安装指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">快速开始</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">详细使用指南</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#id2">图结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id3">随机图生成</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id4">边权重设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id5">传播模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id6">影响力最大化算法</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id7">深度强化学习算法</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id8">训练深度强化学习模型</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#simba-him-hyres">深度学习算法（SIMBA / HIM / HyRES）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id9">自定义传播模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id10">图嵌入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id11">评估指标</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id12">可视化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id13">时间测量</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="benchmark.html">性能对比与基准</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">项目结构与开发指南</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API 参考</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/graph.html">图模块</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/diffusion_model.html">扩散模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/algorithms.html">算法模块</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/evaluation.html">评估指标</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/visualization.html">可视化模块</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/timing.html">时间测量</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/utils.html">工具函数</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/embedding.html">图嵌入模块</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/weights.html">权重管理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/random.html">随机种子控制</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">其他</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">更新日志</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html#id67">版本说明</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html#id75">贡献指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html#id76">许可证</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html#id77">联系方式</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">PyNetIM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">详细使用指南</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/zzzkhj/PyNetIM/blob/main/docs/usage.rst" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>详细使用指南<a class="headerlink" href="#id1" title="Link to this heading"></a></h1>
+<p>本页整理自原 README 的详细示例，涵盖图结构、随机图、权重、扩散模型、各类影响力最大化算法、自定义传播模型、图嵌入、评估指标、可视化与时间测量。</p>
+<section id="id2">
+<h2>图结构<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span>
+
+<span class="c1"># 从边列表创建</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="c1"># 统一权重</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="c1"># 逐边权重</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span>
+
+<span class="c1"># 查询邻居（仅节点ID）</span>
+<span class="k">for</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">out_neighbors</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;邻居: </span><span class="si">{</span><span class="n">neighbor</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># 查询邻居（带权重）</span>
+<span class="k">for</span> <span class="n">neighbor</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">out_neighbors_with_weights</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;邻居: </span><span class="si">{</span><span class="n">neighbor</span><span class="si">}</span><span class="s2">, 权重: </span><span class="si">{</span><span class="n">weight</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h2>随机图生成<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_er_graph</span><span class="p">,</span> <span class="n">generate_ba_graph</span><span class="p">,</span> <span class="n">generate_ws_graph</span>
+
+<span class="c1"># ER 随机图 (G(n, p) 模型)</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">generate_er_graph</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="c1"># BA 无标度网络 (优先连接机制)</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">generate_ba_graph</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">m</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="c1"># WS 小世界网络 (重连边机制)</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">generate_ws_graph</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h2>边权重设置<a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_edge_weights</span><span class="p">,</span> <span class="n">set_wc_weights</span><span class="p">,</span> <span class="n">set_edge_weights_dict</span>
+
+<span class="c1"># 通用函数设置权重</span>
+<span class="n">set_edge_weights</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="s2">&quot;const&quot;</span><span class="p">,</span> <span class="n">const_value</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">set_edge_weights</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="s2">&quot;wc&quot;</span><span class="p">)</span>
+
+<span class="c1"># 直接调用具体函数</span>
+<span class="n">set_wc_weights</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+
+<span class="c1"># 通过字典设置</span>
+<span class="n">weights</span> <span class="o">=</span> <span class="p">{(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="mf">0.2</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span> <span class="mf">0.3</span><span class="p">}</span>
+<span class="n">set_edge_weights_dict</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>函数</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>set_edge_weights</cite></p></td>
+<td><p>通用边权重设置函数</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>set_const_weights</cite></p></td>
+<td><p>设置常数边权重</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>set_tv_weights</cite></p></td>
+<td><p>从列表中随机选择边权重</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>set_uniform_weights</cite></p></td>
+<td><p>设置均匀分布边权重</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>set_wc_weights</cite></p></td>
+<td><p>设置 WC 模型边权重（权重 = 1/入度）</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>set_edge_weights_dict</cite></p></td>
+<td><p>通过字典设置边权重</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id5">
+<h2>传播模型<a class="headerlink" href="#id5" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>模型</p></th>
+<th class="head"><p>说明</p></th>
+<th class="head"><p>使用场景</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>IndependentCascadeModel</cite></p></td>
+<td><p>独立级联模型</p></td>
+<td><p>社交网络传播</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>LinearThresholdModel</cite></p></td>
+<td><p>线性阈值模型</p></td>
+<td><p>观点传播</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>SusceptibleInfectedModel</cite></p></td>
+<td><p>SI 模型</p></td>
+<td><p>疫情传播</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>SusceptibleInfectedRecoveredModel</cite></p></td>
+<td><p>SIR 模型</p></td>
+<td><p>疫情传播（含恢复）</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IndependentCascadeModel</span><span class="p">,</span> <span class="n">LinearThresholdModel</span><span class="p">,</span> <span class="n">SusceptibleInfectedModel</span><span class="p">,</span> <span class="n">SusceptibleInfectedRecoveredModel</span>
+
+<span class="c1"># IC 模型</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">IndependentCascadeModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">})</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+
+<span class="c1"># LT 模型</span>
+<span class="n">lt_model</span> <span class="o">=</span> <span class="n">LinearThresholdModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">})</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">lt_model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+
+<span class="c1"># SI 模型（需要显式提供 beta 和 max_steps）</span>
+<span class="n">si_model</span> <span class="o">=</span> <span class="n">SusceptibleInfectedModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">},</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">si_model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+
+<span class="c1"># SIR 模型（需要显式提供 beta 和 gamma）</span>
+<span class="n">sir_model</span> <span class="o">=</span> <span class="n">SusceptibleInfectedRecoveredModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">},</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">sir_model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+
+<span class="c1"># 蒙特卡洛模拟（多线程）</span>
+<span class="n">avg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">use_multithread</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">num_threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># 记录激活节点</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">IndependentCascadeModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">record_activated</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">()</span>
+<span class="n">activated</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">get_activated_nodes</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="id6">
+<h2>影响力最大化算法<a class="headerlink" href="#id6" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>算法</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>特点</p></th>
+<th class="head"><p>参考文献</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>RLSetGWOAlgorithm</cite></p></td>
+<td><p>进化算法</p></td>
+<td><p>灰狼优化 + 强化学习</p></td>
+<td><p>Roayaei, SN Comput. Sci., 2026</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>CoreQAlgorithm</cite></p></td>
+<td><p>强化学习</p></td>
+<td><p>K-core + Q-learning</p></td>
+<td><p>Ahmad &amp; Wang, Expert Syst. Appl., 2025</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>TCQAlgorithm</cite></p></td>
+<td><p>强化学习</p></td>
+<td><p>目标节点影响力最大化</p></td>
+<td><p>Ahmad &amp; Wang, Neurocomputing, 2025</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>SIMBAAlgorithm</cite></p></td>
+<td><p>深度学习</p></td>
+<td><p>轻量 GNN 代理 + 离散模拟退火</p></td>
+<td><p>Liao &amp; Naghizadeh, arXiv, 2026</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>HIMAlgorithm</cite></p></td>
+<td><p>深度学习</p></td>
+<td><p>双曲影响力表示 + 自适应滑窗选择</p></td>
+<td><p>Qiao et al., IEEE TKDE, 2026</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>HyRESAlgorithm</cite></p></td>
+<td><p>深度学习</p></td>
+<td><p>球面表示均衡偏移 + 线性响应</p></td>
+<td><p>Xian et al., ACM KDD, 2026</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>BiGDNAlgorithm</cite></p></td>
+<td><p>深度强化学习</p></td>
+<td><p>端到端图神经网络 + DQN</p></td>
+<td><p>Zhu et al., Expert Syst. Appl., 2025</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>BiGDNSAlgorithm</cite></p></td>
+<td><p>深度强化学习</p></td>
+<td><p>BiGDN 学生模型，知识蒸馏</p></td>
+<td><p>Zhu et al., Expert Syst. Appl., 2025</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>SADPEAAlgorithm</cite></p></td>
+<td><p>进化算法</p></td>
+<td><p>双概率进化算法</p></td>
+<td><p>Li et al., Inf. Sci., 2025</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>ToupleGDDAlgorithm</cite></p></td>
+<td><p>深度强化学习</p></td>
+<td><p>三重门控图神经网络 + DQN</p></td>
+<td><p>Chen et al., IEEE TCSS, 2024</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>OPIMAlgorithm</cite></p></td>
+<td><p>OPIM 类</p></td>
+<td><p>可证明近似保证</p></td>
+<td><p>Tang et al., SIGMOD, 2018</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>OPIMCAlgorithm</cite></p></td>
+<td><p>OPIM 类</p></td>
+<td><p>自适应采样版本</p></td>
+<td><p>Tang et al., SIGMOD, 2018</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>S2VDQNAlgorithm</cite></p></td>
+<td><p>深度强化学习</p></td>
+<td><p>Structure2Vec + DQN</p></td>
+<td><p>Dai et al., NeurIPS, 2017</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>GATSHAlgorithm</cite></p></td>
+<td><p>启发式</p></td>
+<td><p>图注意力网络 + 结构洞</p></td>
+<td><p>ICETIS, 2024</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>VoteRankAlgorithm</cite></p></td>
+<td><p>启发式</p></td>
+<td><p>投票机制，避免聚集</p></td>
+<td><p>Zhang et al., Sci. Rep., 2016</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>IMMAlgorithm</cite></p></td>
+<td><p>RIS 类</p></td>
+<td><p>大规模图首选</p></td>
+<td><p>Tang et al., SIGMOD, 2015</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>TIMAlgorithm</cite></p></td>
+<td><p>RIS 类</p></td>
+<td><p>两阶段影响力估计</p></td>
+<td><p>Tang et al., SIGMOD, 2014</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>TIMPlusAlgorithm</cite></p></td>
+<td><p>RIS 类</p></td>
+<td><p>TIM 优化版</p></td>
+<td><p>Tang et al., SIGMOD, 2014</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>BaseRISAlgorithm</cite></p></td>
+<td><p>RIS 类</p></td>
+<td><p>基础反向影响采样</p></td>
+<td><p>Borgs et al., Data Min. Knowl. Discov., 2012</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>CELFPlusAlgorithm</cite></p></td>
+<td><p>模拟类</p></td>
+<td><p>CELF 优化版</p></td>
+<td><p>Goyal et al., WWW, 2011</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>KShellDecompositionAlgorithm</cite></p></td>
+<td><p>启发式</p></td>
+<td><p>K-shell 分解</p></td>
+<td><p>Kitsak et al., Nat. Phys., 2010</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>SingleDiscountAlgorithm</cite></p></td>
+<td><p>启发式</p></td>
+<td><p>速度快</p></td>
+<td><p>Chen et al., KDD, 2009</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>DegreeDiscountAlgorithm</cite></p></td>
+<td><p>启发式</p></td>
+<td><p>速度快，效果好</p></td>
+<td><p>Chen et al., KDD, 2009</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>CELFAlgorithm</cite></p></td>
+<td><p>模拟类</p></td>
+<td><p>精度高，比贪婪快</p></td>
+<td><p>Leskovec et al., KDD, 2007</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>GreedyAlgorithm</cite></p></td>
+<td><p>模拟类</p></td>
+<td><p>精度高，速度慢</p></td>
+<td><p>Kempe et al., KDD, 2003</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>PageRankAlgorithm</cite></p></td>
+<td><p>启发式</p></td>
+<td><p>经典 PageRank</p></td>
+<td><p>Brin &amp; Page, Comput. Netw., 1998</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>BetweennessCentralityAlgorithm</cite></p></td>
+<td><p>启发式</p></td>
+<td><p>介数中心性</p></td>
+<td><p>Freeman, Sociometry, 1977</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>EigenvectorCentralityAlgorithm</cite></p></td>
+<td><p>启发式</p></td>
+<td><p>特征向量中心性</p></td>
+<td><p>Bonacich, J. Math. Sociol., 1972</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>ClosenessCentralityAlgorithm</cite></p></td>
+<td><p>启发式</p></td>
+<td><p>接近中心性</p></td>
+<td><p>Sabidussi, Psychometrika, 1966</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>DegreeCentralityAlgorithm</cite></p></td>
+<td><p>启发式</p></td>
+<td><p>度中心性，最快</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">DegreeDiscountAlgorithm</span><span class="p">,</span> <span class="n">GreedyAlgorithm</span><span class="p">,</span> <span class="n">IMMAlgorithm</span><span class="p">,</span> <span class="n">OPIMCAlgorithm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">PageRankAlgorithm</span><span class="p">,</span> <span class="n">VoteRankAlgorithm</span><span class="p">,</span>
+    <span class="n">CoreQAlgorithm</span><span class="p">,</span> <span class="n">TCQAlgorithm</span><span class="p">,</span>
+    <span class="n">RLSetGWOAlgorithm</span><span class="p">,</span> <span class="n">SADPEAAlgorithm</span>
+<span class="p">)</span>
+
+<span class="c1"># 启发式算法（快）</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">DegreeDiscountAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># PageRank 算法</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">PageRankAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">damping</span><span class="o">=</span><span class="mf">0.85</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># VoteRank 算法（避免种子聚集）</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">VoteRankAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># 模拟类算法（精确）</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">GreedyAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">mc_rounds</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+
+<span class="c1"># RIS 算法（大规模图）</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">IMMAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># OPIM-C 算法（自适应采样，可证明近似保证）</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">OPIMCAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="c1"># 强化学习算法</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">CoreQAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">n_candidates</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">episodes</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># 目标节点影响力最大化（target_labels 与 node_labels 需配合使用）</span>
+<span class="n">node_labels</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="s1">&#39;target&#39;</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span> <span class="s1">&#39;target&#39;</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span> <span class="s1">&#39;target&#39;</span><span class="p">}</span>
+<span class="n">target_labels</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;target&#39;</span><span class="p">}</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">TCQAlgorithm</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">target_labels</span><span class="o">=</span><span class="n">target_labels</span><span class="p">,</span>
+    <span class="n">node_labels</span><span class="o">=</span><span class="n">node_labels</span><span class="p">,</span>
+    <span class="n">n_candidates</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
+    <span class="n">episodes</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># 进化算法</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">RLSetGWOAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pop_size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="n">algo</span> <span class="o">=</span> <span class="n">SADPEAAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pop_size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id7">
+<h2>深度强化学习算法<a class="headerlink" href="#id7" title="Link to this heading"></a></h2>
+<p>PyNetIM 集成了基于深度强化学习的影响力最大化算法：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>算法</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>特点</p></th>
+<th class="head"><p>参考文献</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>ToupleGDDAlgorithm</cite></p></td>
+<td><p>深度强化学习</p></td>
+<td><p>三重门控图神经网络 + DQN</p></td>
+<td><p>Chen et al., IEEE TCSS 2024</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>S2VDQNAlgorithm</cite></p></td>
+<td><p>深度强化学习</p></td>
+<td><p>Structure2Vec + DQN</p></td>
+<td><p>Dai et al., NeurIPS 2017</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>BiGDNAlgorithm</cite></p></td>
+<td><p>深度强化学习</p></td>
+<td><p>端到端图神经网络 + DQN（教师模型）</p></td>
+<td><p>Zhu et al., Expert Syst. Appl. 2025</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>BiGDNSAlgorithm</cite></p></td>
+<td><p>深度强化学习</p></td>
+<td><p>BiGDN 学生模型，支持知识蒸馏</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>预训练权重</strong>：库内置了论文作者公开的预训练权重，设置 <cite>pretrained=True</cite> 即可自动加载。用户也可通过 <cite>weights_path</cite> 参数指定自己的权重文件。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ToupleGDDAlgorithm</span><span class="p">,</span> <span class="n">S2VDQNAlgorithm</span><span class="p">,</span>
+    <span class="n">BiGDNAlgorithm</span><span class="p">,</span> <span class="n">BiGDNSAlgorithm</span>
+<span class="p">)</span>
+
+<span class="c1"># 创建图</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="c1"># ToupleGDD</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">ToupleGDDAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pretrained</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">&#39;cpu&#39;</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># S2V-DQN</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">S2VDQNAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pretrained</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># BiGDN</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">BiGDNAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pretrained</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># BiGDNS（学生模型）</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">BiGDNSAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">pretrained</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="id8">
+<h3>训练深度强化学习模型<a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ToupleGDDTrainer</span><span class="p">,</span> <span class="n">S2VDQNTrainer</span><span class="p">,</span>
+    <span class="n">BiGDNTrainer</span><span class="p">,</span> <span class="n">BiGDNNodeEncoderTrainer</span>
+<span class="p">)</span>
+
+<span class="c1"># ToupleGDD 训练</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">ToupleGDDTrainer</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="p">[</span><span class="n">graph</span><span class="p">],</span> <span class="n">budget</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">num_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;model.ckpt&#39;</span><span class="p">)</span>
+
+<span class="c1"># S2V-DQN 训练</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">S2VDQNTrainer</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="p">[</span><span class="n">graph</span><span class="p">],</span> <span class="n">budget</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">num_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;model.ckpt&#39;</span><span class="p">)</span>
+
+<span class="c1"># BiGDN 训练（需要先预训练 NodeEncoder）</span>
+<span class="n">ne_trainer</span> <span class="o">=</span> <span class="n">BiGDNNodeEncoderTrainer</span><span class="p">(</span><span class="n">num_features</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">)</span>
+<span class="n">ne_trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="n">train_graphs</span><span class="p">,</span> <span class="n">num_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;encoder.pth&#39;</span><span class="p">)</span>
+
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">BiGDNTrainer</span><span class="p">(</span><span class="n">num_features</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">,</span> <span class="n">encoder_path</span><span class="o">=</span><span class="s1">&#39;encoder.pth&#39;</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="p">[</span><span class="n">graph</span><span class="p">],</span> <span class="n">budget</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">num_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;model.pth&#39;</span><span class="p">)</span>
+
+<span class="c1"># BiGDNS 训练（需要教师模型权重进行知识蒸馏）</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">BiGDNTrainer</span><span class="p">(</span><span class="n">num_features</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">,</span>
+                       <span class="n">teacher_path</span><span class="o">=</span><span class="s1">&#39;bigdn_weights.pth&#39;</span><span class="p">,</span> <span class="n">is_student</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">graphs</span><span class="o">=</span><span class="p">[</span><span class="n">graph</span><span class="p">],</span> <span class="n">budget</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">num_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;bigdns_weights.pth&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>注意</strong>：深度强化学习算法需要安装额外依赖：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>pynetim<span class="o">[</span>rl<span class="o">]</span>
+</pre></div>
+</div>
+<p>SIMBA / HIM / HyRES / GATSH / RLSetGWO 只需 <cite>pip install pynetim[deep-learning]</cite>。<cite>torch-scatter</cite> 需与 PyTorch/CUDA 版本匹配，例如 torch 2.1.x + cu118：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch-scatter<span class="w"> </span>-f<span class="w"> </span>https://data.pyg.org/whl/torch-2.1.0+cu118.html
+</pre></div>
+</div>
+</section>
+</section>
+<section id="simba-him-hyres">
+<h2>深度学习算法（SIMBA / HIM / HyRES）<a class="headerlink" href="#simba-him-hyres" title="Link to this heading"></a></h2>
+<p>SIMBA 通过轻量 GraphSAGE 代理模型预测节点感染状态，并使用批量多交换模拟退火在离散种子空间中搜索；HIM 在 Lorentz 双曲空间学习节点影响力表示，并通过自适应滑窗选择种子；HyRES 在超球面上以对齐/均匀性能量预训练 GNN，再通过线性响应均衡偏移估计节点影响力。SIMBA/HIM 的训练样本均由 PyNetIM 自身的 <cite>IC</cite>/<cite>LT</cite> 扩散模型生成，<strong>不依赖 `ndlib`</strong>。</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>算法</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>特点</p></th>
+<th class="head"><p>参考文献</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>SIMBAAlgorithm</cite></p></td>
+<td><p>深度学习</p></td>
+<td><p>轻量 GNN 代理 + 离散模拟退火</p></td>
+<td><p>Liao &amp; Naghizadeh, arXiv 2608.08406, 2026</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>HIMAlgorithm</cite></p></td>
+<td><p>深度学习</p></td>
+<td><p>双曲影响力表示 + 自适应滑窗选择</p></td>
+<td><p>Qiao et al., IEEE TKDE, 2026, DOI: 10.1109/TKDE.2026.3683562</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>HyRESAlgorithm</cite></p></td>
+<td><p>深度学习</p></td>
+<td><p>球面表示均衡偏移 + 线性响应</p></td>
+<td><p>Xian et al., ACM KDD, 2026, DOI: 10.1145/3770855.3818047</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">SIMBAAlgorithm</span>
+
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="c1"># 首次 run 会使用 PyNetIM 扩散模型生成训练样本并训练代理模型</span>
+<span class="n">algo</span> <span class="o">=</span> <span class="n">SIMBAAlgorithm</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">diffusion_model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span>
+    <span class="n">num_samples</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+    <span class="n">mc_rounds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># 也可以显式训练并保存/加载权重</span>
+<span class="n">algo</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">num_seeds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;simba.pt&#39;</span><span class="p">)</span>
+<span class="n">loaded</span> <span class="o">=</span> <span class="n">SIMBAAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span> <span class="n">weights_path</span><span class="o">=</span><span class="s1">&#39;simba.pt&#39;</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">loaded</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><cite>SIMBAAlgorithm</cite> 没有内置预训练权重，<cite>pretrained=True</cite> 时需要显式提供 <cite>weights_path</cite>；默认 <cite>pretrained=False</cite>，会在首次 <cite>run()</cite> 或 <cite>train()</cite> 时自动训练。</p>
+</div>
+<p>HIM 从社交边和采样传播级联中学习 Lorentz 双曲空间节点表示，默认使用 <cite>ASW</cite> 自适应滑窗选择种子，也支持 <cite>HBO`（对应论文 `HIM_MD</cite> 变体）。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">HIMAlgorithm</span>
+
+<span class="n">algo</span> <span class="o">=</span> <span class="n">HIMAlgorithm</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">diffusion_model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span>
+    <span class="n">selection_method</span><span class="o">=</span><span class="s1">&#39;ASW&#39;</span><span class="p">,</span>
+    <span class="n">epochs</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+    <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># 也可以显式训练并保存/加载权重</span>
+<span class="n">algo</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">num_seeds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;him.pt&#39;</span><span class="p">)</span>
+<span class="n">loaded</span> <span class="o">=</span> <span class="n">HIMAlgorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">diffusion_model</span><span class="o">=</span><span class="s1">&#39;IC&#39;</span><span class="p">,</span> <span class="n">weights_path</span><span class="o">=</span><span class="s1">&#39;him.pt&#39;</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">loaded</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><cite>HIMAlgorithm</cite> 同样没有内置预训练权重，<cite>pretrained=True</cite> 时需要显式提供 <cite>weights_path</cite>；默认在首次 <cite>run()</cite> 或 <cite>train()</cite> 时自动训练。</p>
+</div>
+<p>HyRES 支持 <cite>GAT</cite>/<cite>GCN</cite>/<cite>SAGE</cite>/<cite>Transformer</cite>/<cite>GIN</cite> 编码器；默认根据图结构自动构造节点度数/加权强度特征，也支持通过 <cite>node_features</cite> 传入自定义特征。推理模式 <cite>full</cite> 使用共轭梯度求解线性响应（HyRES），<cite>fast</cite> 仅使用残差力（HyRES-F）。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">HyRESAlgorithm</span>
+
+<span class="n">algo</span> <span class="o">=</span> <span class="n">HyRESAlgorithm</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">gnn_variant</span><span class="o">=</span><span class="s1">&#39;GAT&#39;</span><span class="p">,</span>
+    <span class="n">hidden_dim</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
+    <span class="n">epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+    <span class="n">inference_mode</span><span class="o">=</span><span class="s1">&#39;full&#39;</span><span class="p">,</span>
+    <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">algo</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><cite>HyRESAlgorithm</cite> 没有内置预训练权重，<cite>pretrained=True</cite> 时需要显式提供 <cite>weights_path</cite>；默认在首次 <cite>run()</cite> 或 <cite>train()</cite> 时自动预训练。</p>
+</div>
+</section>
+<section id="id9">
+<h2>自定义传播模型<a class="headerlink" href="#id9" title="Link to this heading"></a></h2>
+<p>PyNetIM 提供两种自定义模型基类：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>基类</p></th>
+<th class="head"><p>特点</p></th>
+<th class="head"><p>适用场景</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>BaseCallbackDiffusionModel</cite></p></td>
+<td><p>C++ 回调，单线程</p></td>
+<td><p>简单模型</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>BaseMultiprocessDiffusionModel</cite></p></td>
+<td><p>多进程并行</p></td>
+<td><p>需要加速的复杂模型</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.diffusion_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMultiprocessDiffusionModel</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MyICModel</span><span class="p">(</span><span class="n">BaseMultiprocessDiffusionModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;自定义 IC 模型。&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_single_trial</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">random_seed</span><span class="p">):</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+        <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">random_seed</span><span class="p">)</span>
+
+        <span class="n">activated</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>
+
+        <span class="k">while</span> <span class="n">current</span><span class="p">:</span>
+            <span class="n">new_active</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">current</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">neighbor</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">out_neighbors_with_weights</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+                    <span class="k">if</span> <span class="n">neighbor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">activated</span> <span class="ow">and</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">weight</span><span class="p">:</span>
+                        <span class="n">activated</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+                        <span class="n">new_active</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
+            <span class="n">current</span> <span class="o">=</span> <span class="n">new_active</span>
+
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">activated</span><span class="p">),</span> <span class="n">activated</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">num_nodes</span>
+
+<span class="c1"># 使用自定义模型</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">MyICModel</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">})</span>
+<span class="n">avg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run_monte_carlo_diffusion</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">num_processes</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id10">
+<h2>图嵌入<a class="headerlink" href="#id10" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeepWalk</span><span class="p">,</span> <span class="n">Node2Vec</span>
+
+<span class="c1"># DeepWalk / Node2Vec / Struc2Vec / Inf2Vec</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">Node2Vec</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">dimensions</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+    <span class="n">walk_length</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
+    <span class="n">num_walks</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="n">p</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">q</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">epochs</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s1">&#39;auto&#39;</span><span class="p">)</span>
+
+<span class="n">node_embedding</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">get_embedding</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">similar_nodes</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">most_similar</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">topn</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>图嵌入训练需要 <cite>torch`（PyTorch 后端）或 `gensim</cite>；可使用 <cite>pip install pynetim[embedding]</cite> 安装。</p>
+</div>
+</section>
+<section id="id11">
+<h2>评估指标<a class="headerlink" href="#id11" title="Link to this heading"></a></h2>
+<p>PyNetIM 提供完整的评估指标模块，用于评估影响力最大化算法的性能：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">kendall_tau</span><span class="p">,</span>
+    <span class="n">monotonicity_score</span><span class="p">,</span>
+    <span class="n">top_k_accuracy</span><span class="p">,</span>
+    <span class="n">average_shortest_distance</span><span class="p">,</span>
+    <span class="n">degree_statistics</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># 排名相关性评估</span>
+<span class="n">tau</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">kendall_tau</span><span class="p">(</span><span class="n">ranking1</span><span class="p">,</span> <span class="n">ranking2</span><span class="p">)</span>
+
+<span class="c1"># 单调性评估（区分节点重要性的能力）</span>
+<span class="n">mono</span> <span class="o">=</span> <span class="n">monotonicity_score</span><span class="p">(</span><span class="n">importance_scores</span><span class="p">)</span>
+
+<span class="c1"># Top-K 准确率</span>
+<span class="n">acc</span> <span class="o">=</span> <span class="n">top_k_accuracy</span><span class="p">(</span><span class="n">predicted_seeds</span><span class="p">,</span> <span class="n">ground_truth_seeds</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># 种子节点分布评估</span>
+<span class="n">avg_dist</span> <span class="o">=</span> <span class="n">average_shortest_distance</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">degree_statistics</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id12">
+<h2>可视化<a class="headerlink" href="#id12" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim</span><span class="w"> </span><span class="kn">import</span> <span class="n">IMGraph</span><span class="p">,</span> <span class="n">IndependentCascadeModel</span><span class="p">,</span> <span class="n">plot_graph</span><span class="p">,</span> <span class="n">plot_diffusion</span>
+
+<span class="n">graph</span> <span class="o">=</span> <span class="n">IMGraph</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)],</span> <span class="n">directed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">}</span>
+
+<span class="c1"># 绘制网络并高亮种子节点（可用 node_values 按度数/激活频率等数值着色）</span>
+<span class="n">plot_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="n">seeds</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">&#39;Seeds&#39;</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;seeds.png&#39;</span><span class="p">)</span>
+
+<span class="c1"># 运行一次扩散并高亮种子、已激活与未激活节点</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">IndependentCascadeModel</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">record_activated</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">record_activation_frequency</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">run_single_simulation</span><span class="p">(</span><span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">plot_diffusion</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">,</span>
+    <span class="n">seeds</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">get_activated_nodes</span><span class="p">(),</span>
+    <span class="n">frequencies</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">get_activation_frequency</span><span class="p">(),</span>
+    <span class="n">save_path</span><span class="o">=</span><span class="s1">&#39;diffusion.png&#39;</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>可视化需要 <cite>matplotlib</cite>：<cite>pip install pynetim[visualization]</cite>。</p>
+</div>
+</section>
+<section id="id13">
+<h2>时间测量<a class="headerlink" href="#id13" title="Link to this heading"></a></h2>
+<p>支持多种时间测量方式：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pynetim.timing</span><span class="w"> </span><span class="kn">import</span> <span class="n">measure_time</span><span class="p">,</span> <span class="n">AlgorithmTimer</span>
+
+<span class="c1"># 装饰器方式</span>
+<span class="nd">@measure_time</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">my_algorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">seeds</span>
+
+<span class="n">seeds</span><span class="p">,</span> <span class="n">runtime</span> <span class="o">=</span> <span class="n">my_algorithm</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># AlgorithmTimer 类</span>
+<span class="n">timer</span> <span class="o">=</span> <span class="n">AlgorithmTimer</span><span class="p">(</span><span class="n">algorithm</span><span class="p">)</span>
+<span class="n">seeds</span><span class="p">,</span> <span class="n">runtime</span> <span class="o">=</span> <span class="n">timer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">mc_rounds</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="c1"># 多次运行统计</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">timer</span><span class="o">.</span><span class="n">run_multiple</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">num_runs</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Mean: </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s1">&#39;mean&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">s, Std: </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s1">&#39;std&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="quickstart.html" class="btn btn-neutral float-left" title="快速开始" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="benchmark.html" class="btn btn-neutral float-right" title="性能对比与基准" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhang Kaijing.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

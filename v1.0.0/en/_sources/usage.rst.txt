@@ -1,0 +1,716 @@
+Usage Guide
+===========
+
+This page consolidates the detailed examples previously kept in the README, covering graphs, random graphs, weights, diffusion models, influence maximization algorithms, custom diffusion models, embeddings, evaluation metrics, visualization, and timing.
+
+Graph Structure
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim import IMGraph
+
+    # Create from an edge list
+    graph = IMGraph(edges, weights=0.3)
+
+    # Uniform weights
+    graph = IMGraph(edges, weights=0.1)
+
+    # Per-edge weights
+    graph = IMGraph(edges, weights=[0.1, 0.2, 0.3, ...])
+
+    # Query neighbors (node IDs only)
+    for neighbor in graph.out_neighbors(node):
+        print(f"Neighbor: {neighbor}")
+
+    # Query neighbors (with weights)
+    for neighbor, weight in graph.out_neighbors_with_weights(node):
+        print(f"Neighbor: {neighbor}, Weight: {weight}")
+
+Random Graph Generation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim.graph import generate_er_graph, generate_ba_graph, generate_ws_graph
+
+    # ER random graph (G(n, p) model)
+    graph = generate_er_graph(n=1000, p=0.01, random_seed=42)
+
+    # BA scale-free network (preferential attachment mechanism)
+    graph = generate_ba_graph(n=1000, m=3, random_seed=42)
+
+    # WS small-world network (rewiring mechanism)
+    graph = generate_ws_graph(n=1000, k=4, beta=0.1, random_seed=42)
+
+Edge Weight Settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim.graph import set_edge_weights, set_wc_weights, set_edge_weights_dict
+
+    # Set weights with the generic function
+    set_edge_weights(graph, "const", const_value=0.1)
+    set_edge_weights(graph, "wc")
+
+    # Call a specific function directly
+    set_wc_weights(graph)
+
+    # Set weights via a dictionary
+    weights = {(0, 1): 0.1, (1, 2): 0.2, (2, 3): 0.3}
+    set_edge_weights_dict(graph, weights)
+
+.. list-table::
+   :header-rows: 1
+
+   * - Function
+     - Description
+
+   * - `set_edge_weights`
+     - Generic edge weight setting function
+
+   * - `set_const_weights`
+     - Set constant edge weights
+
+   * - `set_tv_weights`
+     - Randomly select edge weights from a list
+
+   * - `set_uniform_weights`
+     - Set uniformly distributed edge weights
+
+   * - `set_wc_weights`
+     - Set WC model edge weights (weight = 1/in-degree)
+
+   * - `set_edge_weights_dict`
+     - Set edge weights via a dictionary
+
+Propagation Models
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+
+   * - Model
+     - Description
+     - Use Case
+
+   * - `IndependentCascadeModel`
+     - Independent Cascade model
+     - Social network propagation
+
+   * - `LinearThresholdModel`
+     - Linear Threshold model
+     - Opinion propagation
+
+   * - `SusceptibleInfectedModel`
+     - SI model
+     - Epidemic propagation
+
+   * - `SusceptibleInfectedRecoveredModel`
+     - SIR model
+     - Epidemic propagation (with recovery)
+
+.. code-block:: python
+
+    from pynetim import IndependentCascadeModel, LinearThresholdModel, SusceptibleInfectedModel, SusceptibleInfectedRecoveredModel
+
+    # IC model
+    model = IndependentCascadeModel(graph, seeds={0, 1})
+    count = model.run_single_simulation()
+
+    # LT model
+    lt_model = LinearThresholdModel(graph, seeds={0, 1})
+    count = lt_model.run_single_simulation()
+
+    # SI model (beta and max_steps must be provided explicitly)
+    si_model = SusceptibleInfectedModel(graph, seeds={0, 1}, beta=0.1, max_steps=100)
+    count = si_model.run_single_simulation()
+
+    # SIR model (beta and gamma must be provided explicitly)
+    sir_model = SusceptibleInfectedRecoveredModel(graph, seeds={0, 1}, beta=0.1, gamma=0.05)
+    count = sir_model.run_single_simulation()
+
+    # Monte Carlo simulation (multi-threaded)
+    avg = model.run_monte_carlo_diffusion(1000, use_multithread=True, num_threads=4)
+
+    # Record activated nodes
+    model = IndependentCascadeModel(graph, seeds, record_activated=True)
+    count = model.run_single_simulation()
+    activated = model.get_activated_nodes()
+
+Influence Maximization Algorithms
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+
+   * - Algorithm
+     - Type
+     - Features
+     - Reference
+
+   * - `RLSetGWOAlgorithm`
+     - Evolutionary algorithm
+     - Grey wolf optimization + reinforcement learning
+     - Roayaei, SN Comput. Sci., 2026
+
+   * - `CoreQAlgorithm`
+     - Reinforcement learning
+     - K-core + Q-learning
+     - Ahmad & Wang, Expert Syst. Appl., 2025
+
+   * - `TCQAlgorithm`
+     - Reinforcement learning
+     - Target node influence maximization
+     - Ahmad & Wang, Neurocomputing, 2025
+
+   * - `SIMBAAlgorithm`
+     - Deep learning
+     - Lightweight GNN surrogate + discrete simulated annealing
+     - Liao & Naghizadeh, arXiv, 2026
+
+   * - `HIMAlgorithm`
+     - Deep learning
+     - Hyperbolic influence representation + adaptive sliding-window selection
+     - Qiao et al., IEEE TKDE, 2026
+
+   * - `HyRESAlgorithm`
+     - Deep learning
+     - Hyperspherical representation equilibrium shift + linear response
+     - Xian et al., ACM KDD, 2026
+
+   * - `BiGDNAlgorithm`
+     - Deep reinforcement learning
+     - End-to-end graph neural network + DQN
+     - Zhu et al., Expert Syst. Appl., 2025
+
+   * - `BiGDNSAlgorithm`
+     - Deep reinforcement learning
+     - BiGDN student model, knowledge distillation
+     - Zhu et al., Expert Syst. Appl., 2025
+
+   * - `SADPEAAlgorithm`
+     - Evolutionary algorithm
+     - Dual-probability evolutionary algorithm
+     - Li et al., Inf. Sci., 2025
+
+   * - `ToupleGDDAlgorithm`
+     - Deep reinforcement learning
+     - Triple gated graph neural network + DQN
+     - Chen et al., IEEE TCSS, 2024
+
+   * - `OPIMAlgorithm`
+     - OPIM-based
+     - Provable approximation guarantee
+     - Tang et al., SIGMOD, 2018
+
+   * - `OPIMCAlgorithm`
+     - OPIM-based
+     - Adaptive sampling version
+     - Tang et al., SIGMOD, 2018
+
+   * - `S2VDQNAlgorithm`
+     - Deep reinforcement learning
+     - Structure2Vec + DQN
+     - Dai et al., NeurIPS, 2017
+
+   * - `GATSHAlgorithm`
+     - Heuristic
+     - Graph attention network + structural holes
+     - ICETIS, 2024
+
+   * - `VoteRankAlgorithm`
+     - Heuristic
+     - Voting mechanism, avoids clustering
+     - Zhang et al., Sci. Rep., 2016
+
+   * - `IMMAlgorithm`
+     - RIS-based
+     - Preferred for large-scale graphs
+     - Tang et al., SIGMOD, 2015
+
+   * - `TIMAlgorithm`
+     - RIS-based
+     - Two-phase influence estimation
+     - Tang et al., SIGMOD, 2014
+
+   * - `TIMPlusAlgorithm`
+     - RIS-based
+     - Optimized version of TIM
+     - Tang et al., SIGMOD, 2014
+
+   * - `BaseRISAlgorithm`
+     - RIS-based
+     - Basic reverse influence sampling
+     - Borgs et al., Data Min. Knowl. Discov., 2012
+
+   * - `CELFPlusAlgorithm`
+     - Simulation-based
+     - Optimized version of CELF
+     - Goyal et al., WWW, 2011
+
+   * - `KShellDecompositionAlgorithm`
+     - Heuristic
+     - K-shell decomposition
+     - Kitsak et al., Nat. Phys., 2010
+
+   * - `SingleDiscountAlgorithm`
+     - Heuristic
+     - Fast
+     - Chen et al., KDD, 2009
+
+   * - `DegreeDiscountAlgorithm`
+     - Heuristic
+     - Fast with good results
+     - Chen et al., KDD, 2009
+
+   * - `CELFAlgorithm`
+     - Simulation-based
+     - High accuracy, faster than Greedy
+     - Leskovec et al., KDD, 2007
+
+   * - `GreedyAlgorithm`
+     - Simulation-based
+     - High accuracy, slow
+     - Kempe et al., KDD, 2003
+
+   * - `PageRankAlgorithm`
+     - Heuristic
+     - Classic PageRank
+     - Brin & Page, Comput. Netw., 1998
+
+   * - `BetweennessCentralityAlgorithm`
+     - Heuristic
+     - Betweenness centrality
+     - Freeman, Sociometry, 1977
+
+   * - `EigenvectorCentralityAlgorithm`
+     - Heuristic
+     - Eigenvector centrality
+     - Bonacich, J. Math. Sociol., 1972
+
+   * - `ClosenessCentralityAlgorithm`
+     - Heuristic
+     - Closeness centrality
+     - Sabidussi, Psychometrika, 1966
+
+   * - `DegreeCentralityAlgorithm`
+     - Heuristic
+     - Degree centrality, fastest
+     - -
+
+.. code-block:: python
+
+    from pynetim import DegreeDiscountAlgorithm, GreedyAlgorithm, IMMAlgorithm, OPIMCAlgorithm
+    from pynetim.algorithms import (
+        PageRankAlgorithm, VoteRankAlgorithm,
+        CoreQAlgorithm, TCQAlgorithm,
+        RLSetGWOAlgorithm, SADPEAAlgorithm
+    )
+
+    # Heuristic algorithm (fast)
+    algo = DegreeDiscountAlgorithm(graph)
+    seeds = algo.run(k=10)
+
+    # PageRank algorithm
+    algo = PageRankAlgorithm(graph, damping=0.85)
+    seeds = algo.run(k=10)
+
+    # VoteRank algorithm (avoids seed clustering)
+    algo = VoteRankAlgorithm(graph)
+    seeds = algo.run(k=10)
+
+    # Simulation-based algorithm (accurate)
+    algo = GreedyAlgorithm(graph, diffusion_model='IC')
+    seeds = algo.run(k=10, mc_rounds=1000)
+
+    # RIS algorithm (large-scale graphs)
+    algo = IMMAlgorithm(graph, model='IC', epsilon=0.5)
+    seeds = algo.run(k=10)
+
+    # OPIM-C algorithm (adaptive sampling, provable approximation guarantee)
+    algo = OPIMCAlgorithm(graph, model='IC', random_seed=42, verbose=True)
+    seeds = algo.run(k=10, epsilon=0.3)
+
+    # Reinforcement learning algorithm
+    algo = CoreQAlgorithm(graph, n_candidates=50, episodes=100)
+    seeds = algo.run(k=10)
+
+    # Target node influence maximization (target_labels and node_labels must be used together)
+    node_labels = {1: 'target', 5: 'target', 10: 'target'}
+    target_labels = {'target'}
+    algo = TCQAlgorithm(
+        graph,
+        target_labels=target_labels,
+        node_labels=node_labels,
+        n_candidates=6,
+        episodes=100,
+    )
+    seeds = algo.run(k=10)
+
+    # Evolutionary algorithm
+    algo = RLSetGWOAlgorithm(graph, pop_size=20, max_iter=30)
+    seeds = algo.run(k=10)
+
+    algo = SADPEAAlgorithm(graph, pop_size=20, max_iter=30, random_seed=42)
+    seeds = algo.run(k=10)
+
+Deep Reinforcement Learning Algorithms
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+PyNetIM integrates influence maximization algorithms based on deep reinforcement learning:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Algorithm
+     - Type
+     - Features
+     - Reference
+
+   * - `ToupleGDDAlgorithm`
+     - Deep reinforcement learning
+     - Triple gated graph neural network + DQN
+     - Chen et al., IEEE TCSS 2024
+
+   * - `S2VDQNAlgorithm`
+     - Deep reinforcement learning
+     - Structure2Vec + DQN
+     - Dai et al., NeurIPS 2017
+
+   * - `BiGDNAlgorithm`
+     - Deep reinforcement learning
+     - End-to-end graph neural network + DQN (teacher model)
+     - Zhu et al., Expert Syst. Appl. 2025
+
+   * - `BiGDNSAlgorithm`
+     - Deep reinforcement learning
+     - BiGDN student model, supports knowledge distillation
+     - -
+
+**Pretrained weights**: The library includes pretrained weights released by the paper authors. Setting `pretrained=True` loads them automatically. Users can also specify their own weight files via the `weights_path` parameter.
+
+.. code-block:: python
+
+    from pynetim import IMGraph
+    from pynetim.algorithms import (
+        ToupleGDDAlgorithm, S2VDQNAlgorithm,
+        BiGDNAlgorithm, BiGDNSAlgorithm
+    )
+
+    # Create a graph
+    graph = IMGraph(edges, weights=0.3)
+
+    # ToupleGDD
+    algo = ToupleGDDAlgorithm(graph, pretrained=True, device='cpu')
+    seeds = algo.run(k=10)
+
+    # S2V-DQN
+    algo = S2VDQNAlgorithm(graph, pretrained=True)
+    seeds = algo.run(k=10)
+
+    # BiGDN
+    algo = BiGDNAlgorithm(graph, pretrained=True)
+    seeds = algo.run(k=10)
+
+    # BiGDNS (student model)
+    algo = BiGDNSAlgorithm(graph, pretrained=True)
+    seeds = algo.run(k=10)
+
+Training Deep Reinforcement Learning Models
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. code-block:: python
+
+    from pynetim.algorithms import (
+        ToupleGDDTrainer, S2VDQNTrainer,
+        BiGDNTrainer, BiGDNNodeEncoderTrainer
+    )
+
+    # ToupleGDD training
+    trainer = ToupleGDDTrainer(device='auto')
+    trainer.train(graphs=[graph], budget=10, num_epochs=100, save_path='model.ckpt')
+
+    # S2V-DQN training
+    trainer = S2VDQNTrainer(device='auto')
+    trainer.train(graphs=[graph], budget=10, num_epochs=100, save_path='model.ckpt')
+
+    # BiGDN training (requires pretraining NodeEncoder first)
+    ne_trainer = BiGDNNodeEncoderTrainer(num_features=64, device='auto')
+    ne_trainer.train(graphs=train_graphs, num_epochs=100, save_path='encoder.pth')
+
+    trainer = BiGDNTrainer(num_features=64, device='auto', encoder_path='encoder.pth')
+    trainer.train(graphs=[graph], budget=10, num_epochs=100, save_path='model.pth')
+
+    # BiGDNS training (requires teacher model weights for knowledge distillation)
+    trainer = BiGDNTrainer(num_features=64, device='auto',
+                           teacher_path='bigdn_weights.pth', is_student=True)
+    trainer.train(graphs=[graph], budget=10, num_epochs=100, save_path='bigdns_weights.pth')
+
+**Note**: Deep reinforcement learning algorithms require additional dependencies:
+
+.. code-block:: bash
+
+    pip install pynetim[rl]
+
+SIMBA / HIM / HyRES / GATSH / RLSetGWO only require `pip install pynetim[deep-learning]`. `torch-scatter` must match your PyTorch/CUDA version, for example torch 2.1.x + cu118:
+
+.. code-block:: bash
+
+    pip install torch-scatter -f https://data.pyg.org/whl/torch-2.1.0+cu118.html
+
+Deep Learning Algorithms (SIMBA / HIM / HyRES)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SIMBA predicts node infection states using a lightweight GraphSAGE surrogate model and searches the discrete seed space with batch multi-swap simulated annealing; HIM learns node influence representations in Lorentz hyperbolic space and selects seeds with adaptive sliding-window scoring; HyRES pretrains a GNN on the hypersphere with alignment/uniformity energy and estimates node influence via linear-response equilibrium shifts. SIMBA/HIM training samples are generated by PyNetIM's own `IC`/`LT` diffusion models, **without depending on `ndlib`**.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Algorithm
+     - Type
+     - Features
+     - Reference
+
+   * - `SIMBAAlgorithm`
+     - Deep learning
+     - Lightweight GNN surrogate + discrete simulated annealing
+     - Liao & Naghizadeh, arXiv 2608.08406, 2026
+
+   * - `HIMAlgorithm`
+     - Deep learning
+     - Hyperbolic influence representation + adaptive sliding-window selection
+     - Qiao et al., IEEE TKDE, 2026, DOI: 10.1109/TKDE.2026.3683562
+
+   * - `HyRESAlgorithm`
+     - Deep learning
+     - Hyperspherical representation equilibrium shift + linear response
+     - Xian et al., ACM KDD, 2026, DOI: 10.1145/3770855.3818047
+
+.. code-block:: python
+
+    from pynetim import IMGraph
+    from pynetim.algorithms import SIMBAAlgorithm
+
+    graph = IMGraph(edges, weights=0.3)
+
+    # The first run uses PyNetIM diffusion models to generate training samples and train the surrogate model
+    algo = SIMBAAlgorithm(
+        graph,
+        diffusion_model='IC',
+        num_samples=100,
+        mc_rounds=10,
+        random_seed=42,
+    )
+    seeds = algo.run(k=10)
+
+    # You can also train explicitly and save/load weights
+    algo.train(num_seeds=10, save_path='simba.pt')
+    loaded = SIMBAAlgorithm(graph, diffusion_model='IC', weights_path='simba.pt', random_seed=42)
+    seeds = loaded.run(k=10)
+
+.. note::
+
+   `SIMBAAlgorithm` has no built-in pretrained weights. When `pretrained=True`, `weights_path` must be provided explicitly; by default `pretrained=False`, and training happens automatically on the first `run()` or `train()`.
+
+HIM learns Lorentz hyperbolic node representations from social edges and sampled propagation cascades. It uses `ASW` adaptive sliding-window seed selection by default and also supports `HBO` (the paper's `HIM_MD` variant).
+
+.. code-block:: python
+
+    from pynetim.algorithms import HIMAlgorithm
+
+    algo = HIMAlgorithm(
+        graph,
+        diffusion_model='IC',
+        selection_method='ASW',
+        epochs=50,
+        random_seed=42,
+    )
+    seeds = algo.run(k=10)
+
+    # You can also train explicitly and save/load weights
+    algo.train(num_seeds=10, save_path='him.pt')
+    loaded = HIMAlgorithm(graph, diffusion_model='IC', weights_path='him.pt', random_seed=42)
+    seeds = loaded.run(k=10)
+
+.. note::
+
+   `HIMAlgorithm` also has no built-in pretrained weights. When `pretrained=True`, `weights_path` must be provided explicitly; by default training happens automatically on the first `run()` or `train()`.
+
+HyRES supports `GAT`/`GCN`/`SAGE`/`Transformer`/`GIN` encoders. By default it constructs degree/weighted-strength structural node features from the graph, or accepts custom features via `node_features`. Inference mode `full` solves the linear response with conjugate gradients (HyRES), while `fast` uses only the residual force (HyRES-F).
+
+.. code-block:: python
+
+    from pynetim.algorithms import HyRESAlgorithm
+
+    algo = HyRESAlgorithm(
+        graph,
+        gnn_variant='GAT',
+        hidden_dim=32,
+        epochs=100,
+        inference_mode='full',
+        random_seed=42,
+    )
+    seeds = algo.run(k=10)
+
+.. note::
+
+   `HyRESAlgorithm` has no built-in pretrained weights. When `pretrained=True`, `weights_path` must be provided explicitly; by default pretraining happens automatically on the first `run()` or `train()`.
+
+Custom Propagation Models
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+PyNetIM provides two base classes for custom models:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Base Class
+     - Features
+     - Use Case
+
+   * - `BaseCallbackDiffusionModel`
+     - C++ callback, single-threaded
+     - Simple models
+
+   * - `BaseMultiprocessDiffusionModel`
+     - Multiprocess parallel
+     - Complex models that need speedup
+
+.. code-block:: python
+
+    from pynetim.diffusion_model import BaseMultiprocessDiffusionModel
+
+    class MyICModel(BaseMultiprocessDiffusionModel):
+        """Custom IC model."""
+
+        def run_single_trial(self, seeds, random_seed):
+            import random
+            random.seed(random_seed)
+
+            activated = set(seeds)
+            current = list(seeds)
+
+            while current:
+                new_active = []
+                for node in current:
+                    for neighbor, weight in self.graph.out_neighbors_with_weights(node):
+                        if neighbor not in activated and random.random() < weight:
+                            activated.add(neighbor)
+                            new_active.append(neighbor)
+                current = new_active
+
+            return len(activated), activated, [0] * self.graph.num_nodes
+
+    # Use the custom model
+    model = MyICModel(graph, {0, 1})
+    avg = model.run_monte_carlo_diffusion(1000, num_processes=4)
+
+Graph Embedding
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim import DeepWalk, Node2Vec
+
+    # DeepWalk / Node2Vec / Struc2Vec / Inf2Vec
+    model = Node2Vec(
+        graph,
+        dimensions=64,
+        walk_length=80,
+        num_walks=10,
+        p=1.0,
+        q=1.0,
+        random_seed=42,
+    )
+    model.train(epochs=5, backend='auto')
+
+    node_embedding = model.get_embedding(0)
+    similar_nodes = model.most_similar(0, topn=5)
+
+.. note::
+
+   Graph embedding training requires `torch` (PyTorch backend) or `gensim`; install with `pip install pynetim[embedding]`.
+
+Evaluation Metrics
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+PyNetIM provides a complete evaluation metrics module for assessing the performance of influence maximization algorithms:
+
+.. code-block:: python
+
+    from pynetim.evaluation import (
+        kendall_tau,
+        monotonicity_score,
+        top_k_accuracy,
+        average_shortest_distance,
+        degree_statistics,
+    )
+
+    # Ranking correlation evaluation
+    tau, p = kendall_tau(ranking1, ranking2)
+
+    # Monotonicity evaluation (ability to distinguish node importance)
+    mono = monotonicity_score(importance_scores)
+
+    # Top-K accuracy
+    acc = top_k_accuracy(predicted_seeds, ground_truth_seeds, k=10)
+
+    # Seed node distribution evaluation
+    avg_dist = average_shortest_distance(graph, seeds)
+    stats = degree_statistics(graph, seeds)
+
+Visualization
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    from pynetim import IMGraph, IndependentCascadeModel, plot_graph, plot_diffusion
+
+    graph = IMGraph([(0, 1, 0.5), (1, 2, 0.5), (2, 0, 0.5), (0, 3, 0.4)], directed=False)
+    seeds = {0}
+
+    # Plot the graph and highlight seed nodes (use node_values for degree/activation values)
+    plot_graph(graph, seeds=seeds, labels=True, title='Seeds', save_path='seeds.png')
+
+    # Run one diffusion simulation and highlight seeds, activated, and inactive nodes
+    model = IndependentCascadeModel(
+        graph, seeds, record_activated=True, record_activation_frequency=True
+    )
+    model.run_single_simulation(random_seed=42)
+    plot_diffusion(
+        graph,
+        seeds,
+        model.get_activated_nodes(),
+        frequencies=model.get_activation_frequency(),
+        save_path='diffusion.png',
+    )
+
+.. note::
+
+   Visualization requires `matplotlib`: `pip install pynetim[visualization]`.
+
+Timing Measurement
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Multiple timing measurement methods are supported:
+
+.. code-block:: python
+
+    from pynetim.timing import measure_time, AlgorithmTimer
+
+    # Decorator approach
+    @measure_time
+    def my_algorithm(graph, k):
+        return seeds
+
+    seeds, runtime = my_algorithm(graph, k=10)
+
+    # AlgorithmTimer class
+    timer = AlgorithmTimer(algorithm)
+    seeds, runtime = timer.run(k=10, mc_rounds=1000, random_seed=42)
+
+    # Multi-run statistics
+    stats = timer.run_multiple(k=10, num_runs=5)
+    print(f"Mean: {stats['mean']:.4f}s, Std: {stats['std']:.4f}s")

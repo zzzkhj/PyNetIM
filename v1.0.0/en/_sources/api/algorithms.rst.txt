@@ -1,0 +1,81 @@
+Algorithms Module
+=================
+
+Base Class
+----------
+
+.. automodule:: pynetim.algorithms.base_algorithm
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :special-members: __init__
+
+Heuristic Algorithms
+--------------------
+
+.. automodule:: pynetim.algorithms.heuristic
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __init__
+
+Simulation-based Algorithms
+---------------------------
+
+.. automodule:: pynetim.algorithms.simulation
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __init__
+
+RIS-based Algorithms
+--------------------
+
+.. automodule:: pynetim.algorithms.ris
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __init__
+
+Deep Learning Algorithms
+------------------------
+
+.. automodule:: pynetim.algorithms.deep_learning
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __init__
+
+Reinforcement Learning Algorithms
+---------------------------------
+
+.. automodule:: pynetim.algorithms.reinforcement_learning
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __init__
+
+Deep Reinforcement Learning Algorithms
+--------------------------------------
+
+.. automodule:: pynetim.algorithms.reinforcement_learning.deep
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __init__
+
+Population Optimization Algorithms
+----------------------------------
+
+.. automodule:: pynetim.algorithms.population
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :inherited-members:
+   :special-members: __init__

@@ -1,0 +1,50 @@
+Changelog
+=========
+
+PyNetIM follows `Semantic Versioning <https://semver.org/>`_. The complete English release notes are maintained as Markdown files in the repository:
+
+- `Full English Changelog (CHANGELOG.en.md) <https://github.com/zzzkhj/PyNetIM/blob/main/CHANGELOG.en.md>`_
+
+Release Notes by Version
+------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Version
+     - English Release Notes
+   * - v1.0.0
+     - `v1.0.0.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v1.0.0.en.md>`_
+   * - v0.5.5
+     - `v0.5.5.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.5.5.en.md>`_
+   * - v0.5.4
+     - `v0.5.4.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.5.4.en.md>`_
+   * - v0.5.3
+     - `v0.5.3.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.5.3.en.md>`_
+   * - v0.5.2
+     - `v0.5.2.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.5.2.en.md>`_
+   * - v0.5.1
+     - `v0.5.1.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.5.1.en.md>`_
+   * - v0.5.0
+     - `v0.5.0.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.5.0.en.md>`_
+   * - v0.4.5
+     - `v0.4.5.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.4.5.en.md>`_
+   * - v0.4.4
+     - `v0.4.4.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.4.4.en.md>`_
+   * - v0.4.3
+     - `v0.4.3.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.4.3.en.md>`_
+   * - v0.4.2
+     - `v0.4.2.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.4.2.en.md>`_
+   * - v0.4.1
+     - `v0.4.1.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.4.1.en.md>`_
+   * - v0.4.0
+     - `v0.4.0.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.4.0.en.md>`_
+   * - v0.3.0
+     - `v0.3.0.en.md <https://github.com/zzzkhj/PyNetIM/blob/main/changelog/v0.3.0.en.md>`_
+
+Versioning Policy
+-----------------
+
+* **MAJOR**: incompatible API changes
+* **MINOR**: backward-compatible feature additions
+* **PATCH**: backward-compatible bug fixes
